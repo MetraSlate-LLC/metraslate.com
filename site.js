@@ -160,7 +160,7 @@
   areas.forEach(function (d) { d.addEventListener('toggle', syncFold) })
   // search: every product at once; each tab shows how many of its capabilities match
   var items = [].slice.call(sec.querySelectorAll('.cap-area li')).map(function (li) {
-    return { li: li, b: li.querySelector('b'), s: li.querySelector('span'), bt: li.querySelector('b').textContent, st: li.querySelector('span').textContent, text: (li.closest('.cap-area').querySelector('.cap-area-name').textContent + ' ' + li.textContent).toLowerCase() }
+    return { li: li, b: li.querySelector('b'), s: li.querySelector('span'), bt: li.querySelector('b').textContent, st: li.querySelector('span').textContent, area: li.closest('.cap-area').querySelector('.cap-area-name').textContent, text: (li.closest('.cap-area').querySelector('.cap-area-name').textContent + ' ' + li.textContent).toLowerCase() }
   })
   var asset = sec.querySelector('#cap-asset')
   function mark(el, txt, words) {
@@ -171,12 +171,13 @@
       if (i % 2) { var m = document.createElement('mark'); m.textContent = part; el.appendChild(m) } else if (part) el.appendChild(document.createTextNode(part))
     })
   }
-  var timer = 0
+  var timer = 0, only = null
   function run() {
     var words = q.value.toLowerCase().trim().split(/\s+/).filter(Boolean)
+    var on = words.length || only
     var per = {}
     items.forEach(function (it) {
-      var ok = words.every(function (w) { return it.text.indexOf(w) !== -1 })
+      var ok = words.every(function (w) { return it.text.indexOf(w) !== -1 }) && (!only || only.a.indexOf(it.area) !== -1 || only.n.indexOf(it.bt) !== -1)
       it.li.hidden = !ok
       mark(it.b, it.bt, ok ? words : []); mark(it.s, it.st, ok ? words : [])
       if (ok) { var k = it.li.closest('.cap-panel').dataset.cap; per[k] = (per[k] || 0) + 1 }
@@ -184,28 +185,36 @@
     areas.forEach(function (d) {
       var shown = d.querySelectorAll('li:not([hidden])').length
       d.hidden = shown === 0
-      if (words.length && shown) d.open = true
-      d.querySelector('.cap-area-n').textContent = words.length ? shown + ' of ' + d.querySelectorAll('li').length : d.querySelectorAll('li').length
+      if (on && shown) d.open = true
+      d.querySelector('.cap-area-n').textContent = on ? shown + ' of ' + d.querySelectorAll('li').length : d.querySelectorAll('li').length
     })
     tabs.forEach(function (t) {
       var k = t.dataset.cap, n = t.querySelector('.cap-tab-n')
       var c = per[k] || 0
-      n.textContent = words.length ? c : n.dataset.total
+      n.textContent = on ? c : n.dataset.total
     })
     panels.forEach(function (p) {
       var none = p.querySelector('.cap-empty')
       var any = p.querySelectorAll('li:not([hidden])').length
-      if (!any && words.length) { if (!none) { none = document.createElement('p'); none.className = 'cap-empty'; p.appendChild(none) } none.textContent = 'No ' + p.querySelector('.cap-panel-title').textContent + ' capability matches “' + q.value.trim() + '”.' }
+      if (!any && on) { if (!none) { none = document.createElement('p'); none.className = 'cap-empty'; p.appendChild(none) } none.textContent = 'No ' + p.querySelector('.cap-panel-title').textContent + ' capability matches “' + q.value.trim() + '”.' }
       else if (none) none.remove()
     })
     var total = Object.keys(per).reduce(function (a, k) { return a + per[k] }, 0)
-    hits.textContent = words.length ? total + (total === 1 ? ' match' : ' matches') : ''
+    hits.textContent = on ? (only && !words.length ? only.t + ': ' + total : total + (total === 1 ? ' match' : ' matches')) : ''
     // land on a tab that has matches when the open one has none
     var cur = tabs.filter(function (t) { return t.getAttribute('aria-selected') === 'true' })[0].dataset.cap
-    if (words.length && !per[cur]) { var k2 = ['standard', 'asset', 'omnical'].filter(function (k) { return per[k] })[0]; if (k2) select(k2) }
-    if (narrow && !words.length) areas.forEach(function (d) { d.open = false })
+    if (on && !per[cur]) { var k2 = ['standard', 'asset', 'omnical'].filter(function (k) { return per[k] })[0]; if (k2) select(k2) }
+    if (narrow && !on) areas.forEach(function (d) { d.open = false })
     syncFold()
   }
-  q.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(run, 90) })
+  var ph = q.placeholder
+  q.addEventListener('input', function () { only = null; q.placeholder = ph; clearTimeout(timer); timer = setTimeout(run, 90) })
+  // platform cards open their part of the list
+  document.querySelectorAll('[data-cap-f]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      only = JSON.parse(b.dataset.capF); q.value = ''; q.placeholder = 'Showing ' + only.t + '. Type to search everything'; clearTimeout(timer); run()
+      sec.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    })
+  })
   select('standard')
 })()

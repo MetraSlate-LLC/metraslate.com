@@ -482,3 +482,11 @@ main [id]{scroll-margin-top:84px}
   .cap-tabs button{flex:1;flex-direction:column;gap:2px;padding:8px 6px;font-size:12.5px;text-align:center}
   .cap-fold{display:none}
 }
+/* Platform highlights: each card opens its part of the capability list */
+.plat-grid{grid-template-columns:repeat(3,1fr)}
+.plat-grid .plat-c{display:flex;flex-direction:column;align-items:flex-start;text-align:left;font:inherit;color:inherit;cursor:pointer;transition:border-color .2s,transform .2s,box-shadow .2s}
+.plat-grid .plat-c:hover,.plat-grid .plat-c:focus-visible{border-color:var(--v);transform:translateY(-2px);box-shadow:0 10px 30px -18px var(--v)}
+.plat-grid .plat-c h3{color:var(--ink)}
+.plat-go{margin-top:auto;padding-top:14px;font-family:"JBM",ui-monospace,monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--v)}
+@media (max-width:1000px){.plat-grid{grid-template-columns:1fr 1fr}}
+@media (max-width:700px){.plat-grid{grid-template-columns:1fr}}
