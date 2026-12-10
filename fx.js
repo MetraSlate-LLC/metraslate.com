@@ -79,7 +79,7 @@
     }
     size()
     var mx = -9999, my = -9999, tmx = -9999, tmy = -9999, light = root.dataset.theme === 'light' ? 1 : 0
-    var portal = 0, pTarget = 0, po = [0, 0], ripT = 0, ripO = [0, 0], t0 = performance.now(), running = true, raf = 0
+    var portal = 0, pTarget = 0, pFrom = 0, pT0 = 0, po = [0, 0], ripT = 0, ripO = [0, 0], t0 = performance.now(), running = true, raf = 0
     window.addEventListener('pointermove', function (e) { tmx = e.clientX * dpr; tmy = e.clientY * dpr; if (mx < -9000) { mx = tmx; my = tmy } }, { passive: true })
     document.addEventListener('pointerleave', function () { tmx = tmy = -9999 })
     // a light also drifts over the cells as you scroll on a phone
@@ -89,7 +89,8 @@
       var t = still ? 4 : (now - t0) / 1000
       var lt = root.dataset.theme === 'light' ? 1 : 0; light += (lt - light) * 0.15
       if (tmx < -9000) { mx += (-9999 - mx) * 0.05 } else { mx += (tmx - mx) * 0.12; my += (tmy - my) * 0.12 }
-      portal += (pTarget - portal) * (still ? 1 : 0.12); if (Math.abs(pTarget - portal) < 0.002) portal = pTarget
+      // a timed ease in and out, so the cells settle on time instead of creeping back for a second
+      if (portal !== pTarget) { var k = still ? 1 : Math.min(1, (now - pT0) / 620); k = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; portal = k >= 1 ? pTarget : pFrom + (pTarget - pFrom) * k }
       if (ripT > 0) { ripT += 1 / 60 / 1.4; if (ripT >= 1) ripT = 0 }
       gl.uniform2f(U.uRes, W, Hh); gl.uniform1f(U.uT, t); gl.uniform1f(U.uDpr, dpr)
       gl.uniform1f(U.uScroll, still ? 0 : scrollY); gl.uniform1f(U.uLight, light)
@@ -104,7 +105,7 @@
     document.addEventListener('visibilitychange', function () { running = !document.hidden; if (running) kick() })
     new MutationObserver(kick).observe(root, { attributes: true, attributeFilter: ['data-theme'] })
     FX.ripple = function (x, y) { if (still) return; ripO = [x * dpr, y * dpr]; ripT = 0.0001; kick() }
-    FX.portal = function (on, x, y) { if (x != null) po = [x * dpr, y * dpr]; pTarget = on ? 1 : 0; kick() }
+    FX.portal = function (on, x, y) { if (x != null) po = [x * dpr, y * dpr]; var t = on ? 1 : 0; if (t !== pTarget) { pFrom = portal; pTarget = t; pT0 = performance.now() } kick() }
     kick()
   })()
 
@@ -188,7 +189,8 @@
       for (var i = 0; i < 6; i++) { var a = Math.PI / 3 * i; pts.push((cx + r * Math.cos(a)).toFixed(1) + 'px ' + (cy + r * Math.sin(a)).toFixed(1) + 'px') }
       return 'polygon(' + pts.join(',') + ')'
     }
-    function far(x, y) { return Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) * 1.25 }
+    // the radius at which the hexagon's flat sides just clear the farthest corner, so the motion ends exactly as it leaves the screen
+    function far(x, y) { return Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) / 0.866 + 8 }
     var E_IN = 'cubic-bezier(.7,0,.2,1)', E_OUT = 'cubic-bezier(.2,.7,.2,1)'
     // open the portal at (x, y); resolves when the screen is covered
     function cover(x, y) {
@@ -197,15 +199,15 @@
       FX.portal(true, x, y)
       ring.style.left = x + 'px'; ring.style.top = y + 'px'
       ring.animate([{ transform: 'translate(-50%,-50%) scale(.02)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(' + (R / 60).toFixed(2) + ')', opacity: 0 }], { duration: 760, easing: E_IN, fill: 'both' })
-      mark.animate([{ opacity: 0, transform: 'translate(-50%,-50%) scale(.4) rotate(-30deg)' }, { opacity: 0, offset: .35 }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1) rotate(0)' }], { duration: 620, easing: E_OUT, fill: 'both' })
-      return warp.animate([{ clipPath: hexPath(x, y, 6) }, { clipPath: hexPath(x, y, R) }], { duration: 560, easing: E_IN, fill: 'both' }).finished
+      mark.animate([{ opacity: 0, transform: 'translate(-50%,-50%) scale(.4) rotate(-30deg)' }, { opacity: 0, offset: .35 }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1) rotate(0)' }], { duration: 520, easing: E_OUT, fill: 'both' })
+      return warp.animate([{ clipPath: hexPath(x, y, 6) }, { clipPath: hexPath(x, y, R) }], { duration: 520, easing: E_IN, fill: 'both' }).finished
     }
     // close it again over the new spot, from the middle of the screen
     function reveal() {
       var x = innerWidth / 2, y = innerHeight / 2, R = far(x, y)
       FX.portal(false)
-      mark.animate([{ opacity: 1, transform: 'translate(-50%,-50%) scale(1)' }, { opacity: 0, transform: 'translate(-50%,-50%) scale(2.6)', filter: 'blur(6px)' }], { duration: 520, easing: E_OUT, fill: 'both' })
-      var a = warp.animate([{ clipPath: 'polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,' + hexPath(x, y, 1).slice(8, -1) + ')' }, { clipPath: 'polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,' + hexPath(x, y, R).slice(8, -1) + ')' }], { duration: 640, easing: E_OUT, fill: 'both' })
+      mark.animate([{ opacity: 1, transform: 'translate(-50%,-50%) scale(1)' }, { opacity: 0, transform: 'translate(-50%,-50%) scale(1.9)' }], { duration: 300, easing: 'cubic-bezier(.4,0,1,1)', fill: 'both' })
+      var a = warp.animate([{ clipPath: 'polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,' + hexPath(x, y, 1).slice(8, -1) + ')' }, { clipPath: 'polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,' + hexPath(x, y, R).slice(8, -1) + ')' }], { duration: 560, easing: 'cubic-bezier(.45,0,.25,1)', fill: 'both' })
       a.finished.then(function () { warp.style.visibility = 'hidden'; busy = false })
     }
     function targetOf(a) {
@@ -230,7 +232,7 @@
         if (busy) return; busy = true
         cover(x, y).then(function () {
           jump(el); try { history.pushState(null, '', h) } catch (err) {}
-          requestAnimationFrame(function () { requestAnimationFrame(reveal) })
+          requestAnimationFrame(reveal)
         })
         return
       }

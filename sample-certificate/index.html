@@ -15,9 +15,14 @@
   <a class="back" href="../#standard"><img class="only-dark" src="../brand/metraslate-mark.svg" alt="" width="54" height="45"><img class="only-light" src="../brand/metraslate-mark-light-wide.svg" alt="" width="54" height="45"><span class="wm">METRASLATE</span></a>
   <div class="bar-end"><button class="print" type="button" onclick="window.print()">Print or save as PDF</button><a class="back-link" href="../#standard">Back to the site</a></div>
 </header>
-<main>
+<main id="doc">
 <p class="note-top">This is a sample. It shows what a certificate from Standard by MetraSlate looks like for one real instrument at the maker's own test points. Readings, uncertainties, names and numbers on it are sample values.</p>
-<article class="sheet" aria-label="Sample certificate of calibration">
+<div class="view" role="group" aria-label="What was ordered">
+  <button type="button" data-view="data" aria-pressed="true">Certificate with data</button>
+  <button type="button" data-view="only" aria-pressed="false">Certificate only</button>
+</div>
+<p class="pg-k">Page 1 · The certificate</p>
+<article class="sheet cover" aria-label="Sample certificate of calibration">
   <div class="wmark" aria-hidden="true">SAMPLE</div>
   <header class="sh-head">
     <div class="sh-brand"><img src="../brand/metraslate-mark-light-wide.svg" alt="" width="108" height="90"><div><span class="wm">METRASLATE</span><span class="lab">Demonstration Calibration, Inc. · Sample laboratory</span></div></div>
@@ -74,6 +79,25 @@
   </div>
   <p class="trace">Each standard is traceable to the SI through NIST.</p>
 
+  <p class="attached">Calibration data, 57 checks in the order performed, is appended after this page.</p>
+
+  <section class="sign">
+    <div><span class="k">Calibrating Technician</span><b>John Smith</b><span>12/03/2026 14:02 · Authorship</span><span class="esig">Electronic signature</span></div>
+    <div><span class="k">QC Approval</span><b>Jane Doe</b><span>12/04/2026 09:30 · Approval</span><span class="esig">Electronic signature · Approved Signatory</span></div>
+    <div class="seal"><span class="k">Digital seal</span><b>Ed25519 cryptographic signature</b><span>Seals the certificate, its data and every asset it carries. Any change after sealing fails verification. The QR code on every sealed certificate opens its verification page.</span></div>
+  </section>
+  <p class="times">Times are shown in Eastern Time.</p>
+
+  <footer class="sh-foot">
+    <img src="../brand/standard-by-metraslate-light.svg" alt="Standard by MetraSlate" width="150" height="68">
+    <p><b>Sample data.</b> This page is not a calibration record. All 57 checks, their ranges, inputs and lower and upper limits are Fluke's own, taken from the documents above (<a href="https://media.fluke.com/8e68e8f1-395e-41a8-8e58-b2f801244d5c_original%20file.pdf" target="_blank" rel="noopener">calibration manual</a>, <a href="https://media.fluke.com/72b063d9-22bd-44a7-a91b-b2c100f399c5_original%20file.pdf" target="_blank" rel="noopener">users manual</a>). As-found and as-left readings, uncertainties, dates, the serial number, the address and every name are sample values. Uncertainty and TUR read N/A on the open-input, low-pass filter and peak checks, as Standard by MetraSlate does where no validated uncertainty model applies.</p>
+  </footer>
+</article>
+
+<p class="pg-k appendix">Appended · Calibration data</p>
+<article class="sheet appendix" aria-label="Calibration data appended to the certificate">
+  <div class="wmark" aria-hidden="true">SAMPLE</div>
+  <header class="ap-head"><b>SAMPLE-C-0001</b><span>Calibration data · Fluke 87V · Serial No 4176 0091</span></header>
   <h2 class="tbl-h">Functional checks <span>3 checks</span></h2>
   <div class="tbl-wrap">
   <table class="fx">
@@ -101,17 +125,16 @@
   </table>
   </div>
 
-  <section class="sign">
-    <div><span class="k">Calibrated by</span><span class="sig">John Smith</span><b>John Smith</b><span>Calibration Technician · 12/04/2026</span></div>
-    <div><span class="k">Reviewed and sealed by</span><span class="sig">Jane Doe</span><b>Jane Doe</b><span>Quality Reviewer · 12/04/2026</span></div>
-    <div><span class="k">Verification</span><b>QR code on every sealed certificate</b><span>It opens the certificate's own verification page.</span></div>
-  </section>
-
-  <footer class="sh-foot">
-    <img src="../brand/standard-by-metraslate-light.svg" alt="Standard by MetraSlate" width="150" height="68">
-    <p><b>Sample data.</b> This page is not a calibration record. All 57 checks, their ranges, inputs and lower and upper limits are Fluke's own, taken from the documents above (<a href="https://media.fluke.com/8e68e8f1-395e-41a8-8e58-b2f801244d5c_original%20file.pdf" target="_blank" rel="noopener">calibration manual</a>, <a href="https://media.fluke.com/72b063d9-22bd-44a7-a91b-b2c100f399c5_original%20file.pdf" target="_blank" rel="noopener">users manual</a>). As-found and as-left readings, uncertainties, dates, the serial number, the address and every name are sample values. Uncertainty and TUR read N/A on the open-input, low-pass filter and peak checks, as Standard by MetraSlate does where no validated uncertainty model applies.</p>
-  </footer>
+  <p class="end">End of calibration data.</p>
 </article>
 </main>
+<script>
+(function(){
+  var doc=document.getElementById('doc'),b=doc.querySelectorAll('.view button');
+  function set(v){doc.classList.toggle('only',v==='only');for(var i=0;i<b.length;i++)b[i].setAttribute('aria-pressed',b[i].dataset.view===v?'true':'false')}
+  for(var i=0;i<b.length;i++)b[i].addEventListener('click',function(){set(this.dataset.view)});
+  if(location.hash==='#certificate-only')set('only');
+})();
+</script>
 </body>
 </html>

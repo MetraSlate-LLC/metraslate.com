@@ -41,7 +41,7 @@ th,td{overflow:hidden;text-overflow:clip}
 .grp th{font-family:"Arch";font-weight:600;font-size:13.5px;color:#4a32c8;background:#f4f2fd;text-transform:none;letter-spacing:0;padding-top:9px}
 .r{text-align:right}.c{text-align:center}.mute{color:#8a8693}.lim{color:#3a3542}
 .ok{display:inline-block;padding:1px 8px;border-radius:99px;background:#e9f7ef;color:#177245;font-family:"Arch";font-weight:600;font-size:12px}
-.sign{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:20px;padding:20px 0;border-top:1px solid #e3e2e8}
+.sign{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:20px;padding:20px 0;border-top:1px solid #e3e2e8}
 .sign b{display:block;font-size:15.5px;font-weight:600}.sign span:not(.k){display:block;color:#625d6b;font-size:13px;margin-top:2px}
 .qr{display:flex;gap:12px;align-items:center}.qrbox{flex:0 0 58px;height:58px;border:1.5px dashed #b9b4c8;border-radius:6px}
 .sh-foot{display:flex;gap:20px;align-items:center;padding-top:18px;border-top:1px solid #e3e2e8}
@@ -56,5 +56,18 @@ td.sp .cond{display:block;white-space:normal;font-family:"Arch",system-ui,sans-s
 @media (max-width:640px){.fields{grid-template-columns:1fr;gap:18px}.fg dl{grid-template-columns:130px minmax(0,1fr)}}
 table.std{min-width:560px}.c-sid{width:150px}.c-smodel{width:130px}.c-sdue{width:140px}
 .trace{margin:8px 0 0;color:#625d6b;font-size:13px}
-@font-face{font-family:"SigHand";src:url(../fonts/HomemadeApple.woff2) format("woff2");font-display:swap}
-.sign span.sig{display:block;font-family:"SigHand","Snell Roundhand","Segoe Script",cursive;font-size:22px;line-height:1.5;color:#1f2a6b;border-bottom:1px solid #9a97a6;padding:4px 2px 2px;margin:8px 0 8px;max-width:260px;white-space:nowrap}
+
+.view{display:inline-flex;gap:4px;padding:4px;margin:0 0 18px;border:1px solid var(--line,#2b2838);border-radius:999px;background:rgba(127,110,230,.08)}
+.view button{font:inherit;font-size:13.5px;font-weight:600;padding:8px 16px;border:0;border-radius:999px;background:transparent;color:inherit;opacity:.7;cursor:pointer}
+.view button[aria-pressed="true"]{background:#6e52e6;color:#fff;opacity:1}
+.pg-k{font-family:"JBM",ui-monospace,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#9b86ff;margin:26px 0 10px}
+.only .appendix,.only .attached{display:none}
+.attached{margin:18px 0 0;padding:12px 14px;border-left:3px solid #6e52e6;background:#f5f3fd;font-size:13.5px;color:#3a3446}
+.sign .esig{color:#6e52e6!important;font-size:11.5px!important;letter-spacing:.04em;margin-top:6px!important}
+.sign .seal{padding-left:18px;border-left:1px solid #e3e2e8}
+.times{margin:0;font-size:12px;color:#625d6b}
+.ap-head{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid #e3e2e8;font-size:12.5px;color:#625d6b}
+.ap-head b{font-family:"JBM",ui-monospace,monospace;color:#17121f;letter-spacing:.04em}
+.end{margin:18px 0 0;font-size:12px;color:#625d6b;text-align:center}
+@media (max-width:760px){.sign .seal{padding-left:0;border-left:0;border-top:1px solid #e3e2e8;padding-top:16px}}
+@media print{.view,.pg-k{display:none}.sheet.appendix{break-before:page}}
