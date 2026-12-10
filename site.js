@@ -12,7 +12,9 @@
   if (btn) btn.addEventListener('click', function () {
     var t = root.dataset.theme === 'light' ? 'dark' : 'light'
     try { localStorage.setItem('metraslate-theme', t) } catch (e) {}
-    apply(t)
+    var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (document.startViewTransition && !still) document.startViewTransition(function () { apply(t) })
+    else apply(t)
   })
 
   // A "Book a ... demo" button preselects that product in the form.
@@ -65,5 +67,54 @@
         window.location.href = mailto(d)
       })
       .finally(function () { button.disabled = false })
+  })
+})()
+
+// Motion: sections rise in as they scroll into view, the hero screen settles flat, cards follow the pointer.
+(function () {
+  var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches
+  var nav = document.querySelector('.nav')
+  function onScroll() { if (nav) nav.classList.toggle('scrolled', window.scrollY > 8) }
+  window.addEventListener('scroll', onScroll, { passive: true }); onScroll()
+  if (still) return
+
+  // Reveal: only things below the fold are hidden first, so nothing on screen blinks.
+  var sel = '.section h2,.section .sub,.section .rule,.section-logo,.product,.flow li,.feature-copy,.feature .shot,.mini,.st,.tool-grid .c,.pair .shot,.band,.split > *,.trust-grid .c,.pub,.demo-form,.footer-top > *'
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } })
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 })
+    document.querySelectorAll(sel).forEach(function (el) {
+      if (el.getBoundingClientRect().top < window.innerHeight) return
+      var sibs = Array.prototype.filter.call(el.parentNode.children, function (c) { return c.matches(sel) })
+      el.style.setProperty('--d', (Math.max(0, sibs.indexOf(el)) % 6) * 0.08 + 's')
+      el.classList.add('rv'); io.observe(el)
+    })
+  }
+
+  // The hero screen starts tilted back and flattens as you scroll to it.
+  var frame = document.querySelector('.hero .shot .frame'), ticking = false
+  function tilt() {
+    ticking = false
+    if (!frame) return
+    var r = frame.getBoundingClientRect(), vh = window.innerHeight
+    var p = Math.min(1, Math.max(0, (r.top - vh * 0.25) / (vh * 0.6)))
+    frame.style.setProperty('--tilt', p.toFixed(3))
+  }
+  window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(tilt) } }, { passive: true })
+  window.addEventListener('resize', tilt); tilt()
+
+  // The flow line runs the width of the steps.
+  var flow = document.querySelector('.flow')
+  function width() { if (flow) flow.style.setProperty('--w', flow.offsetWidth + 'px') }
+  window.addEventListener('resize', width); width()
+
+  // Cards light up under the pointer.
+  document.querySelectorAll('.product,.flow li,.st,.tool-grid .c,.trust-grid .c,.pub,.mini').forEach(function (c) {
+    c.classList.add('glow')
+    c.addEventListener('pointermove', function (e) {
+      var r = c.getBoundingClientRect()
+      c.style.setProperty('--mx', (e.clientX - r.left) + 'px'); c.style.setProperty('--my', (e.clientY - r.top) + 'px')
+    })
   })
 })()
