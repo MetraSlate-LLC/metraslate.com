@@ -35,7 +35,7 @@ td{font-family:"JBM";font-size:12.5px}
 .meas td:nth-child(2),.fx td:nth-child(2),.fx td:nth-child(3),.fx td:nth-child(4),td.wrap{font-family:"Arch";font-size:13px}
 td.wrap{white-space:normal;line-height:1.35}
 th,td{overflow:hidden;text-overflow:clip}
-.c-range{width:84px}.c-set{width:150px}.c-val{width:96px}.c-u{width:96px}.c-tur{width:68px}.c-ver{width:84px}.c-check{width:220px}.c-when{width:180px}
+.c-range{width:76px}.c-set{width:150px}.c-val{width:96px}.c-u{width:96px}.c-tur{width:68px}.c-ver{width:84px}.c-check{width:220px}.c-when{width:180px}
 .tbl-h{font-family:"Arch";font-weight:600;font-size:15px;color:#17121f;margin:26px 0 0;display:flex;gap:10px;align-items:baseline}.tbl-h span{font-family:"JBM";font-weight:400;font-size:11px;letter-spacing:.06em;color:#8a8693;text-transform:uppercase}
 .tbl-h + .tbl-wrap{margin-top:10px}
 .grp th{font-family:"Arch";font-weight:600;font-size:13.5px;color:#4a32c8;background:#f4f2fd;text-transform:none;letter-spacing:0;padding-top:9px}
