@@ -245,6 +245,6 @@
     }
     if (seg) seg.forEach(function (x) { x.addEventListener('click', function () { setCov(+x.dataset.cov, true); }); });
     window.addEventListener('resize', function () { place(); });
-    setCov(300, false);
+    setCov(300, host.clientWidth < 700);   // on a phone, start framed on the 300 mi ring
   }
 })();
