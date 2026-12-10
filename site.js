@@ -160,7 +160,7 @@
   areas.forEach(function (d) { d.addEventListener('toggle', syncFold) })
   // search: every product at once; each tab shows how many of its capabilities match
   var items = [].slice.call(sec.querySelectorAll('.cap-area li')).map(function (li) {
-    return { li: li, b: li.querySelector('b'), s: li.querySelector('span'), bt: li.querySelector('b').textContent, st: li.querySelector('span').textContent, text: li.textContent.toLowerCase() }
+    return { li: li, b: li.querySelector('b'), s: li.querySelector('span'), bt: li.querySelector('b').textContent, st: li.querySelector('span').textContent, text: (li.closest('.cap-area').querySelector('.cap-area-name').textContent + ' ' + li.textContent).toLowerCase() }
   })
   var asset = sec.querySelector('#cap-asset')
   function mark(el, txt, words) {
