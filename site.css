@@ -415,3 +415,15 @@ dialog.zoom img{max-width:min(1600px,100%);max-height:calc(100dvh - 140px);width
   .op-steps li::after{display:none}
 }
 @media (prefers-reduced-motion:reduce){.chain::after,.chain li .node,.op-steps li{animation:none!important}.op-steps li{opacity:1}}
+/* Welcome: closing line of the company section */
+.welcome{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.2em;margin:72px auto 8px;font-family:"ArchExpS";font-size:clamp(26px,4.4vw,56px);line-height:1.1;letter-spacing:-.005em;color:var(--ink);text-wrap:balance}
+.welcome .wl{display:block}
+.welcome .wl2{font-family:"ArchExpX"}
+.welcome.rv{opacity:1;transform:none}
+.welcome .w{display:inline-block;opacity:0;transform:translateY(.42em);filter:blur(10px)}
+.welcome:not(.rv) .w,.welcome.in .w{animation:wordin .9s cubic-bezier(.2,.7,.2,1) calc(.1s + var(--i) * 90ms) both}
+.welcome .ms{background:linear-gradient(100deg,var(--vl) 0%,#fff 35%,var(--v) 55%,#fff 75%,var(--vl) 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(131,108,243,.45))}
+.welcome:not(.rv) .ms,.welcome.in .ms{animation:wordin .9s cubic-bezier(.2,.7,.2,1) calc(.1s + var(--i) * 90ms) both,sheen 2.6s ease-in-out 1.7s both}
+[data-theme=light] .welcome .ms{background-image:linear-gradient(100deg,var(--v) 0%,#2a1570 35%,var(--v) 55%,#2a1570 75%,var(--v) 100%);filter:none}
+@keyframes wordin{to{opacity:1;transform:none;filter:blur(0)}}
+@media (prefers-reduced-motion:reduce){.welcome .w{opacity:1!important;transform:none!important;filter:none!important}}
