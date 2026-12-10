@@ -540,3 +540,9 @@ main [id]{scroll-margin-top:84px}
 @keyframes mlflowv{from{transform:translateY(-18px)}to{transform:translateY(40px)}}
 @media (max-width:560px){.ml-labs li{grid-template-columns:auto 1fr 26px;}.ml-labs .ml-tag{display:none}.ml-assets li{flex-direction:column;gap:2px}.ml-side{padding:20px}}
 @media (prefers-reduced-motion:reduce){.ml-hex img,.ml-link i{animation:none!important}}
+
+/* nav fit with seven links */
+.nav-links{gap:18px}
+.nav-links a{white-space:nowrap;font-size:14px}
+@media (max-width:1340px){.nav-links{gap:14px}.nav-links a{font-size:13px}.nav-row{gap:20px}}
+@media (max-width:1200px){.nav-links{display:none}.nav-end{margin-left:auto}}
