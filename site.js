@@ -117,4 +117,13 @@
       c.style.setProperty('--mx', (e.clientX - r.left) + 'px'); c.style.setProperty('--my', (e.clientY - r.top) + 'px')
     })
   })
+
+  // A soft light follows the pointer across the honeycomb behind the page.
+  var hc = document.querySelector('.hc-bg'), lit = false, px = 0, py = 0
+  if (hc && window.matchMedia('(pointer:fine)').matches) {
+    window.addEventListener('pointermove', function (e) {
+      px = e.clientX; py = e.clientY
+      if (!lit) { lit = true; requestAnimationFrame(function () { lit = false; hc.style.setProperty('--px', px + 'px'); hc.style.setProperty('--py', py + 'px') }) }
+    }, { passive: true })
+  }
 })()
