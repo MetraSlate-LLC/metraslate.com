@@ -28,6 +28,7 @@
 <link rel="stylesheet" href="site.css">
 <script defer src="beacon.js"></script>
 <script defer src="site.js"></script>
+<script defer src="ml-map.js"></script>
 <script defer src="fx.js"></script>
 </head>
 <body>
@@ -216,11 +217,11 @@
       <p class="sub">MetraSlate has compiled the published scopes of accreditation of accredited labs nationwide into one database, so every instrument can be matched to the labs accredited to calibrate it. Labs that run Standard by MetraSlate add their live readiness: what they can support today, and the service levels they can offer for each item.</p>
     </div>
 
-    <figure class="mla" aria-label="The Metrologistics search: location, coverage, every search parameter, a map of qualified labs and the ranked results. Demo data.">
+    <figure class="mla" aria-label="The Metrologistics search: location, coverage, every search parameter, a live map of accredited labs and the ranked results.">
       <div class="mla-top">
         <span class="mla-loc"><small class="mono">Location</small><b>Norfolk, Virginia</b></span>
-        <div class="mla-seg" role="presentation"><span>Nationwide</span><span class="on">Regional · 300 mi</span><span>Immediate · 50 mi</span></div>
-        <span class="mla-count mono">47 qualified labs</span>
+        <div class="mla-seg" role="group" aria-label="Coverage"><button type="button" data-cov="0">Nationwide</button><button type="button" class="on" data-cov="300" aria-pressed="true">Regional · 300 mi</button><button type="button" data-cov="50">Immediate · 50 mi</button></div>
+        <span class="mla-count mono" aria-live="polite">Accredited labs within 300 mi</span>
       </div>
       <div class="mla-body">
         <div class="mla-filters">
@@ -228,11 +229,8 @@
           <div class="mla-f "><small>Instrument</small><span>Fluke 87V multimeter <em class="mono">from your asset list</em></span></div><div class="mla-f "><small>Discipline and parameter</small><span>Electrical · DC and AC voltage, current, resistance</span></div><div class="mla-f "><small>Range</small><span>Up to 1,000 V · 10 A · 50 MΩ</span></div><div class="mla-f "><small>Uncertainty (CMC)</small><span>At or better than the required TUR of 4:1</span></div><div class="mla-f"><small>Accreditation</small><div class="mla-chips"><span class="mla-chip on">ISO/IEC 17025</span><span class="mla-chip on">Scope current</span><span class="mla-chip on">Instrument on scope</span></div></div><div class="mla-f"><small>Service</small><div class="mla-chips"><span class="mla-chip on">In lab</span><span class="mla-chip">On site</span><span class="mla-chip on">Pickup and delivery</span></div></div><div class="mla-f"><small>Report</small><div class="mla-chips"><span class="mla-chip on">As found and as left</span><span class="mla-chip on">With data</span><span class="mla-chip">Adjustment</span></div></div><div class="mla-f "><small>Turnaround</small><span>5 business days or fewer</span></div><div class="mla-f "><small>Performance</small><span>Score 90 or higher · commitments kept</span></div><div class="mla-f"><small>Shipping and pricing</small><div class="mla-chips"><span class="mla-chip on">Shipped delivery</span><span class="mla-chip on">Label and pickup arranged</span><span class="mla-chip">Split across labs</span><span class="mla-chip on">Estimates</span><span class="mla-chip on">Open bidding</span></div></div>
         </div>
         <div class="mla-main">
-          <div class="mla-map" aria-hidden="true">
-            <span class="mla-ring mla-ring-r"><em class="mono">Regional · 300 mi</em></span>
-            <span class="mla-ring mla-ring-i"><em class="mono">Immediate · 50 mi</em></span>
-            <span class="mla-you" style="left:50%;top:50%"><i></i><b class="mono">You</b></span><span class="mla-pin mla-i mla-best" style="left:44%;top:41%"><b class="mono">01</b></span><span class="mla-pin mla-i mla-best" style="left:58%;top:57%"><b class="mono">02</b></span><span class="mla-pin mla-r mla-best" style="left:35%;top:63%"><b class="mono">03</b></span><span class="mla-pin mla-r" style="left:66%;top:34%"><b class="mono">04</b></span><span class="mla-pin mla-r" style="left:27%;top:38%"><b class="mono">05</b></span><span class="mla-pin mla-r" style="left:73%;top:70%"><b class="mono">06</b></span><span class="mla-pin mla-n" style="left:14%;top:24%"><b class="mono">07</b></span><span class="mla-pin mla-n" style="left:86%;top:18%"><b class="mono">08</b></span><span class="mla-pin mla-n" style="left:10%;top:80%"><b class="mono">09</b></span><span class="mla-pin mla-n" style="left:90%;top:84%"><b class="mono">10</b></span><span class="mla-pin mla-n" style="left:20%;top:58%"><b class="mono">11</b></span>
-            <span class="mla-legend mono"><i class="a"></i>Top 3 <i class="b"></i>Qualified <i class="c"></i>Outside coverage</span>
+          <div class="mla-map" data-map>
+            <p class="mla-wait mono">Loading the map of accredited labs</p>
           </div>
           <div class="mla-res">
             <p class="ml-h mono">Ranked on performance · demo data</p>
@@ -242,7 +240,7 @@
           </div>
         </div>
       </div>
-      <figcaption>The Metrologistics search: set the location and coverage, filter on every parameter that matters, and compare qualified labs on the map and on their record. Demo data.</figcaption>
+      <figcaption>The Metrologistics search: set the location and coverage, filter on every parameter that matters, and compare labs on the map and on their record. The map shows the accredited calibration labs listed in the A2LA and NVLAP public directories, read December 10, 2026, each placed at the center of its city, whether or not the lab uses MetraSlate. Hover or tap a lab for its details and its scope of accreditation. The search filters and ranked results are demo data.</figcaption>
     </figure>
 
 
