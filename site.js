@@ -79,7 +79,7 @@
   if (still) return
 
   // Reveal: only things below the fold are hidden first, so nothing on screen blinks.
-  var sel = '.section h2,.section .sub,.section .rule,.section-logo,.product,.flow li,.feature-copy,.feature .shot,.mini,.st,.tool-grid .c,.pair .shot,.band,.split > *,.trust-grid .c,.pub,.demo-form,.welcome,.footer-top > *'
+  var sel = '.section h2,.section .sub,.section .rule,.section-logo,.product,.flow li,.feature-copy,.feature .shot,.mini,.st,.tool-grid .c,.pair .shot,.band,.split > *,.trust-grid .c,.pub,.demo-form,.welcome,.footer-top > *,.ml-col'
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } })
