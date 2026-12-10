@@ -676,3 +676,5 @@ main [id]{scroll-margin-top:84px}
 .demo-form .check{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--body);cursor:pointer}
 .demo-form .check input{width:18px;height:18px;accent-color:var(--v)}
 .wl-copy .sub + .sub{margin-top:14px}
+@media (max-width:1560px){.nav-links{gap:11px;padding-left:10px}.nav-links a{font-size:12.5px}}
+@media (max-width:1500px){.nav-links a[href="#publications"]{display:none}}
