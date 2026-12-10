@@ -71,7 +71,7 @@
 })()
 
 // Motion: sections rise in as they scroll into view, the hero screen settles flat, cards follow the pointer.
-(function () {
+;(function () {
   var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches
   var nav = document.querySelector('.nav')
   function onScroll() { if (nav) nav.classList.toggle('scrolled', window.scrollY > 8) }
