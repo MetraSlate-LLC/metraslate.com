@@ -1,0 +1,149 @@
+/* The MetraSlate survey page. Builds on ../site.css: same type, colors, buttons and honeycomb. */
+.survey-page [hidden]{display:none!important}
+
+/* intro */
+.sv-hero{padding:56px 0 72px}
+.sv-hero h1{max-width:20ch}
+.sv-hero .lede{max-width:58ch}
+.sv-start{min-width:220px}
+.sv-start .arr{transition:transform .3s cubic-bezier(.2,.7,.2,1)}
+.sv-start:hover .arr{transform:translateX(4px)}
+.sv-hero .cta-row .sv-start{animation:sv-call 3.2s ease-in-out 1.6s infinite}
+@keyframes sv-call{0%,100%{filter:drop-shadow(0 0 0 rgba(131,108,243,0))}50%{filter:drop-shadow(0 0 18px var(--glow))}}
+.sv-noscript{margin-top:20px;color:var(--mut)}
+
+/* "How we use your answers" */
+.sv-about-home{width:100%;display:flex;justify-content:center;margin-top:40px}
+.sv-about-stage{margin-top:44px}
+.sv-about{width:min(760px,100%);text-align:left;background:color-mix(in srgb,var(--panel) 86%,transparent);border:1px solid var(--line);border-radius:12px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:border-color .25s ease}
+.sv-about[open]{border-color:color-mix(in srgb,var(--v) 55%,var(--line))}
+.sv-about summary{list-style:none;display:flex;align-items:center;gap:14px;min-height:56px;padding:14px 20px;cursor:pointer;font-family:"JBM";font-weight:500;font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink);border-radius:12px}
+.sv-about summary::-webkit-details-marker{display:none}
+.sv-about summary:hover{color:var(--vl)}
+.sv-about summary .chev{margin-left:auto;width:9px;height:9px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .3s cubic-bezier(.2,.7,.2,1)}
+.sv-about[open] summary .chev{transform:rotate(225deg) translateY(-2px)}
+.sv-about summary .hx{width:13px;height:15px}
+.sv-about-body{padding:4px 22px 22px;display:flex;flex-direction:column;gap:14px;color:var(--body);font-size:16px;border-top:1px solid var(--line);padding-top:18px;margin:0 2px}
+.sv-about-body strong{font-family:"Arch";font-weight:600;color:var(--ink)}
+.sv-about-body a{color:var(--vl);text-underline-offset:3px}
+.sv-about[open] .sv-about-body{animation:sv-unfold .45s cubic-bezier(.2,.7,.2,1) both}
+@keyframes sv-unfold{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+/* stage */
+.sv-stage{position:relative;padding:36px 0 110px}
+.sv-wrap{width:min(860px,calc(100% - 48px))}
+.sv-top{position:sticky;top:72px;z-index:5;padding:16px 0 14px;margin-bottom:8px;background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 90%,transparent) 60%,transparent)}
+.sv-meter{display:flex;justify-content:space-between;margin-bottom:10px}
+.sv-meter .mono{font-size:11px;color:var(--mut)}
+.sv-meter #sv-pct{color:var(--vl)}
+.sv-progress{position:relative;height:4px;border-radius:4px;background:var(--line);overflow:hidden}
+.sv-progress .fill{position:absolute;inset:0;transform-origin:0 50%;transform:scaleX(var(--p,0));background:linear-gradient(90deg,#5b40d8,var(--v) 45%,var(--vl) 80%,#e2d8ff);box-shadow:0 0 12px var(--glow);transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.sv-progress::after{content:"";position:absolute;top:0;bottom:0;width:90px;left:-90px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.85),transparent);opacity:0}
+.sv-stage.sweep .sv-progress::after{animation:sv-sweep .9s ease-out}
+@keyframes sv-sweep{0%{left:-90px;opacity:1}100%{left:100%;opacity:0}}
+
+.sv-section{padding-top:18px}
+.sv-head{margin-bottom:26px}
+.sv-head h2{font-size:clamp(26px,3.4vw,38px);max-width:24ch;margin-top:0;scroll-margin-top:150px}
+.sv-head h2:focus{outline:none}
+.sv-head h2:focus-visible{outline:2px solid var(--vl);outline-offset:6px;border-radius:4px}
+.sv-help{margin-top:14px;display:flex;flex-direction:column;gap:12px;color:var(--body);font-size:17px;max-width:66ch}
+.sv-help p:first-child{color:var(--mut)}
+.sv-section[data-section="7"] .sv-help{padding:20px 22px;border:1px solid var(--line);border-left:2px solid var(--v);border-radius:10px;background:linear-gradient(90deg,var(--v-soft),color-mix(in srgb,var(--panel) 70%,transparent) 70%)}
+
+/* question cards */
+.q-list{display:flex;flex-direction:column;gap:18px}
+.q-card{position:relative;padding:24px 24px 22px;background:color-mix(in srgb,var(--panel) 90%,transparent);border:1px solid var(--line);border-top:2px solid var(--v);border-radius:12px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:border-color .25s ease,box-shadow .35s ease}
+.q-card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s ease;background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(131,108,243,.13),transparent 60%)}
+.q-card:hover::after{opacity:1}
+.q-card:focus-within{box-shadow:0 0 0 1px color-mix(in srgb,var(--v) 40%,transparent),0 24px 60px -34px var(--glow)}
+.q-set{border:0;margin:0;padding:0;min-width:0}
+.q-title{display:block;padding:0;font-family:"ArchExpS";font-size:19px;line-height:1.32;color:var(--ink);max-width:56ch}
+.q-req{display:inline-block;margin-top:8px;font-family:"JBM";font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--vl)}
+.q-help{margin-top:8px;color:var(--mut);font-size:15.5px;max-width:64ch}
+.q-help p + p{margin-top:8px}
+.q-card textarea,.q-card input[type=text],.q-card input[type=email]{margin-top:16px;font-size:17px;padding:14px 14px;border-radius:10px;background:color-mix(in srgb,var(--bg) 70%,transparent)}
+.q-card textarea{min-height:120px;resize:vertical;line-height:1.5}
+
+.opts{display:grid;grid-template-columns:1fr;gap:10px;margin-top:18px}
+.opts-2{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.opt-tile{position:relative;display:flex;align-items:center;gap:14px;min-height:54px;padding:12px 16px;border:1px solid var(--line-2);border-radius:10px;background:color-mix(in srgb,var(--bg) 55%,transparent);color:var(--body);font-size:16.5px;line-height:1.35;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:border-color .2s ease,background-color .2s ease,color .2s ease,transform .15s ease,box-shadow .25s ease}
+.opt-tile:hover{border-color:color-mix(in srgb,var(--vl) 70%,var(--line-2));color:var(--ink)}
+.opt-tile:active{transform:scale(.985)}
+.opt-tile input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+.opt-tile:has(input:checked){border-color:var(--v);color:var(--ink);background:linear-gradient(100deg,var(--v-soft),color-mix(in srgb,var(--bg) 55%,transparent) 80%);box-shadow:inset 0 0 0 1px var(--v),0 10px 30px -18px var(--glow)}
+.opt-tile:has(input:focus-visible){outline:2px solid var(--vl);outline-offset:3px}
+.opt-text{flex:1}
+
+/* the choice marker is a honeycomb cell */
+.hx{--hx:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);position:relative;flex:none;display:grid;place-items:center;width:19px;height:22px;clip-path:var(--hx);background:var(--dim);transition:background .2s ease}
+.hx::before{content:"";position:absolute;inset:1.6px;clip-path:var(--hx);background:var(--panel)}
+.hx::after{content:"";position:absolute;inset:5px;clip-path:var(--hx);background:var(--fill);transform:scale(0);transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.opt-tile:hover .hx{background:var(--vl)}
+.opt-tile input:checked + .hx{background:var(--vl);filter:drop-shadow(0 0 6px var(--glow))}
+.opt-tile input:checked + .hx::after{transform:scale(1)}
+.hx-check::after{inset:1.6px}
+.hx .tick{position:relative;z-index:1;width:12px;height:12px;color:#fff;opacity:0;transform:scale(.4);transition:opacity .2s ease,transform .3s cubic-bezier(.3,1.6,.5,1)}
+.opt-tile input:checked + .hx .tick{opacity:1;transform:none}
+.sv-about .hx{background:var(--vl)}
+.sv-about .hx::after{transform:scale(1)}
+
+.q-clear{margin-top:12px;background:none;border:0;padding:8px 2px;font-family:"JBM";font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);cursor:pointer;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--line-2)}
+.q-clear:hover{color:var(--ink)}
+
+/* a required answer still to give: stated plainly, never as a fault */
+.q-err{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:15.5px;color:#f0b35c}
+.q-err::before{content:"";flex:none;width:13px;height:15px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:#f0b35c}
+[data-theme=light] .q-err{color:#9a5b00}
+[data-theme=light] .q-err::before{background:#c27a12}
+.q-card.is-missing{border-color:color-mix(in srgb,#f0b35c 55%,var(--line));border-top-color:#f0b35c;animation:sv-nudge .4s ease}
+@keyframes sv-nudge{0%,100%{transform:none}30%{transform:translateX(-5px)}60%{transform:translateX(4px)}}
+
+/* actions */
+.sv-actions{position:sticky;bottom:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:30px;padding:18px 0 calc(18px + env(safe-area-inset-bottom));background:linear-gradient(0deg,color-mix(in srgb,var(--bg) 92%,transparent) 55%,transparent)}
+.sv-actions .btn{min-width:150px}
+#sv-back .arr{transition:transform .3s cubic-bezier(.2,.7,.2,1)}
+#sv-back:hover .arr{transform:translateX(-4px)}
+#sv-next:hover .arr{transform:translateX(4px)}
+.sv-status{min-height:1.5em;margin-top:6px;color:var(--mut);font-size:15px;text-align:right}
+
+/* motion: sections slide like pages turning; the intro falls away into the survey */
+.sv-section.enter{animation:sv-in .5s cubic-bezier(.2,.7,.2,1) both}
+.sv-section.enter-back{animation:sv-in-back .5s cubic-bezier(.2,.7,.2,1) both}
+.sv-section.leave{animation:sv-out .22s ease-in both}
+.sv-section.leave-back{animation:sv-out-back .22s ease-in both}
+.sv-section.enter .q-card,.sv-section.enter-back .q-card{animation:sv-card .6s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(.06s + var(--i,0) * .05s)}
+@keyframes sv-in{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+@keyframes sv-in-back{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
+@keyframes sv-out{to{opacity:0;transform:translateX(-36px)}}
+@keyframes sv-out-back{to{opacity:0;transform:translateX(36px)}}
+@keyframes sv-card{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+.sv-hero.depart .hero-inner{animation:sv-depart .4s cubic-bezier(.6,0,.8,.4) both}
+@keyframes sv-depart{to{opacity:0;transform:scale(1.06) translateY(-10px);filter:blur(6px)}}
+.sv-stage.depart .sv-wrap{animation:sv-depart .4s cubic-bezier(.6,0,.8,.4) both}
+.sv-stage.arrive .sv-top,.sv-done.arrive .hero-inner{animation:sv-arrive .7s cubic-bezier(.2,.7,.2,1) both}
+@keyframes sv-arrive{from{opacity:0;transform:scale(.94);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+
+/* thank you */
+.sv-done{padding:72px 0 110px;outline:none}
+.sv-done-mark .mark{width:min(380px,72vw);height:auto}
+.sv-done h1{margin-top:10px}
+.sv-done .cta-row{margin-top:34px}
+
+/* phones */
+@media (max-width:560px){
+  .sv-hero{padding:32px 0 56px}
+  .sv-wrap{width:calc(100% - 28px)}
+  .sv-top{top:64px;padding-top:12px}
+  .q-card{padding:20px 16px 18px}
+  .q-title{font-size:17.5px}
+  .opt-tile{font-size:16px;padding:12px 14px}
+  .sv-actions .btn{min-width:0;flex:1;padding:16px 14px}
+  .sv-status{text-align:left}
+  .sv-about summary{padding:14px 16px}
+  .sv-about-body{padding:16px 16px 18px}
+}
+@media (prefers-reduced-motion:reduce){
+  .sv-progress .fill{transition:none}
+}
