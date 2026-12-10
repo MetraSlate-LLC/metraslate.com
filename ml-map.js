@@ -125,16 +125,25 @@
     // Group places that sit close on screen at the current zoom; a group of one place is a lab marker.
     function place() {
       scaleF();
-      var cell = 30 * f, bins = {}, out = [];
+      // Greedy grouping: the busiest places claim their neighbors within R screen units.
+      var R = 40 * f, out = [], vis = [];
       list.forEach(function (p) {
         var s = t.apply([p.x, p.y]);
-        if (s[0] < -cell || s[1] < -cell || s[0] > W + cell || s[1] > H + cell) return;
-        var k = Math.floor(s[0] / cell) + ':' + Math.floor(s[1] / cell);
-        var b = bins[k] || (bins[k] = { sx: 0, sy: 0, places: [], n: 0, inn: 0 });
-        b.sx += s[0] * p.labs.length; b.sy += s[1] * p.labs.length; b.n += p.labs.length; b.places.push(p);
-        p.labs.forEach(function (l) { if (within(l)) b.inn++; });
+        if (s[0] < -R || s[1] < -R || s[0] > W + R || s[1] > H + R) return;
+        vis.push({ p: p, s: s });
       });
-      Object.keys(bins).forEach(function (k) { var b = bins[k]; b.x = b.sx / b.n; b.y = b.sy / b.n; b.id = b.places.map(function (p) { return p.c + p.s; }).join('|'); out.push(b); });
+      vis.sort(function (a, b) { return b.p.labs.length - a.p.labs.length; });
+      vis.forEach(function (v) {
+        var b = null;
+        for (var i = 0; i < out.length; i++) {
+          var dx = out[i].x - v.s[0], dy = out[i].y - v.s[1];
+          if (dx * dx + dy * dy < R * R) { b = out[i]; break; }
+        }
+        if (!b) { b = { x: v.s[0], y: v.s[1], places: [], n: 0, inn: 0 }; out.push(b); }
+        b.places.push(v.p); b.n += v.p.labs.length;
+        v.p.labs.forEach(function (l) { if (within(l)) b.inn++; });
+      });
+      out.forEach(function (b) { b.id = b.places.map(function (p) { return p.c + p.s; }).join('|'); });
       var sel = marks.selectAll('g.mk').data(out, function (b) { return b.id; });
       sel.exit().remove();
       var en = sel.enter().append('g').attr('class', 'mk').attr('tabindex', 0).attr('role', 'button');
@@ -153,7 +162,7 @@
         .attr('aria-label', function (b) {
           return b.places.length > 1 ? b.n + ' labs in this area. Zoom in.' : b.n + (b.n > 1 ? ' labs in ' : ' lab in ') + b.places[0].c + ', ' + b.places[0].s;
         });
-      all.select('.mk-hex').attr('d', function (b) { return hex((b.n > 1 ? 9 + Math.min(12, Math.log2(b.n) * 3.2) : 6.5) * f); });
+      all.select('.mk-hex').attr('d', function (b) { return hex((b.n > 1 ? Math.min(19, 9 + Math.log2(b.n) * 2.4) : 6.5) * f); });
       all.select('.mk-n').text(function (b) { return b.n > 1 ? b.n : ''; }).style('font-size', (10.5 * f) + 'px');
       var h = t.apply(homeXY);
       you.attr('transform', 'translate(' + h[0] + ',' + h[1] + ') scale(' + f + ')');
