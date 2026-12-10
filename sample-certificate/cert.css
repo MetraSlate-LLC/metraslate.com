@@ -49,3 +49,10 @@ th,td{overflow:hidden;text-overflow:clip}
 @media (max-width:760px){.facts,.facts.two,.sign{grid-template-columns:1fr}.sh-title{text-align:left}.sh-foot{flex-direction:column;align-items:flex-start}.print{display:none}}
 @media print{.bar,.note-top{display:none}body{background:#fff}main{padding:0;max-width:none}.sheet{box-shadow:none;border-radius:0}.tbl-wrap{overflow:visible}table,table.meas,table.fx{min-width:0;font-size:10.5px}th,td{padding:4px 5px}}
 td.sp .cond{display:block;white-space:normal;font-family:"Arch",system-ui,sans-serif;font-size:11px;line-height:1.3;color:#77707f;margin-top:2px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 40px;padding:22px 0;border-top:1px solid #e4e0ea}
+.fg dl{display:grid;grid-template-columns:150px minmax(0,1fr);gap:5px 12px;margin:6px 0 0}
+.fg dt{color:#625d6b;font-size:13.5px}
+.fg dd{margin:0;font-weight:600;font-size:14px;color:#17141c}
+@media (max-width:640px){.fields{grid-template-columns:1fr;gap:18px}.fg dl{grid-template-columns:130px minmax(0,1fr)}}
+table.std{min-width:560px}.c-sid{width:150px}.c-smodel{width:130px}.c-sdue{width:140px}
+.trace{margin:8px 0 0;color:#625d6b;font-size:13px}
