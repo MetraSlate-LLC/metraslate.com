@@ -290,7 +290,7 @@ input[aria-invalid=true]{border-color:#e5484d}
 .shot .frame.lux .glare{display:none}
 @media (pointer:fine){.shot .frame.lux:hover img.only-dark,.shot .frame.lux:hover img.only-light{filter:brightness(1.04)}}
 @keyframes edge{to{--a:360deg}}
-.shot{-webkit-box-reflect:below 6px linear-gradient(transparent 82%,rgba(255,255,255,.10))}
+/* reflection removed: it read as a cut-off copy under each screen */
 .mini .shot,.story-step .shot,.zoom .shot{-webkit-box-reflect:none}
 .hero .shot .frame.lux{transform:perspective(1600px) rotateX(calc(var(--tilt,0) * 12deg)) scale(calc(1 - var(--tilt,0) * .05));transform-origin:50% 0;transition:transform .1s linear,box-shadow .5s}
 
