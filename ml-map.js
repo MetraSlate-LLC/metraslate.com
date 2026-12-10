@@ -73,11 +73,14 @@
       return { m: m, f: f, el: g.append('path').attr('class', 'mla-cov mla-cov-' + m).attr('d', gp(f)) };
     });
     var homeXY = proj([HOME.lon, HOME.lat]);
-    var marks = svg.append('g').attr('class', 'mla-marks');
+    // The location sits under the lab markers, so a marker on it keeps its count readable;
+    // its label stands clear of any marker, to the left.
     var you = svg.append('g').attr('class', 'mla-home').attr('aria-hidden', 'true');
     you.append('circle').attr('class', 'mla-home-halo').attr('r', 15);
     you.append('circle').attr('class', 'mla-home-dot').attr('r', 6);
-    var youLabel = you.append('text').attr('class', 'mla-home-t').attr('y', -14).attr('text-anchor', 'middle').text('You');
+    var marks = svg.append('g').attr('class', 'mla-marks');
+    var youTag = svg.append('g').attr('class', 'mla-home').attr('aria-hidden', 'true');
+    var youLabel = youTag.append('text').attr('class', 'mla-home-t').attr('x', -24).attr('y', 4).attr('text-anchor', 'end').text('You');
 
     // Controls, legend and the card that holds a lab's details.
     var ctl = el('div', 'mla-ctl');
@@ -166,6 +169,7 @@
       all.select('.mk-n').text(function (b) { return b.n > 1 ? b.n : ''; }).style('font-size', (10.5 * f) + 'px');
       var h = t.apply(homeXY);
       you.attr('transform', 'translate(' + h[0] + ',' + h[1] + ') scale(' + f + ')');
+      youTag.attr('transform', 'translate(' + h[0] + ',' + h[1] + ') scale(' + f + ')');
       youLabel.attr('font-size', 11);
     }
 
