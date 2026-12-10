@@ -542,7 +542,8 @@ main [id]{scroll-margin-top:84px}
 @media (prefers-reduced-motion:reduce){.ml-hex img,.ml-link i{animation:none!important}}
 
 /* nav fit with seven links */
-.nav-links{gap:18px}
-.nav-links a{white-space:nowrap;font-size:14px}
+.nav-links{gap:16px;padding-left:16px}
+.nav-links a{white-space:nowrap;font-size:13.5px}
 @media (max-width:1340px){.nav-links{gap:14px}.nav-links a{font-size:13px}.nav-row{gap:20px}}
 @media (max-width:1200px){.nav-links{display:none}.nav-end{margin-left:auto}}
+@media (max-width:860px){.ml-intro{gap:14px}}
