@@ -174,6 +174,86 @@
     window.addEventListener('popstate', function () { if (open) hide(true) })
   })()
 
+  /* ---------- 2b. Warp: every jump to another part of the site goes through a portal ---------- */
+  ;(function () {
+    var warp = document.createElement('div')
+    warp.className = 'warp'; warp.setAttribute('aria-hidden', 'true')
+    warp.innerHTML = '<div class="warp-ring"></div><img class="warp-mark" src="' + (document.querySelector('script[src$="fx.js"]').getAttribute('src').replace(/fx\.js$/, '')) + 'brand/metraslate-mark.svg" alt="">'
+    document.body.appendChild(warp)
+    var ring = warp.querySelector('.warp-ring'), mark = warp.querySelector('.warp-mark'), busy = false
+    var base = mark.getAttribute('src').replace(/metraslate-mark\.svg$/, '')
+    function pickMark() { mark.src = base + (root.dataset.theme === 'light' ? 'metraslate-mark-light-wide.svg' : 'metraslate-mark.svg') }
+    function hexPath(cx, cy, r) {
+      var pts = []
+      for (var i = 0; i < 6; i++) { var a = Math.PI / 3 * i; pts.push((cx + r * Math.cos(a)).toFixed(1) + 'px ' + (cy + r * Math.sin(a)).toFixed(1) + 'px') }
+      return 'polygon(' + pts.join(',') + ')'
+    }
+    function far(x, y) { return Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) * 1.25 }
+    var E_IN = 'cubic-bezier(.7,0,.2,1)', E_OUT = 'cubic-bezier(.2,.7,.2,1)'
+    // open the portal at (x, y); resolves when the screen is covered
+    function cover(x, y) {
+      var R = far(x, y)
+      pickMark(); warp.style.visibility = 'visible'
+      FX.portal(true, x, y)
+      ring.style.left = x + 'px'; ring.style.top = y + 'px'
+      ring.animate([{ transform: 'translate(-50%,-50%) scale(.02)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(' + (R / 60).toFixed(2) + ')', opacity: 0 }], { duration: 760, easing: E_IN, fill: 'both' })
+      mark.animate([{ opacity: 0, transform: 'translate(-50%,-50%) scale(.4) rotate(-30deg)' }, { opacity: 0, offset: .35 }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1) rotate(0)' }], { duration: 620, easing: E_OUT, fill: 'both' })
+      return warp.animate([{ clipPath: hexPath(x, y, 6) }, { clipPath: hexPath(x, y, R) }], { duration: 560, easing: E_IN, fill: 'both' }).finished
+    }
+    // close it again over the new spot, from the middle of the screen
+    function reveal() {
+      var x = innerWidth / 2, y = innerHeight / 2, R = far(x, y)
+      FX.portal(false)
+      mark.animate([{ opacity: 1, transform: 'translate(-50%,-50%) scale(1)' }, { opacity: 0, transform: 'translate(-50%,-50%) scale(2.6)', filter: 'blur(6px)' }], { duration: 520, easing: E_OUT, fill: 'both' })
+      var a = warp.animate([{ clipPath: 'polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,' + hexPath(x, y, 1).slice(8, -1) + ')' }, { clipPath: 'polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,' + hexPath(x, y, R).slice(8, -1) + ')' }], { duration: 640, easing: E_OUT, fill: 'both' })
+      a.finished.then(function () { warp.style.visibility = 'hidden'; busy = false })
+    }
+    function targetOf(a) {
+      var h = a.getAttribute('href')
+      if (h === '#top') return document.documentElement
+      try { return document.querySelector(h) } catch (e) { return null }
+    }
+    function jump(el) {
+      if (el === document.documentElement) window.scrollTo({ top: 0, behavior: 'instant' })
+      else el.scrollIntoView({ behavior: 'instant', block: 'start' })
+    }
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href]')
+      if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === '_blank' || a.hasAttribute('download')) return
+      var h = a.getAttribute('href')
+      if (h === '#demo' || h === '#main' || a.closest('dialog')) return
+      var x = e.clientX || innerWidth / 2, y = e.clientY || innerHeight / 2
+      if (h.charAt(0) === '#' && h.length > 1) {
+        var el = targetOf(a); if (!el) return
+        e.preventDefault()
+        if (still) { jump(el); try { history.pushState(null, '', h) } catch (err) {} return }
+        if (busy) return; busy = true
+        cover(x, y).then(function () {
+          jump(el); try { history.pushState(null, '', h) } catch (err) {}
+          requestAnimationFrame(function () { requestAnimationFrame(reveal) })
+        })
+        return
+      }
+      // another page of this site (not a PDF or a mail link): portal out, then go
+      var u; try { u = new URL(a.href, location.href) } catch (err) { return }
+      if (u.origin !== location.origin || /\.pdf$/i.test(u.pathname) || u.pathname === location.pathname) return
+      if (still) return
+      e.preventDefault(); if (busy) return; busy = true
+      try { sessionStorage.setItem('ms-warp', '1') } catch (err) {}
+      cover(x, y).then(function () { location.href = a.href })
+    })
+    // arriving through a portal from another page of the site
+    var came = false; try { came = sessionStorage.getItem('ms-warp') === '1'; sessionStorage.removeItem('ms-warp') } catch (err) {}
+    if (came && !still) {
+      busy = true; pickMark(); warp.style.visibility = 'visible'
+      warp.animate([{ clipPath: 'none' }, { clipPath: 'none' }], { duration: 1, fill: 'both' })
+      mark.animate([{ opacity: 1, transform: 'translate(-50%,-50%) scale(1)' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1)' }], { duration: 1, fill: 'both' })
+      setTimeout(reveal, 120)
+    }
+    // coming back with the browser's Back button after leaving through a portal
+    window.addEventListener('pageshow', function (e) { if (e.persisted) { warp.style.visibility = 'hidden'; busy = false; FX.portal(false) } })
+  })()
+
   /* ---------- 3. Screen story: one screen becomes the next as you read ---------- */
   ;(function () {
     var story = document.querySelector('.story')

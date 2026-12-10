@@ -427,3 +427,9 @@ dialog.zoom img{max-width:min(1600px,100%);max-height:calc(100dvh - 140px);width
 [data-theme=light] .welcome .ms{background-image:linear-gradient(100deg,var(--v) 0%,#2a1570 35%,var(--v) 55%,#2a1570 75%,var(--v) 100%);filter:none}
 @keyframes wordin{to{opacity:1;transform:none;filter:blur(0)}}
 @media (prefers-reduced-motion:reduce){.welcome .w{opacity:1!important;transform:none!important;filter:none!important}}
+
+/* ---------- Warp: portal between parts of the site ---------- */
+.warp{position:fixed;inset:0;z-index:90;pointer-events:none;visibility:hidden;background:radial-gradient(90% 70% at 50% 50%,color-mix(in srgb,var(--v) 26%,transparent),transparent 70%),var(--bg);clip-path:polygon(0 0,0 0,0 0)}
+.warp-ring{position:fixed;width:120px;height:104px;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);background:radial-gradient(closest-side,transparent 78%,#b69af7 88%,rgba(131,108,243,0) 100%);filter:drop-shadow(0 0 20px var(--v))}
+.warp-mark{position:fixed;left:50%;top:50%;width:min(200px,40vw);height:auto;opacity:0;filter:drop-shadow(0 0 30px color-mix(in srgb,var(--v) 70%,transparent))}
+main [id]{scroll-margin-top:84px}
