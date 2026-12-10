@@ -76,7 +76,7 @@ h3{font-family:"ArchExpS";font-size:19px;line-height:1.25}
 /* hero */
 .hero{position:relative;padding:64px 0 40px;overflow:hidden}
 /* the honeycomb: one fixed layer, everything scrolls over it */
-.hc-bg{position:fixed;inset:0;z-index:-1;pointer-events:none;background:url(art/hc-tile-dark.webp) center top/336px 194px repeat}
+.hc-bg{position:fixed;inset:0;z-index:-1;pointer-events:none;background:url(art/hc-tile-dark.webp) center top/527px 304px repeat}
 [data-theme=light] .hc-bg{background-image:url(art/hc-tile-light.webp)}
 .hc-bg::before{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(520px circle at var(--px,50%) var(--py,28%),rgba(131,108,243,.20),transparent 62%);transition:background .2s linear}
 [data-theme=light] .hc-bg::before{background:radial-gradient(520px circle at var(--px,50%) var(--py,28%),rgba(110,82,230,.12),transparent 62%)}
@@ -343,3 +343,9 @@ dialog.zoom img{max-width:min(1600px,100%);max-height:calc(100dvh - 140px);width
 
 @media (prefers-reduced-motion:reduce){.story-screen{transform:none!important;opacity:0!important}.story-screen.on{opacity:1!important}.shot .frame.lux{transform:none!important}}
 .story:not(.live) .story-screen:not(:first-child){opacity:0}
+
+/* keep text easy to read over the living honeycomb: a soft band of page colour behind the text column */
+.hero::before,.section::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:linear-gradient(90deg,transparent 0%,color-mix(in srgb,var(--bg) 70%,transparent) 15%,color-mix(in srgb,var(--bg) 70%,transparent) 85%,transparent 100%)}
+.section > .wrap{position:relative;z-index:1}
+@media (max-width:900px){.hero::before,.section::before{background:color-mix(in srgb,var(--bg) 70%,transparent)}}

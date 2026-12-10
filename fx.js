@@ -22,7 +22,7 @@
       'float hexd(vec2 p){p=abs(p.yx);return max(dot(p,vec2(.5,.8660254)),p.x);}',
       'void main(){',
       ' vec2 f=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y);',
-      ' float S=74.*uDpr;',                                   // cell height in device px
+      ' float S=116.*uDpr;',                                   // cell height in device px
       ' float e=uPortal*uPortal*(3.-2.*uPortal);',
       ' vec2 q=uPO+(f-uPO)/(1.+e*5.);',                      // portal: fly into the cells
       ' q.y+=uScroll*.35*uDpr;',                             // parallax: grid drifts slower than the page
@@ -39,7 +39,7 @@
       ' float md=length(f-uMouse);float sg=190.*uDpr;float L=exp(-md*md/(2.*sg*sg));',
       ' float rr=length(cpx-uRipO);float rq=(rr-uRipT*1500.*uDpr)/(90.*uDpr);float rp=uRipT>0.?exp(-rq*rq)*(1.-uRipT):0.;',
       ' float pq=(length(f-uPO)-e*length(uRes))/(120.*uDpr);float pr=exp(-pq*pq)*uPortal;',
-      ' float lift=breathe*.42+wv*.9+sp*.9+L*1.6+rp*2.+pr*2.;',
+      ' float lift=breathe*.42+wv*.9+sp*.9+L*1.1+rp*2.+pr*2.;',
       ' float lw=.55*uDpr;',
       ' float core=smoothstep(lw+.9*uDpr,lw-.2*uDpr,dp);',
       ' float glow=exp(-dp/(5.5*uDpr))*.55+exp(-dp/(16.*uDpr))*.25;',
@@ -48,7 +48,8 @@
       ' vec3 cd=vec3(.018,.018,.028)+sh*.010+hs*.006;',
       ' cd+=V*(sp*.07+L*.06+wv*.025+rp*.08+pr*.12);',
       ' cd+=V*(core*(.2+.7*min(lift,2.))*.85+glow*lift*.4);',
-      ' cd+=vec3(.9,.86,1.)*core*min(L*.7+rp+pr,1.)*.35;',
+      ' cd+=vec3(.9,.86,1.)*core*min(L*.7+rp+pr,1.)*.22;',
+      ' cd=min(cd,vec3(.56,.48,.92));',                     // cap peaks so text over the grid stays readable
       // light
       ' vec3 cl=vec3(.952,.95,.962)+sh*.012-hs*.008;',
       ' vec3 VL=vec3(.44,.31,.92);',
