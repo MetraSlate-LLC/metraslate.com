@@ -190,13 +190,14 @@
     })
     tabs.forEach(function (t) {
       var k = t.dataset.cap, n = t.querySelector('.cap-tab-n')
-      var c = per[k] || 0
+      var c = (per[k] || 0) + (k === 'standard' ? per.asset || 0 : 0)
       n.textContent = on ? c : n.dataset.total
     })
     panels.forEach(function (p) {
       var none = p.querySelector('.cap-empty')
       var any = p.querySelectorAll('li:not([hidden])').length
-      if (!any && on) { if (!none) { none = document.createElement('p'); none.className = 'cap-empty'; p.appendChild(none) } none.textContent = 'No ' + p.querySelector('.cap-panel-title').textContent + ' capability matches “' + q.value.trim() + '”.' }
+      var inh = p.dataset.cap === 'standard' ? per.asset || 0 : 0
+      if (!any && on) { if (!none) { none = document.createElement('p'); none.className = 'cap-empty'; p.appendChild(none) } none.textContent = inh ? 'Standard by MetraSlate includes all ' + inh + ' of these through Asset. Open the Asset tab to see them.' : 'No ' + p.querySelector('.cap-panel-title').textContent + ' capability matches “' + q.value.trim() + '”.' }
       else if (none) none.remove()
     })
     var total = Object.keys(per).reduce(function (a, k) { return a + per[k] }, 0)
