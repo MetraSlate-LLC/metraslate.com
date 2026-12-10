@@ -56,4 +56,5 @@ td.sp .cond{display:block;white-space:normal;font-family:"Arch",system-ui,sans-s
 @media (max-width:640px){.fields{grid-template-columns:1fr;gap:18px}.fg dl{grid-template-columns:130px minmax(0,1fr)}}
 table.std{min-width:560px}.c-sid{width:150px}.c-smodel{width:130px}.c-sdue{width:140px}
 .trace{margin:8px 0 0;color:#625d6b;font-size:13px}
-.sign .sig{display:block;font-family:"Snell Roundhand","Segoe Script","Brush Script MT","Apple Chancery",cursive;font-size:30px;line-height:1.1;color:#1f2a6b;border-bottom:1px solid currentColor;padding:6px 2px 4px;margin:6px 0 6px;max-width:260px}
+@font-face{font-family:"SigHand";src:url(../fonts/HomemadeApple.woff2) format("woff2");font-display:swap}
+.sign span.sig{display:block;font-family:"SigHand","Snell Roundhand","Segoe Script",cursive;font-size:22px;line-height:1.5;color:#1f2a6b;border-bottom:1px solid #9a97a6;padding:4px 2px 2px;margin:8px 0 8px;max-width:260px;white-space:nowrap}
