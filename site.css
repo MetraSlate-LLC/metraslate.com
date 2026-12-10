@@ -837,3 +837,4 @@ main [id]{scroll-margin-top:84px}
 @media (max-width:980px){.mx-nav span:nth-child(n+4){display:none}.mx-store ul{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:860px){.mx-desk{display:none}.mx-phones{margin-top:36px}}
 @media (max-width:420px){.mx-phone{width:300px;height:620px}.mx-pp{gap:24px}}
+.mla-ship{margin-top:10px;font-size:12.5px;line-height:1.45;color:var(--mut)}
