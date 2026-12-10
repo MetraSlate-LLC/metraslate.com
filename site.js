@@ -17,7 +17,7 @@
     else apply(t)
   })
 
-  // A "Book a ... demo" button preselects that product in the form.
+  // A product's "Join the ... waitlist" button preselects that product in the form.
   document.querySelectorAll('[data-product]').forEach(function (a) {
     a.addEventListener('click', function () {
       var s = document.getElementById('f-product')
@@ -25,7 +25,7 @@
     })
   })
 
-  // Demo request: posts to the same endpoint the current site uses; falls back to email.
+  // Waitlist sign-up: posts to the endpoint the site's demo requests already use; falls back to email.
   var form = document.getElementById('demo-form')
   if (!form) return
   var status = document.getElementById('form-status')
@@ -33,7 +33,7 @@
   function say(msg, cls) { status.textContent = msg; status.className = 'form-status ' + (cls || '') }
   function mailto(d) {
     var body = 'Name: ' + d.name + '\nCompany: ' + d.company + '\nEmail: ' + d.email + '\nPhone: ' + d.phone + '\nInterested in: ' + d.labType + '\n\n' + d.heard
-    return 'mailto:hello@metraslate.com?subject=' + encodeURIComponent('Demo request: ' + d.company) + '&body=' + encodeURIComponent(body)
+    return 'mailto:hello@metraslate.com?subject=' + encodeURIComponent('Waitlist: ' + d.company) + '&body=' + encodeURIComponent(body)
   }
   form.addEventListener('submit', function (e) {
     e.preventDefault()
@@ -44,11 +44,11 @@
       if (!ok && !bad) bad = el
     })
     if (bad) { say('Please add your name, company and a work email.', 'err'); bad.focus(); return }
-    var notes = f.notes.value.trim()
+    var notes = f.notes.value.trim(), wantsDemo = f.demo ? f.demo.checked : false
     var d = {
       name: f.name.value.trim(), company: f.company.value.trim(), email: f.email.value.trim(),
       phone: f.phone.value.trim(), labType: f.product.value, instrumentsAYear: '',
-      heard: ('Product interest: ' + f.product.value + (notes ? '\nWants to see: ' + notes : '')).slice(0, 1000),
+      heard: ('Waitlist sign-up\nProduct interest: ' + f.product.value + '\nScheduled demo: ' + (wantsDemo ? 'Yes' : 'No') + (notes ? '\nNotes: ' + notes : '')).slice(0, 1000),
       website: f.website.value
     }
     var button = form.querySelector('button[type=submit]')
@@ -56,7 +56,7 @@
     say('Sending…')
     fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(d) })
       .then(function (r) {
-        if (r.ok) { form.reset(); say('Thanks. We will be in touch shortly to set up a time.', 'ok'); return }
+        if (r.ok) { form.reset(); say(wantsDemo ? 'You are on the waitlist. We will be in touch to schedule your demo.' : 'You are on the waitlist. Thank you.', 'ok'); return }
         return r.json().catch(function () { return {} }).then(function (j) {
           if (r.status === 422 && j && j.error) { say(j.error, 'err'); return }
           throw new Error('send failed')

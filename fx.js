@@ -109,7 +109,7 @@
     kick()
   })()
 
-  /* ---------- 2. Portal into the demo form ---------- */
+  /* ---------- 2. Portal into the waitlist form ---------- */
   ;(function () {
     var form = document.getElementById('demo-form'), home = form && form.parentNode
     if (!form || !window.HTMLDialogElement) return
@@ -118,8 +118,8 @@
     dlg.setAttribute('aria-labelledby', 'portal-title')
     dlg.innerHTML = '<div class="portal-ring" aria-hidden="true"></div><div class="portal-body">' +
       '<button class="portal-close" type="button" aria-label="Close and go back to the page"><span aria-hidden="true">×</span></button>' +
-      '<p class="kick">Book a demo</p><h2 id="portal-title">See it run <em>your kind of work.</em></h2>' +
-      '<p class="sub">Tell us about your operation and we\'ll set up a time. Or write to <a href="mailto:hello@metraslate.com">hello@metraslate.com</a>.</p>' +
+      '<p class="kick">Join the waitlist</p><h2 id="portal-title">Demos are scheduled. <em>Your place starts here.</em></h2>' +
+      '<p class="sub">Every demo is a scheduled, live session on the software. Join the waitlist and we will contact you to arrange a time. Or write to <a href="mailto:hello@metraslate.com">hello@metraslate.com</a>.</p>' +
       '<div class="portal-slot"></div><button class="portal-back btn btn-ghost" type="button">Back to the page</button></div>'
     document.body.appendChild(dlg)
     var slot = dlg.querySelector('.portal-slot'), body = dlg.querySelector('.portal-body'), ring = dlg.querySelector('.portal-ring')
@@ -137,7 +137,7 @@
       slot.appendChild(form)
       dlg.showModal(); open = true
       document.body.classList.add('portal-open')
-      try { history.pushState({ portal: 1 }, '', '#demo') } catch (err) {}
+      try { history.pushState({ portal: 1 }, '', '#waitlist') } catch (err) {}
       FX.portal(true, ox, oy)
       if (still) { dlg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, fill: 'both' }) }
       else {
@@ -162,7 +162,7 @@
       else dlg.animate([{ clipPath: hexPath(ox, oy, far(ox, oy)) }, { clipPath: hexPath(ox, oy, 4) }], { duration: 520, easing: 'cubic-bezier(.6,0,.3,1)', fill: 'both' }).onfinish = done
       if (!fromPop && history.state && history.state.portal) { try { history.back() } catch (err) {} }
     }
-    document.querySelectorAll('a[href="#demo"]').forEach(function (a) {
+    document.querySelectorAll('a[href="#waitlist"]').forEach(function (a) {
       a.addEventListener('click', function (e) {
         if (e.metaKey || e.ctrlKey || e.shiftKey) return
         e.preventDefault(); show(e, a)
@@ -223,7 +223,7 @@
       var a = e.target.closest && e.target.closest('a[href]')
       if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === '_blank' || a.hasAttribute('download')) return
       var h = a.getAttribute('href')
-      if (h === '#demo' || h === '#main' || a.closest('dialog')) return
+      if (h === '#waitlist' || h === '#main' || a.closest('dialog')) return
       var x = e.clientX || innerWidth / 2, y = e.clientY || innerHeight / 2
       if (h.charAt(0) === '#' && h.length > 1) {
         var el = targetOf(a); if (!el) return
