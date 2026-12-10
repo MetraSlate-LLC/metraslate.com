@@ -56,7 +56,7 @@
     say('Sending…')
     fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(d) })
       .then(function (r) {
-        if (r.ok) { form.reset(); say(wantsDemo ? 'You are on the waitlist. We will be in touch to schedule your demo.' : 'You are on the waitlist. Thank you.', 'ok'); return }
+        if (r.ok) { form.reset(); say(wantsDemo ? 'You are on the waitlist. We will contact you when there is availability to schedule your demo, in the order sign-ups were received.' : 'You are on the waitlist. Thank you.', 'ok'); return }
         return r.json().catch(function () { return {} }).then(function (j) {
           if (r.status === 422 && j && j.error) { say(j.error, 'err'); return }
           throw new Error('send failed')
