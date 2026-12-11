@@ -1124,3 +1124,5 @@ html.portaling body>:not(.portal):not(.warp),html.portaling body>:not(.portal):n
 .plat-grid .plat-c:hover,.plat-grid .plat-c:focus-visible{transform:none;box-shadow:none}
 .plat-grid .plat-c:focus-visible{outline:2px solid var(--vl);outline-offset:6px}
 @media (prefers-reduced-motion:reduce){.tool-grid .c,.trust-grid .c,.omni-steps .st{transition:none}}
+/* Phones: the waitlist button lives in the menu sheet, so the header keeps the logo, the theme switch and the menu button */
+@media (max-width:600px){.nav-end > .btn{display:none}.nav-end{gap:6px}}
