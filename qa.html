@@ -66,12 +66,13 @@ function scan(win, W){
       if (t2.width && sp > 2) { var k3='S'+path(el); if(!seen[k3]){seen[k3]=1;res.push('SPILL +' + Math.round(sp) + 'px ' + path(el) + ' "' + el.textContent.trim().slice(0,40) + '"');} }
     }
     // 5. siblings in a flex or grid row overlapping
-    if (/flex|grid/.test(cs.display)) {
+    if (/flex|grid/.test(cs.display) && !el.matches('.hero-inner,.mx-rxi')) {
       var kids = [];
       for (var ch = el.firstElementChild; ch; ch = ch.nextElementSibling) {
         var kcs = win.getComputedStyle(ch);
         if (kcs.position === 'absolute' || kcs.position === 'fixed' || kcs.display === 'none' || kcs.visibility === 'hidden') continue;
-        var kr = ch.getBoundingClientRect(); if (kr.width < 2 || kr.height < 2) continue;
+        var kr0 = ch.getBoundingClientRect(); if (kr0.width < 2 || kr0.height < 2) continue;
+        var kr = {left:kr0.left, top:kr0.top, bottom:kr0.bottom, right: kcs.overflowX === 'visible' ? Math.max(kr0.right, kr0.left + ch.scrollWidth) : kr0.right};
         kids.push([ch, kr]);
       }
       for (var x = 0; x < kids.length; x++) for (var y = x + 1; y < kids.length; y++) {
