@@ -48,7 +48,8 @@
       var gb = guide.getBoundingClientRect().top || innerHeight * 0.7
       var h = Math.max(200, Math.min(gb - top - 12 - 14, 560))
       frame.style.width = ''; frame.style.height = h + 'px'
-      if (state.fit) {
+      // A Screen coming card shows whole on a phone: there is nothing to pan across.
+      if (state.fit || S[state.screen].pending) {
         var cw = innerWidth, ch = cw / a
         canvas.style.width = cw + 'px'; canvas.style.height = ch + 'px'; canvas.style.marginTop = Math.max(0, (h - 2 - ch) / 2) + 'px'
       } else {
@@ -163,7 +164,7 @@
 
   /* ---------- phone camera ---------- */
   function camera(keep) {
-    if (!phone() || state.fit) return
+    if (!phone() || state.fit || S[state.screen].pending) return
     var tgt = state.shot && state.shot.querySelector('.is-target')
     if (!keep) { viewport.style.scrollBehavior = 'auto'; viewport.scrollLeft = 0; viewport.style.scrollBehavior = '' }
     if (tgt) {

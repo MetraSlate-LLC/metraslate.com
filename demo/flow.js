@@ -187,22 +187,22 @@
     "quote": {
       pending: true, ref: [1600, 752], title: "Quote", group: "Sales",
       need: "The quote, priced from the price book and approved by the customer.",
-      spots: [{ id: "go", r: [620, 472, 980, 524], to: "logistics", label: "Schedule the pickup" }]
+      spots: [{ id: "go", r: [560, 464, 1040, 530], to: "logistics", label: "Schedule the pickup" }]
     },
     "cal-run": {
       pending: true, ref: [1600, 752], title: "Calibration Run", group: "Lab",
       need: "The calibration performed on the datasheet: as found, as left, Lower Limit, Upper Limit, uncertainty and TUR.",
-      spots: [{ id: "go", r: [620, 472, 980, 524], to: "certificates", label: "Complete the run" }]
+      spots: [{ id: "go", r: [560, 464, 1040, 530], to: "certificates", label: "Complete the run" }]
     },
     "driver-app": {
       pending: true, ref: [1600, 752], title: "Driver App", group: "Operations",
       need: "The run handed to the driver's app, with the stop, the units on board and the route.",
-      spots: [{ id: "go", r: [620, 472, 980, 524], to: "signature", label: "Arrive at the stop" }]
+      spots: [{ id: "go", r: [560, 464, 1040, 530], to: "signature", label: "Arrive at the stop" }]
     },
     "signature": {
       pending: true, ref: [1600, 752], title: "Customer Signature", group: "Operations",
       need: "The customer signs for the units on delivery, and the signature lands on the work order.",
-      spots: [{ id: "go", r: [620, 472, 980, 524], to: "customer-docs", label: "Collect the signature" }]
+      spots: [{ id: "go", r: [560, 464, 1040, 530], to: "customer-docs", label: "Collect the signature" }]
     },
     "mail": {
       file: "mail", ref: [1600, 752], title: "Mail", group: "Communication",
