@@ -109,7 +109,7 @@
       if (reduce || from === n) { count.textContent = n + label; return; }
       (function tick(now) {
         if (id !== countT) return;
-        var p = Math.min(1, (now - t0) / 700), k = 1 - Math.pow(1 - p, 3);
+        var p = Math.max(0, Math.min(1, (now - t0) / 700)), k = 1 - Math.pow(1 - p, 3);
         count.textContent = Math.round(from + (n - from) * k) + label;
         if (p < 1) requestAnimationFrame(tick);
       })(t0);

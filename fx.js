@@ -382,7 +382,7 @@
         cio.unobserve(e.target)
         var el = e.target, n = +el.dataset.count, t0 = performance.now()
         ;(function tick(now) {
-          var p = Math.min(1, (now - t0) / 1400), k = 1 - Math.pow(1 - p, 4)
+          var p = Math.max(0, Math.min(1, (now - t0) / 1400)), k = 1 - Math.pow(1 - p, 4)
           el.textContent = Math.round(n * k).toLocaleString('en-US')
           if (p < 1) requestAnimationFrame(tick)
         })(t0)
