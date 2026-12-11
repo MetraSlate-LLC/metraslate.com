@@ -301,11 +301,11 @@ input[aria-invalid=true]{border-color:#e5484d}
 .story-step .shot{display:none}
 .story-stage{position:sticky;top:14vh;height:72vh;display:flex;align-items:center;perspective:1700px}
 .story-screens{position:relative;width:100%;aspect-ratio:1600/860}
-.story-screen{position:absolute;inset:0;margin:0;opacity:0;visibility:hidden;transform:translate3d(0,28px,0) scale(.97);transition:opacity .22s ease-in,transform .22s ease-in,visibility 0s linear .22s;will-change:transform,opacity}
+.story-screen{position:absolute;inset:0;margin:0;opacity:0;visibility:hidden;transform:translate3d(0,28px,0) scale(.97);transition:opacity .16s ease-in,transform .16s ease-in,visibility 0s linear .16s;will-change:transform,opacity}
 .story[data-dir=up] .story-screen:not(.on){transform:translate3d(0,-28px,0) scale(.97)}
 .story-screen.was{transform:translate3d(0,-20px,0) scale(.98)}
 .story[data-dir=up] .story-screen.was{transform:translate3d(0,20px,0) scale(.98)}
-.story:not(.live) .story-screen:first-child,.story-screen.on{opacity:1;visibility:visible;transform:none;z-index:2;transition:opacity .5s cubic-bezier(.2,.7,.2,1) .12s,transform .6s cubic-bezier(.2,.7,.2,1) .12s,visibility 0s}
+.story:not(.live) .story-screen:first-child,.story-screen.on{opacity:1;visibility:visible;transform:none;z-index:2;transition:opacity .45s cubic-bezier(.2,.7,.2,1) .16s,transform .55s cubic-bezier(.2,.7,.2,1) .16s,visibility 0s linear .16s}
 .story-screen figcaption{opacity:0;transition:opacity .3s}
 .story-screen.on figcaption{opacity:1;transition-delay:.35s}
 .story-screen .frame{box-shadow:0 50px 120px -40px rgba(131,108,243,.6)}
@@ -879,3 +879,57 @@ main [id]{scroll-margin-top:84px}
 .mla-tip-f{margin:10px 0 0;font-size:11px;color:var(--dim)}
 @media (max-width:700px){.mla-map{aspect-ratio:auto;height:360px}.mla-src{display:none}.mla-legend{right:12px}.mla-ctl button{width:40px;height:40px}}
 @media (prefers-reduced-motion:reduce){.mla-home-halo{animation:none}}
+
+/* ==========================================================================
+   Responsive guardrails. Last in the file so they win over earlier rules.
+   Every grid track can shrink below its content (minmax(0,…) / min(100%,…)),
+   card grids reflow with auto-fit instead of squeezing, long words wrap
+   inside their card, and no button or logo is wider than its container.
+   ========================================================================== */
+.product-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}
+.plat-grid,.ms-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+.tool-grid,.trust-grid,.pub-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.omni-steps{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.flow{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.pair,.mini-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.mx-store ul{grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr))}
+.split{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}
+.feature,.story{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.feature.flip{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+.footer-top{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr)}
+.demo-form{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.demo-form > .wide,.demo-form > .form-foot,.demo-form > .full{grid-column:1/-1}
+.chain,.op-steps{grid-template-columns:repeat(5,minmax(0,1fr))}
+.mla-body{grid-template-columns:minmax(0,330px) minmax(0,1fr)}
+@media (max-width:1080px){.mla-body{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){
+  .split,.feature,.feature.flip,.footer-top{grid-template-columns:minmax(0,1fr)}
+  .story{display:block}
+}
+@media (max-width:860px){.chain,.op-steps{grid-template-columns:minmax(0,1fr)}}
+.chain li{min-width:0}
+
+/* children of grids and flex rows may shrink; their text wraps instead of escaping */
+:where(.wrap) :where(.card,.c,.product,.split-copy,.feature-copy,.sales-copy,.wl-copy,.field,.story-step,.cap-includes > *,.band > *,.footer-top > *){min-width:0}
+:where(h1,h2,h3,h4,h5,p,li,dt,dd,figcaption,summary,label,td,th,blockquote){overflow-wrap:break-word}
+:where(.card,.c,.product,.mini,.chain,.op-steps,.flow,.ml-side,.ml-hub,.mla,.cap-area,.footer-top,.pub) :where(h3,h4,p,li,span,b,small,a,strong){overflow-wrap:anywhere}
+.contact-line,.footer-contact a,a[href^="mailto:"]{overflow-wrap:anywhere}
+@media (max-width:560px){:where(p,li){hyphens:auto;-webkit-hyphens:auto}}
+
+/* buttons wrap onto a second line rather than leaving the screen */
+.btn,.hexbtn{max-width:100%}
+@media (max-width:700px){
+  .btn,.hexbtn{white-space:normal;text-align:center;line-height:1.35;text-wrap:balance}
+  .nav-end .btn{white-space:nowrap}
+}
+
+/* logos and wordmarks scale with the space they have */
+.asset-word{font-size:clamp(19px,5.4vw,30px);overflow-wrap:normal}
+.product .product-logo{min-width:0;max-width:100%}
+.product .product-logo img,.section-logo img{max-width:100%}
+.logo-omnical{min-width:0;max-width:100%}
+.logo-omnical .omni-word{width:min(230px,calc(100% - 84px));min-width:0}
+.logo-standard img,.section-logo.logo-standard img,.omni-logo img{max-width:100%}
+.band .t{white-space:normal}
+.cap-search{min-width:min(220px,100%)}
+.mla-loc{min-width:min(200px,100%)}
