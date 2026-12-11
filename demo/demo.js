@@ -1,16 +1,16 @@
 /* Standard by MetraSlate: interactive tour engine. The screens and hotspots live in flow.js. */
 (function () {
-  var D = window.MS_DEMO, S = D.screens, TOUR = D.tour
+  var D = window.MS_DEMO, S = D.screens, TOUR = D.tours.lead
   var root = document.documentElement
   var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches
   var $ = function (id) { return document.getElementById(id) }
   var frame = $('frame'), viewport = $('viewport'), canvas = $('canvas'), guide = $('guide')
-  var state = { screen: null, mode: 'explore', step: 0, cert: false, depth: 0, fit: false, shot: null }
+  var state = { screen: null, mode: 'explore', route: 'lead', step: 0, cert: false, depth: 0, fit: false, shot: null }
   var FX = window.MSFX || { ripple: function () {}, portal: function () {} }
 
   function phone() { return innerWidth <= 760 }
   function theme() { return root.dataset.theme === 'light' ? 'light' : 'dark' }
-  function src(id, t) { return 'screens/' + S[id].file + '-' + (t || theme()) + '.webp' }
+  function src(id, t) { if (S[id].pending) return ''; return 'screens/' + S[id].file + '-' + (t || theme()) + '.webp' }
   function aspect(id) { var r = S[id].ref; return r[0] / r[1] }
   function box(sp, id) { var r = S[id].ref, b = sp.r; return { x: b[0] / r[0] * 100, y: b[1] / r[1] * 100, w: (b[2] - b[0]) / r[0] * 100, h: (b[3] - b[1]) / r[1] * 100 } }
   function step() { return TOUR[state.step] }
@@ -23,7 +23,7 @@
   /* ---------- preload ---------- */
   var loaded = {}
   function preload(id, t) {
-    var u = src(id, t); if (loaded[u]) return loaded[u]
+    var u = src(id, t); if (!u) return Promise.resolve(null); if (loaded[u]) return loaded[u]
     var im = new Image(); im.decoding = 'async'; im.src = u
     loaded[u] = (im.decode ? im.decode() : Promise.resolve()).catch(function () {}).then(function () { return im })
     return loaded[u]
@@ -63,10 +63,22 @@
   /* ---------- building a screen ---------- */
   function build(id) {
     var shot = document.createElement('div'); shot.className = 'shot'; shot.dataset.id = id
+    if (S[id].pending) { shot.appendChild(pendingCard(id)); decorate(shot); return shot }
     var img = new Image(); img.alt = S[id].title + ' screen in Standard by MetraSlate'; img.src = src(id); img.decoding = 'async'
     shot.appendChild(img)
     decorate(shot)
     return shot
+  }
+  // a screen still to be captured: a quiet card in its place, with its one button where the hotspot sits
+  function pendingCard(id) {
+    var sc = S[id], card = document.createElement('div'), sp = sc.spots[0], b = box(sp, id)
+    card.className = 'pend'
+    card.innerHTML = '<div class="pend-in"><p class="pend-k">Screen coming</p><p class="pend-h"></p><p class="pend-p"></p></div><span class="pend-btn btn" aria-hidden="true"></span>'
+    card.querySelector('.pend-h').textContent = sc.title
+    card.querySelector('.pend-p').textContent = sc.need
+    var btn = card.querySelector('.pend-btn'); btn.textContent = sp.label
+    btn.style.left = b.x + '%'; btn.style.top = b.y + '%'; btn.style.width = b.w + '%'; btn.style.height = b.h + '%'
+    return card
   }
   function decorate(shot) {
     var id = shot.dataset.id
@@ -190,6 +202,7 @@
       next.textContent = 'Take the tour'; next.dataset.act = 'tour'; prev.hidden = true
     }
     $('certNext').hidden = !(state.mode === 'tour' && step().screen === 'cert')
+    if (!$('certNext').hidden) $('certNext').textContent = step().hint
     body.classList.remove('swap'); void body.offsetWidth; body.classList.add('swap')
     $('btnMode').setAttribute('aria-pressed', state.mode === 'explore')
   }
@@ -206,7 +219,7 @@
   $('guideNext').addEventListener('click', function (e) {
     var act = this.dataset.act
     FX.ripple(e.clientX, e.clientY)
-    if (act === 'tour') return startTour()
+    if (act === 'tour') return showIntro()
     if (act === 'resume') return goStep(state.step)
     var s = step()
     if (s.screen === 'cert') return certNext()
@@ -224,7 +237,9 @@
   })
 
   /* ---------- modes ---------- */
-  function startTour() {
+  function startTour(route) {
+    if (typeof route === 'string' && D.tours[route]) state.route = route
+    TOUR = D.tours[state.route]
     hideIntro(); hideFinish()
     state.mode = 'tour'; state.step = 0
     if (state.cert) closeCert(true)
@@ -249,10 +264,21 @@
     setTimeout(function () { $('finishExplore').focus() }, 50)
   }
   function hideFinish() { var f = $('finish'); if (!f.hidden) { f.classList.add('out'); setTimeout(function () { f.hidden = true }, 600) } }
-  $('introTour').addEventListener('click', startTour)
+  function showIntro() {
+    hideFinish()
+    var i = $('intro'); i.hidden = false; void i.offsetWidth; i.classList.remove('out')
+    setTimeout(function () { var f = firstStart(); if (f) f.focus() }, 50)
+  }
+  // One button per starting point. A new start (an Asset customer, say) needs only a
+  // button with data-route and a matching entry in TOURS.
+  Array.prototype.forEach.call(document.querySelectorAll('#intro [data-route]'), function (b) {
+    if (!D.tours[b.dataset.route]) { b.hidden = true; return }
+    b.addEventListener('click', function () { startTour(b.dataset.route) })
+  })
+  function firstStart() { return document.querySelector('#intro [data-route]:not([hidden])') }
   $('introExplore').addEventListener('click', explore)
   $('finishExplore').addEventListener('click', explore)
-  $('finishRestart').addEventListener('click', startTour)
+  $('finishRestart').addEventListener('click', showIntro)
 
   /* ---------- the certificate ---------- */
   var certFrame = $('certFrame')
@@ -295,7 +321,7 @@
   var ORDER = ['Technician', 'Lab', 'Quality', 'Customers', 'Sales', 'Records', 'Operations', 'Communication', 'Company']
   function palRender() {
     var q = palQ.value.trim().toLowerCase()
-    palItems = Object.keys(S).filter(function (id) { var s = S[id]; return !q || (s.title + ' ' + s.group).toLowerCase().indexOf(q) >= 0 })
+    palItems = Object.keys(S).filter(function (id) { var s = S[id]; return !s.pending && (!q || (s.title + ' ' + s.group).toLowerCase().indexOf(q) >= 0) })
       .sort(function (a, b) { return ORDER.indexOf(S[a].group) - ORDER.indexOf(S[b].group) || S[a].title.localeCompare(S[b].title) })
     palSel = Math.min(palSel, Math.max(0, palItems.length - 1))
     palList.innerHTML = palItems.map(function (id, i) {
@@ -334,7 +360,7 @@
       root.dataset.theme = t
       try { localStorage.setItem('metraslate-theme', t) } catch (err) {}
       var m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t === 'light' ? '#f6f6f8' : '#000000'
-      if (shot) { var im = shot.querySelector('img'); im.src = src(shot.dataset.id, t); shot.classList.remove('theme-in'); void shot.offsetWidth; shot.classList.add('theme-in') }
+      if (shot) { var im = shot.querySelector('img'); if (im) im.src = src(shot.dataset.id, t); shot.classList.remove('theme-in'); void shot.offsetWidth; shot.classList.add('theme-in') }
       certTheme()
       if (state.screen) preloadNext(state.screen)
     }
@@ -379,7 +405,7 @@
     requestAnimationFrame(function () { document.body.classList.add('ready'); layout() })
   })
   if (S[first]) { $('intro').hidden = true; $('intro').classList.add('out') }
-  else setTimeout(function () { $('introTour').focus() }, 60)
+  else setTimeout(function () { var f = firstStart(); if (f) f.focus() }, 60)
   // hidden helper for checking hotspot placement: add ?spots to the address
   if (/[?&]spots\b/.test(location.search)) document.body.classList.add('show-spots')
 })()

@@ -232,3 +232,14 @@ kbd{font-family:"JBM";font-size:10.5px;letter-spacing:.06em;color:var(--mut);bor
   .viewport{scroll-behavior:auto}
 }
 .show-spots .spot{background:rgba(255,0,200,.18);box-shadow:0 0 0 1.5px #ff3cd2}
+
+/* ---------- a step whose screen is still to come (private preview only) ---------- */
+.pend{position:absolute;inset:0;container-type:size;overflow:hidden;background:url(assets/hc-tile-dark.webp) center/263px 152px repeat,var(--panel);border:1px dashed var(--line-2)}
+[data-theme=light] .pend{background-image:url(assets/hc-tile-light.webp)}
+.pend::before{content:"";position:absolute;inset:0;background:radial-gradient(70% 70% at 50% 45%,color-mix(in srgb,var(--panel) 70%,transparent),color-mix(in srgb,var(--panel) 94%,transparent))}
+.pend-in{position:absolute;left:12%;right:12%;top:20%;text-align:center}
+.pend-k{margin:0;font-family:"JBM";font-size:max(9px,1.05cqw);letter-spacing:.22em;text-transform:uppercase;color:#9b84f6}
+[data-theme=light] .pend-k{color:#5a3fd6}
+.pend-h{margin:1.4cqh 0 0;font-family:"ArchExpX","Arch",sans-serif;font-size:max(15px,2.9cqw);line-height:1.08;color:var(--ink);letter-spacing:.01em}
+.pend-p{margin:1.8cqh auto 0;max-width:64ch;font-size:max(10.5px,1.2cqw);line-height:1.45;color:var(--mut)}
+.pend-btn.btn{position:absolute;padding:0 1.4cqw;font-size:max(9px,1cqw);--cut:1.2cqw;pointer-events:none}

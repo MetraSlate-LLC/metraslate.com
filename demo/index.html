@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Interactive tour: Standard by MetraSlate | MetraSlate</title>
-<meta name="claude:search" content="A clickable tour of Standard by MetraSlate, calibration lab software, built from real screens linked the way the software works. Visitors follow one calibration from a technician's day through the lab floor, certificate and invoice, or explore freely. Dark honeycomb backdrop, violet accents, light and dark themes.">
-<meta name="description" content="Click through Standard by MetraSlate, calibration lab software that runs a calibration company end to end. Follow one calibration from a technician's day to the lab floor, the certificate and the invoice.">
+<meta name="claude:search" content="A clickable tour of Standard by MetraSlate, calibration lab software, built from real screens linked the way the software works. Visitors follow one calibration from a lead or a customer portal request through pickup, the lab, the certificate, delivery to a signature and the invoice, or explore freely. Dark honeycomb backdrop, violet accents, light and dark themes.">
+<meta name="description" content="Click through Standard by MetraSlate, calibration lab software that runs a calibration company end to end. Follow one calibration from the first request to a signed delivery and the invoice.">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <script>(function(){var t;try{t=localStorage.getItem('metraslate-theme')}catch(e){}var d=document.documentElement;d.dataset.theme=t==='light'?'light':'dark';d.classList.add('js')})();</script>
@@ -62,11 +62,12 @@
     <p class="kick">Interactive tour</p>
     <span class="std-lock" role="img" aria-label="Standard by MetraSlate: Metrology Edition"><img class="only-dark" src="assets/brand/standard-by-metraslate.svg" alt="" width="1200" height="544"><img class="only-light" src="assets/brand/standard-by-metraslate-light.svg" alt="" width="1200" height="544"><svg class="std-ed" viewBox="0 0 1200 64" aria-hidden="true"><text x="24" y="50" textLength="1154" lengthAdjust="spacing" font-family="ArchExpS, sans-serif" font-size="52">METROLOGY EDITION</text></svg></span>
     <h1 id="introH">Follow one calibration from start to finish.</h1>
-    <p class="sub">These are real screens from Standard by MetraSlate, linked the way the software works. Take the guided tour through a technician's day, the lab floor, the certificate and the invoice, or explore on your own.</p>
+    <p class="sub">These are real screens from Standard by MetraSlate, linked the way the software works. Pick where the job begins, then follow it through pickup, the lab, the certificate and delivery to a signature and the invoice.</p>
     <div class="intro-act">
-      <button class="btn btn-lg" id="introTour" type="button">Start the tour</button>
-      <button class="hexbtn btn-lg" id="introExplore" type="button">Explore on your own</button>
+      <button class="btn btn-lg" data-route="lead" type="button">Start from a lead</button>
+      <button class="btn btn-lg" data-route="portal" type="button">Start from the customer portal</button>
     </div>
+    <button class="linkish" id="introExplore" type="button">Explore on your own</button>
   </div>
 </div>
 
@@ -74,12 +75,12 @@
   <div class="intro-card">
     <p class="kick">Tour complete</p>
     <h1 id="finishH">That's one calibration, end to end.</h1>
-    <p class="sub">From the technician's day to the lab floor, the certificate and the invoice, all in Standard by MetraSlate. Keep exploring, or join the waitlist to see it run in your lab.</p>
+    <p class="sub">From the first request to pickup, the lab, the certificate, a signed delivery and the invoice, all in Standard by MetraSlate. Keep exploring, or join the waitlist to see it run in your lab.</p>
     <div class="intro-act">
       <a class="btn btn-lg" href="/#waitlist">Join the waitlist</a>
       <button class="hexbtn btn-lg" id="finishExplore" type="button">Keep exploring</button>
     </div>
-    <button class="linkish" id="finishRestart" type="button">Restart the tour</button>
+    <button class="linkish" id="finishRestart" type="button">Start the tour again</button>
   </div>
 </div>
 
@@ -89,7 +90,7 @@
       <div><p class="kick">Certificate of calibration</p><h2 id="certH">Fluke 87V digital multimeter</h2></div>
       <div class="sheet-act">
         <button class="hexbtn btn-sm" id="certClose" type="button">Close</button>
-        <button class="btn btn-sm" id="certNext" type="button">Continue to billing</button>
+        <button class="btn btn-sm" id="certNext" type="button">Continue to delivery</button>
       </div>
     </div>
     <iframe id="certFrame" title="Sample certificate of calibration" loading="lazy"></iframe>

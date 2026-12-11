@@ -75,6 +75,7 @@
       file: "03-lab-floor", ref: [1600, 823], title: "Lab Floor", group: "Lab",
       spots: app([
         { id: "certified", r: [986, 321, 1254, 349], to: "certificates", label: "Certified" },
+        { id: "bench", r: [76, 704, 1584, 731], to: "cal-run", label: "Open AN000395 on the bench" },
         { r: [501, 406, 676, 430], to: "certificates", label: "Certificates" }
       ])
     },
@@ -102,7 +103,10 @@
     },
     "portal": {
       file: "15-customer-portal-home", ref: [1600, 752], title: "Customer Portal", group: "Customers",
-      spots: []
+      spots: [
+        { id: "request", r: [1456, 628, 1570, 658], to: "quote", label: "Request A Quote" },
+        { r: [584, 140, 672, 168], to: "quote", label: "Approve quotes" }
+      ]
     },
     "records": {
       file: "16-records", ref: [1600, 752], title: "Records", group: "Records",
@@ -123,7 +127,10 @@
     },
     "logistics": {
       file: "17-logistics", ref: [1600, 752], title: "Logistics", group: "Operations",
-      spots: app()
+      spots: app([
+        { id: "pickup", r: [1390, 414, 1452, 436], to: "work-order", label: "Pickup PU-3303" },
+        { id: "navigate", r: [1482, 414, 1552, 436], to: "driver-app", label: "Navigate" }
+      ])
     },
     "store": {
       file: "18-employee-store", ref: [1600, 752], title: "Employee Store", group: "Company",
@@ -163,14 +170,39 @@
     "board": {
       file: "31-sales-board", ref: [1600, 752], title: "Sales Board", group: "Sales",
       spots: app([
-        { r: [1446, 194, 1484, 224], to: "pipeline", label: "List" }
+        { r: [1446, 194, 1484, 224], to: "pipeline", label: "List" },
+        { id: "opp", r: [92, 440, 450, 512], to: "quote", label: "Pipette calibration, quarterly" }
       ], dockAt(170))
     },
     "leads": {
       file: "32-leads", ref: [1600, 752], title: "Leads", group: "Sales",
       spots: app([
-        { r: [90, 10, 126, 38], to: "pipeline", label: "Sales" }
+        { r: [90, 10, 126, 38], to: "pipeline", label: "Sales" },
+        { id: "lead", r: [76, 608, 1584, 636], to: "board", label: "Open lead L-2026-0030" }
       ])
+    },
+
+    /* Screens still to capture. Each shows a placeholder card until its real
+       screen lands: replace `pending` with `file` and hotspots like any other. */
+    "quote": {
+      pending: true, ref: [1600, 752], title: "Quote", group: "Sales",
+      need: "The quote, priced from the price book and approved by the customer.",
+      spots: [{ id: "go", r: [620, 472, 980, 524], to: "logistics", label: "Schedule the pickup" }]
+    },
+    "cal-run": {
+      pending: true, ref: [1600, 752], title: "Calibration Run", group: "Lab",
+      need: "The calibration performed on the datasheet: as found, as left, Lower Limit, Upper Limit, uncertainty and TUR.",
+      spots: [{ id: "go", r: [620, 472, 980, 524], to: "certificates", label: "Complete the run" }]
+    },
+    "driver-app": {
+      pending: true, ref: [1600, 752], title: "Driver App", group: "Operations",
+      need: "The run handed to the driver's app, with the stop, the units on board and the route.",
+      spots: [{ id: "go", r: [620, 472, 980, 524], to: "signature", label: "Arrive at the stop" }]
+    },
+    "signature": {
+      pending: true, ref: [1600, 752], title: "Customer Signature", group: "Operations",
+      need: "The customer signs for the units on delivery, and the signature lands on the work order.",
+      spots: [{ id: "go", r: [620, 472, 980, 524], to: "customer-docs", label: "Collect the signature" }]
     },
     "mail": {
       file: "mail", ref: [1600, 752], title: "Mail", group: "Communication",
@@ -195,27 +227,56 @@
     }
   };
 
-  // Guided tour: one calibration from the technician's day to the invoice.
-  var TOUR = [
-    { screen: "my-day", target: "resume", title: "Start the day on the job that matters",
-      text: "My Day puts the job a technician is on front and center, with their commitments, first pass yield and hours beside it.",
-      hint: "Resume the job", hintAt: "above" },
-    { screen: "work-order", target: "queue", title: "Every unit, from receipt to shipment",
+  // Guided tours: two ways in, one path through the lab to a signed delivery and the invoice.
+  var FROM_LEAD = [
+    { screen: "leads", target: "lead", title: "It starts with a lead",
+      text: "Leads come in from trade shows, referrals and the website, each with an owner, a value and a next action due.",
+      hint: "Work the lead", hintAt: "above" },
+    { screen: "board", target: "opp", title: "The lead becomes an opportunity",
+      text: "The pipeline tracks every opportunity by stage, with expected close dates and deals that are going cold flagged before they're lost.",
+      hint: "Send the quote" }
+  ];
+  var FROM_PORTAL = [
+    { screen: "portal", target: "request", title: "It starts in the customer portal",
+      text: "Customers see where every instrument is, what's coming due and what needs their decision, and request a quote without a phone call.",
+      hint: "Request a quote", hintAt: "above" }
+  ];
+  var SHARED = [
+    { screen: "quote", target: "go", title: "Quoted and approved",
+      text: "The quote is priced from the price book, and once the customer approves it, the work is ready to schedule.",
+      hint: "Schedule the pickup", hintAt: "above" },
+    { screen: "logistics", target: "pickup", title: "A driver picks it up",
+      text: "Logistics plans every pickup and delivery on one map, with runs, drivers, stops and anything running late.",
+      hint: "Open the pickup", hintAt: "above" },
+    { screen: "work-order", target: "queue", title: "Received on the work order",
       text: "The work order tracks the promise date, billing and addresses, and follows each unit from receipt to the bench, certification and shipment.",
       hint: "Open the work queue" },
-    { screen: "lab-floor", target: "certified", title: "The whole lab on one screen",
-      text: "Lab Floor shows physical custody, what's coming in, what needs attention, order status and the load on every technician.",
-      hint: "See certified work", hintAt: [1120, 469] },
+    { screen: "lab-floor", target: "bench", title: "The whole lab on one screen",
+      text: "Lab Floor shows physical custody, what's coming in, what needs attention and the load on every technician.",
+      hint: "Calibrate it", hintAt: "above" },
+    { screen: "cal-run", target: "go", title: "Calibrated on the datasheet",
+      text: "The technician runs the calibration on the datasheet, with as found and as left readings, Lower Limit, Upper Limit, uncertainty and TUR at every point.",
+      hint: "Complete the run", hintAt: "above" },
     { screen: "certificates", target: "release", title: "Review, seal and release",
       text: "Certificates move through review, sealing and release, with first pass yield and QA rejections tracked company wide.",
-      hint: "Release a certificate", hintAt: "above" },
+      hint: "Release the certificate", hintAt: "above" },
     { screen: "cert", title: "A certificate that stands on its own",
       text: "Each certificate carries electronic signatures and a cryptographic seal. When data is ordered, it's appended with Lower Limit and Upper Limit on every measurement.",
-      hint: "Continue to billing", next: "customer-docs" },
+      hint: "Continue to delivery", next: "logistics" },
+    { screen: "logistics", target: "navigate", title: "Back on the road",
+      text: "The certified units go out on a delivery run, planned on the same map that brought them in.",
+      hint: "Hand it to the driver", hintAt: "above" },
+    { screen: "driver-app", target: "go", title: "Handed to the driver",
+      text: "The run lands in the driver's app with every stop, the units on board and the way there.",
+      hint: "Arrive at the stop", hintAt: "above" },
+    { screen: "signature", target: "go", title: "Signed for at the door",
+      text: "The customer signs for the units on delivery, and the signature is kept with the work order.",
+      hint: "Collect the signature", hintAt: "above" },
     { screen: "customer-docs", target: "invoices", title: "Billed from the same record",
       text: "The customer record keeps certificates, invoices and quotes together, so billing follows the work end to end.",
       hint: "Open invoices", hintAt: [587, 300] }
   ];
+  var TOURS = { lead: FROM_LEAD.concat(SHARED), portal: FROM_PORTAL.concat(SHARED) };
 
-  window.MS_DEMO = { screens: SCREENS, tour: TOUR, start: "my-day" };
+  window.MS_DEMO = { screens: SCREENS, tours: TOURS, start: "my-day" };
 })();
