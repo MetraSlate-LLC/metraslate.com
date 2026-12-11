@@ -123,7 +123,10 @@
       '<div class="portal-slot"></div><button class="portal-back btn btn-ghost" type="button">Back to the page</button></div>'
     document.body.appendChild(dlg)
     var slot = dlg.querySelector('.portal-slot'), body = dlg.querySelector('.portal-body'), ring = dlg.querySelector('.portal-ring')
-    var opener = null, ox = 0, oy = 0, open = false
+    var opener = null, ox = 0, oy = 0, open = false, keepY = 0, holding = false
+    // closing steps back in history, and the browser would scroll to the section's anchor: keep the reader where they were
+    function hold() { if (holding) window.scrollTo({ top: keepY, behavior: 'instant' }) }
+    window.addEventListener('popstate', hold); window.addEventListener('hashchange', hold)
     function hexPath(cx, cy, r) {
       var pts = []
       for (var i = 0; i < 6; i++) { var a = Math.PI / 3 * i; pts.push((cx + r * Math.cos(a)).toFixed(1) + 'px ' + (cy + r * Math.sin(a) * 1).toFixed(1) + 'px') }
@@ -135,7 +138,7 @@
     FX.calm = calm
     function show(e, a) {
       calm(true)
-      opener = a
+      opener = a; keepY = scrollY
       var r = a.getBoundingClientRect()
       ox = e && e.clientX ? e.clientX : r.left + r.width / 2; oy = e && e.clientY ? e.clientY : r.top + r.height / 2
       slot.appendChild(form)
@@ -156,12 +159,13 @@
     }
     function hide(fromPop) {
       if (!open) return
-      open = false
+      open = false; holding = true
       FX.portal(false)
       var done = function () {
         dlg.close(); document.body.classList.remove('portal-open'); calm(false)
         home.appendChild(form)
         if (opener) opener.focus({ preventScroll: true })
+        hold(); setTimeout(function () { holding = false }, 300)
       }
       if (still) { dlg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'both' }).onfinish = done }
       else dlg.animate([{ clipPath: hexPath(ox, oy, far(ox, oy)) }, { clipPath: hexPath(ox, oy, 4) }], { duration: 520, easing: 'cubic-bezier(.6,0,.3,1)', fill: 'both' }).onfinish = done
