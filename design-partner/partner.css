@@ -1,0 +1,12 @@
+/* Design partnership application pages */
+.partner-page .dp{padding-top:clamp(120px,14vw,170px)}
+.dp .split{align-items:start}
+.dp-logo{margin-bottom:22px}
+.dp-logo .section-logo{margin:0}
+.dp h1{font-family:"ArchExpS";font-size:clamp(30px,4.4vw,52px);line-height:1.08;letter-spacing:-.01em;margin:10px 0 18px}
+.dp h1 em{font-style:normal;color:var(--v)}
+.dp .sub b{color:var(--ink,inherit);font-weight:600}
+.dp-other{font-size:15px}
+.dp-form select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 18px) 52%,calc(100% - 13px) 52%;background-size:5px 5px;background-repeat:no-repeat;padding-right:36px}
+@media (min-width:901px){.dp-form{position:sticky;top:110px}}
+@media (max-width:900px){.dp-logo{display:flex;justify-content:center}.dp-copy{text-align:center}}
