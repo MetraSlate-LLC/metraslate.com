@@ -946,3 +946,11 @@ main [id]{scroll-margin-top:84px}
 .product{container-type:inline-size}
 .product .logo-ml .asset-word{font-size:clamp(12px,calc((100cqi - 64px) / 13.2),24px)}
 .product .logo-ml img{height:clamp(30px,10cqi,44px)}
+/* header: the logo never shrinks under the menu */
+.brand{flex:none}
+.nav .wrap.nav-row{width:min(1360px,calc(100% - 48px))}
+@media (min-width:1301px){.nav-links{gap:12px;padding-left:12px}.nav-links a{font-size:12.5px}.nav-row{gap:16px}}
+@media (min-width:561px) and (max-width:720px){
+  .nav-row{gap:12px}.wordmark{font-size:16px}.brand .mark{width:60px}
+  .nav-end{gap:8px}.nav-end .btn{--cut:10px;padding:11px 15px;font-size:11px;letter-spacing:.08em}.nav-end .btn .arr{display:none}
+}
