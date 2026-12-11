@@ -1011,7 +1011,7 @@ html.portaling body>:not(.portal):not(.warp),html.portaling body>:not(.portal):n
 .nav-links .nav-prod-menu a{font-size:14px;color:var(--mut);padding:10px 12px;border-radius:8px}
 .nav-links .nav-prod-menu a:hover,.nav-links .nav-prod-menu a:focus-visible{color:var(--ink);background:var(--v-soft)}
 
-/* Standard by MetraSlate: Metrology Edition lockup: STANDARD, then METROLOGY EDITION, then BY METRASLATE, drawn over the wordmark image */
+/* Standard by MetraSlate: Metrology Edition lockup: STANDARD BY METRASLATE as the wordmark, METROLOGY EDITION under the S */
 .std-lock{display:inline-flex;flex-direction:column;max-width:100%;margin-left:-14px}
 .std-lock>img{margin-left:0!important;margin-right:0!important}
 .std-lock{position:relative}
