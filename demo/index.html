@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Interactive tour: Standard by MetraSlate | MetraSlate</title>
+<meta name="claude:search" content="A clickable tour of Standard by MetraSlate, calibration lab software, built from real screens linked the way the software works. Visitors follow one calibration from a technician's day through the lab floor, certificate and invoice, or explore freely. Dark honeycomb backdrop, violet accents, light and dark themes.">
+<meta name="description" content="Click through Standard by MetraSlate, calibration lab software that runs a calibration company end to end. Follow one calibration from a technician's day to the lab floor, the certificate and the invoice.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script>(function(){var t;try{t=localStorage.getItem('metraslate-theme')}catch(e){}var d=document.documentElement;d.dataset.theme=t==='light'?'light':'dark';d.classList.add('js')})();</script>
+<link rel="preload" href="screens/my-day-dark.webp" as="image">
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<div class="hc-bg" aria-hidden="true"></div>
+
+<header class="top">
+  <a class="brand" href="/" aria-label="MetraSlate home">
+    <img class="mark only-dark" src="assets/brand/metraslate-mark.svg" alt="" width="216" height="180">
+    <img class="mark only-light" src="assets/brand/metraslate-mark-light-wide.svg" alt="" width="216" height="180">
+    <span class="wordmark">METRASLATE</span>
+  </a>
+  <div class="where" aria-live="polite">
+    <span class="where-k">Standard by MetraSlate</span>
+    <span class="where-t" id="screenTitle">My Day</span>
+  </div>
+  <nav class="tools" aria-label="Tour controls">
+    <button class="ic" id="btnBack" type="button" aria-label="Back" title="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="ic" id="btnHome" type="button" aria-label="Go to My Day" title="My Day"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/></svg></button>
+    <button class="ic ic-go" id="btnGo" type="button" aria-label="Go to a screen" title="Go to a screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z"/></svg><kbd>Ctrl K</kbd></button>
+    <button class="ic" id="btnTheme" type="button" aria-label="Switch light or dark" title="Light or dark"><svg class="only-dark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="only-light" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></svg></button>
+    <button class="mode" id="btnMode" type="button" aria-pressed="false"><span class="mode-a">Tour</span><span class="mode-b">Explore</span></button>
+    <a class="btn btn-sm cta-top" href="/#waitlist">Join the waitlist</a>
+  </nav>
+</header>
+
+<main class="stage" id="stage">
+  <div class="frame" id="frame">
+    <div class="viewport" id="viewport" tabindex="-1">
+      <div class="canvas" id="canvas"></div>
+    </div>
+    <button class="fit" id="btnFit" type="button" aria-pressed="false"><span class="fit-a">Whole screen</span><span class="fit-b">Zoom in</span></button>
+  </div>
+
+  <section class="guide" id="guide" aria-live="polite">
+    <div class="guide-bar" id="guideBar" aria-hidden="true"></div>
+    <div class="guide-body">
+      <p class="guide-k" id="guideK"></p>
+      <h2 class="guide-h" id="guideH"></h2>
+      <p class="guide-p" id="guideP"></p>
+    </div>
+    <div class="guide-act">
+      <button class="hexbtn btn-sm" id="guidePrev" type="button">Back</button>
+      <button class="btn btn-sm" id="guideNext" type="button">Next</button>
+    </div>
+  </section>
+</main>
+
+<div class="intro" id="intro" role="dialog" aria-modal="true" aria-labelledby="introH">
+  <div class="intro-card">
+    <p class="kick">Interactive tour</p>
+    <span class="std-lock" role="img" aria-label="Standard by MetraSlate: Metrology Edition"><img class="only-dark" src="assets/brand/standard-by-metraslate.svg" alt="" width="1200" height="544"><img class="only-light" src="assets/brand/standard-by-metraslate-light.svg" alt="" width="1200" height="544"><svg class="std-ed" viewBox="0 0 1200 64" aria-hidden="true"><text x="24" y="50" textLength="1154" lengthAdjust="spacing" font-family="ArchExpS, sans-serif" font-size="52">METROLOGY EDITION</text></svg></span>
+    <h1 id="introH">Follow one calibration from start to finish.</h1>
+    <p class="sub">These are real screens from Standard by MetraSlate, linked the way the software works. Take the guided tour through a technician's day, the lab floor, the certificate and the invoice, or explore on your own.</p>
+    <div class="intro-act">
+      <button class="btn btn-lg" id="introTour" type="button">Start the tour</button>
+      <button class="hexbtn btn-lg" id="introExplore" type="button">Explore on your own</button>
+    </div>
+  </div>
+</div>
+
+<div class="finish" id="finish" role="dialog" aria-modal="true" aria-labelledby="finishH" hidden>
+  <div class="intro-card">
+    <p class="kick">Tour complete</p>
+    <h1 id="finishH">That's one calibration, end to end.</h1>
+    <p class="sub">From the technician's day to the bench, the certificate and the invoice, all in Standard by MetraSlate. Keep exploring, or join the waitlist to see it run in your lab.</p>
+    <div class="intro-act">
+      <a class="btn btn-lg" href="/#waitlist">Join the waitlist</a>
+      <button class="hexbtn btn-lg" id="finishExplore" type="button">Keep exploring</button>
+    </div>
+    <button class="linkish" id="finishRestart" type="button">Restart the tour</button>
+  </div>
+</div>
+
+<div class="sheet" id="cert" role="dialog" aria-modal="true" aria-labelledby="certH" hidden>
+  <div class="sheet-card">
+    <div class="sheet-top">
+      <div><p class="kick">Certificate of calibration</p><h2 id="certH">Fluke 87V digital multimeter</h2></div>
+      <div class="sheet-act">
+        <button class="hexbtn btn-sm" id="certClose" type="button">Close</button>
+        <button class="btn btn-sm" id="certNext" type="button">Continue to billing</button>
+      </div>
+    </div>
+    <iframe id="certFrame" title="Sample certificate of calibration" loading="lazy"></iframe>
+  </div>
+</div>
+
+<div class="palette" id="palette" role="dialog" aria-modal="true" aria-label="Go to a screen" hidden>
+  <div class="palette-card">
+    <input id="palQ" type="search" placeholder="Go to a screen" autocomplete="off" spellcheck="false" aria-label="Search screens">
+    <ul id="palList" role="listbox"></ul>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/hc.js"></script>
+<script src="flow.js"></script>
+<script src="demo.js"></script>
+</body>
+</html>
