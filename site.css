@@ -301,17 +301,23 @@ input[aria-invalid=true]{border-color:#e5484d}
 .story-step .shot{display:none}
 .story-stage{position:sticky;top:14vh;height:72vh;display:flex;align-items:center;perspective:1700px}
 .story-screens{position:relative;width:100%;aspect-ratio:1600/860}
-.story-screen{position:absolute;inset:0;margin:0;--n:max(0,calc(var(--d,0) * -1));--u:max(0,var(--d,0));transform-origin:50% 100%;transform:translateY(calc(var(--n) * -62% - var(--u) * 7%)) translateZ(calc(var(--u) * -140px)) rotateX(calc(var(--n) * 24deg)) scale(calc(1 - var(--u) * .07));opacity:calc(1 - var(--n) * 1.7 - var(--u) * .42);will-change:transform,opacity}
-.story-screen:not(.on) .frame{filter:brightness(calc(1 - var(--u) * .35))}
-.story-screen figcaption{opacity:0;transition:opacity .4s}
-.story-screen.on figcaption{opacity:1}
+.story-screen{position:absolute;inset:0;margin:0;opacity:0;visibility:hidden;transform:translate3d(0,28px,0) scale(.97);transition:opacity .16s ease-in,transform .16s ease-in,visibility 0s linear .16s;will-change:transform,opacity}
+.story[data-dir=up] .story-screen:not(.on){transform:translate3d(0,-28px,0) scale(.97)}
+.story-screen.was{transform:translate3d(0,-20px,0) scale(.98)}
+.story[data-dir=up] .story-screen.was{transform:translate3d(0,20px,0) scale(.98)}
+.story:not(.live) .story-screen:first-child,.story-screen.on{opacity:1;visibility:visible;transform:none;z-index:2;transition:opacity .45s cubic-bezier(.2,.7,.2,1) .16s,transform .55s cubic-bezier(.2,.7,.2,1) .16s,visibility 0s linear .16s}
+.story-screen figcaption{opacity:0;transition:opacity .3s}
+.story-screen.on figcaption{opacity:1;transition-delay:.35s}
 .story-screen .frame{box-shadow:0 50px 120px -40px rgba(131,108,243,.6)}
 .story-screen img{height:auto}
-.story.live .story-step{opacity:.3}
+.story.live .story-step{opacity:.35;transition:opacity .4s ease}
 .story.live .story-step.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.story-screen,.story-screen.on,.story-screen.was{transform:none!important;transition:opacity .15s linear,visibility 0s linear .15s}.story-screen.on{transition:opacity .15s linear,visibility 0s}}
 .story-dots{position:absolute;right:-26px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px}
 .story-dots i{width:9px;height:10px;cursor:pointer;background:var(--line-2);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);transition:background .3s,transform .3s}
+.story-dots i.done{background:color-mix(in srgb,var(--v) 55%,var(--line-2))}
 .story-dots i.on{background:var(--v);transform:scale(1.5);box-shadow:0 0 12px var(--v)}
+.story-dots i:focus-visible{outline:2px solid var(--vl);outline-offset:3px}
 @media (max-width:900px){
   .story{display:block;margin-top:0}
   .story-stage{display:none}
@@ -873,3 +879,109 @@ main [id]{scroll-margin-top:84px}
 .mla-tip-f{margin:10px 0 0;font-size:11px;color:var(--dim)}
 @media (max-width:700px){.mla-map{aspect-ratio:auto;height:360px}.mla-src{display:none}.mla-legend{right:12px}.mla-ctl button{width:40px;height:40px}}
 @media (prefers-reduced-motion:reduce){.mla-home-halo{animation:none}}
+
+/* ==========================================================================
+   Responsive guardrails. Last in the file so they win over earlier rules.
+   Every grid track can shrink below its content (minmax(0,…) / min(100%,…)),
+   card grids reflow with auto-fit instead of squeezing, long words wrap
+   inside their card, and no button or logo is wider than its container.
+   ========================================================================== */
+.product-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}
+.plat-grid,.ms-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+.tool-grid,.trust-grid,.pub-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.omni-steps{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.flow{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.pair,.mini-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.mx-store ul{grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr))}
+.split{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}
+.feature,.story{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.feature.flip{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+.footer-top{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr)}
+.demo-form{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.demo-form > .wide,.demo-form > .form-foot,.demo-form > .full{grid-column:1/-1}
+.chain,.op-steps{grid-template-columns:repeat(5,minmax(0,1fr))}
+.mla-body{grid-template-columns:minmax(0,330px) minmax(0,1fr)}
+@media (max-width:1080px){.mla-body{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){
+  .split,.feature,.feature.flip,.footer-top{grid-template-columns:minmax(0,1fr)}
+  .story{display:block}
+}
+@media (max-width:860px){.chain,.op-steps{grid-template-columns:minmax(0,1fr)}}
+.chain li{min-width:0}
+
+/* children of grids and flex rows may shrink; their text wraps instead of escaping */
+:where(.wrap) :where(.card,.c,.product,.split-copy,.feature-copy,.sales-copy,.wl-copy,.field,.story-step,.cap-includes > *,.band > *,.footer-top > *){min-width:0}
+:where(h1,h2,h3,h4,h5,p,li,dt,dd,figcaption,summary,label,td,th,blockquote){overflow-wrap:break-word}
+:where(.card,.c,.product,.mini,.chain,.op-steps,.flow,.ml-side,.ml-hub,.mla,.cap-area,.footer-top,.pub) :where(h3,h4,p,li,span,b,small,a,strong){overflow-wrap:anywhere}
+.contact-line,.footer-contact a,a[href^="mailto:"]{overflow-wrap:anywhere}
+@media (max-width:560px){:where(p,li){hyphens:auto;-webkit-hyphens:auto}}
+
+/* buttons wrap onto a second line rather than leaving the screen */
+.btn,.hexbtn{max-width:100%}
+@media (max-width:700px){
+  .btn,.hexbtn{white-space:normal;text-align:center;line-height:1.35;text-wrap:balance}
+  .nav-end .btn{white-space:nowrap}
+}
+
+/* logos and wordmarks scale with the space they have */
+.asset-word{font-size:clamp(19px,5.4vw,30px);overflow-wrap:normal}
+.product .product-logo{min-width:0;max-width:100%}
+.product .product-logo img,.section-logo img{max-width:100%}
+.logo-omnical{min-width:0;max-width:100%}
+.logo-omnical .omni-word{width:min(230px,calc(100% - 84px));min-width:0}
+.logo-standard img,.section-logo.logo-standard img,.omni-logo img{max-width:100%}
+.band .t{white-space:normal}
+.cap-search{min-width:min(220px,100%)}
+.mla-loc{min-width:min(200px,100%)}
+.band > .t{min-width:auto;flex:0 1 auto}
+.band > p,.band-cta > div{flex:1 1 0;min-width:0}
+.band > .btn{flex:none}
+.mx-hn h4{flex-wrap:wrap;min-width:0;overflow-wrap:anywhere}
+.logo-ml .asset-word{font-size:clamp(15px,4.7vw,30px)}
+@media (max-width:420px){.product{padding:22px 20px}}
+.hero .hero-word{font-size:clamp(24px,8vw,64px);max-width:100%}
+/* avatars inside comment rows keep their own fill and size */
+.mx-cmt>.mx-av{padding:0;border-radius:0;background:linear-gradient(160deg,#a88cff,#5b40d8);color:#fff;line-height:1}
+/* product card lockups scale with the card, not the window */
+.product{container-type:inline-size}
+.product .logo-ml .asset-word{font-size:clamp(12px,calc((100cqi - 64px) / 13.2),24px)}
+.product .logo-ml img{height:clamp(30px,10cqi,44px)}
+/* header: the logo never shrinks under the menu */
+.brand{flex:none}
+.nav .wrap.nav-row{width:min(1360px,calc(100% - 48px))}
+@media (min-width:1301px){.nav-links{gap:12px;padding-left:12px}.nav-links a{font-size:12.5px}.nav-row{gap:16px}}
+@media (min-width:561px) and (max-width:720px){
+  .nav-row{gap:12px}.wordmark{font-size:16px}.brand .mark{width:60px}
+  .nav-end{gap:8px}.nav-end .btn{--cut:10px;padding:11px 15px;font-size:11px;letter-spacing:.08em}.nav-end .btn .arr{display:none}
+}
+/* Motion, round 8: transform and opacity only; all of it is switched off by the reduced-motion rule above. */
+.count{font-variant-numeric:tabular-nums}
+.lx.logo-asset>img{opacity:0;transform:scale(.55) rotate(-60deg);transition:opacity .7s cubic-bezier(.2,.8,.2,1),transform .9s cubic-bezier(.2,.9,.25,1.15)}
+.lx.logo-standard>img,.lx.logo-omnical>img{opacity:0;transform:translateY(10px) scale(.94);transition:opacity .8s cubic-bezier(.2,.8,.2,1),transform .9s cubic-bezier(.2,.8,.2,1)}
+.lx.logo-omnical>img.omni-mark{transform:scale(.55) rotate(-60deg)}
+.lx .asset-word{opacity:0;transform:translateX(-16px);transition:opacity .7s .28s cubic-bezier(.2,.8,.2,1),transform .8s .28s cubic-bezier(.2,.8,.2,1)}
+.lx.lx-in>img,.lx.lx-in .asset-word{opacity:1;transform:none}
+.lx.lx-in>img.omni-word{transition-delay:.22s}
+.logo-ms.rv .side{opacity:0}
+.logo-ms.rv .side:nth-of-type(1){transform:translateX(-26px)}
+.logo-ms.rv .side:nth-of-type(2){transform:translateX(26px)}
+.logo-ms.rv.in .side{animation:msslide 1.15s .1s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes msslide{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.lx>img,.lx .asset-word,.logo-ms.rv .side{opacity:1!important;transform:none!important}}
+.mla-map.pre .mk-hex,.mla-map.pre .mk-n{opacity:0}
+.mla-map.wave .mk-hex,.mla-map.wave .mk-n{transform-box:fill-box;transform-origin:center;animation:mkpop .55s var(--d,0s) cubic-bezier(.2,.9,.3,1.35) both}
+@keyframes mkpop{from{opacity:0;transform:scale(0)}to{opacity:1;transform:none}}
+@supports (animation-timeline:view()){
+  @media (prefers-reduced-motion:no-preference) and (min-width:901px){
+    main .shot:not(.hero .shot):not(.story .shot){animation:plx linear both;animation-timeline:view();animation-range:entry 0% exit 100%}
+    @keyframes plx{from{translate:0 18px}to{translate:0 -18px}}
+  }
+}
+/* The map clips instead of hiding overflow, so focusing a marker on a phone can never scroll the map sideways. */
+.mla-map{overflow:clip}
+/* The results list sizes to its own column, not the window, so the ranked rows never spill past the panel at any width. */
+.mla-main{grid-template-columns:minmax(0,1fr)}
+.mla-res{container-type:inline-size;min-width:0}
+.mla-res li{grid-template-columns:28px minmax(0,1fr) auto auto auto}
+.mla-n b,.mla-n small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@container (max-width:680px){.mla-res li{grid-template-columns:24px minmax(0,1fr) auto;gap:10px}.mla-res .ml-tag,.mla-res .mla-k:nth-of-type(3){display:none}}
