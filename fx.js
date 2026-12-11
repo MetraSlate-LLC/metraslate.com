@@ -256,42 +256,44 @@
     window.addEventListener('pageshow', function (e) { if (e.persisted) { warp.style.visibility = 'hidden'; busy = false; FX.portal(false) } })
   })()
 
-  /* ---------- 3. Screen story: one screen becomes the next as you read ---------- */
+  /* ---------- 3. Screen story: one screen per step, each shown whole while its step is read ---------- */
   ;(function () {
     var story = document.querySelector('.story')
     if (!story) return
     var steps = [].slice.call(story.querySelectorAll('.story-step'))
     var screens = [].slice.call(story.querySelectorAll('.story-screen'))
     var dots = [].slice.call(story.querySelectorAll('.story-dots i'))
-    var wide = matchMedia('(min-width: 901px)'), ticking = false, last = -1
-    function place() {
-      ticking = false
-      if (!wide.matches) return
-      var mid = innerHeight * 0.5, p = 0
-      for (var i = 0; i < steps.length; i++) {
-        var r = steps[i].getBoundingClientRect(), c = r.top + r.height / 2
-        if (c <= mid) p = i
-        if (c > mid && i > 0) { var r0 = steps[i - 1].getBoundingClientRect(), c0 = r0.top + r0.height / 2; p = i - 1 + Math.max(0, Math.min(1, (mid - c0) / (c - c0))); break }
-      }
-      if (still) p = Math.round(p)
-      screens.forEach(function (s, i) {
-        var d = i - p, a = Math.abs(d)
-        s.style.setProperty('--d', d.toFixed(3))
-        s.style.visibility = a > 1.6 ? 'hidden' : 'visible'
-        s.style.zIndex = String(d <= 0 ? 200 + Math.round(d * 10) : 100 - Math.round(d * 10))
-      })
-      var k = Math.round(p)
-      if (k !== last) {
-        last = k
-        steps.forEach(function (s, i) { s.classList.toggle('on', i === k) })
-        dots.forEach(function (s, i) { s.classList.toggle('on', i === k) })
-        screens.forEach(function (s, i) { s.classList.toggle('on', i === k); s.setAttribute('aria-hidden', i === k ? 'false' : 'true') })
-      }
+    var wide = matchMedia('(min-width: 901px)'), ticking = false, cur = -1
+    // A step owns the stage from the moment its top crosses the line 60% down the window until the
+    // next step's top does, so everything in a step (its button included) is read beside its own screen.
+    function active() {
+      var line = innerHeight * 0.6, k = 0
+      for (var i = 0; i < steps.length; i++) if (steps[i].getBoundingClientRect().top <= line) k = i
+      return k
     }
+    function show(k) {
+      if (k === cur) return
+      var back = k < cur
+      story.setAttribute('data-dir', back ? 'up' : 'down')
+      screens.forEach(function (s, i) {
+        s.classList.toggle('was', i === cur)
+        s.classList.toggle('on', i === k)
+        s.setAttribute('aria-hidden', i === k ? 'false' : 'true')
+      })
+      steps.forEach(function (s, i) { s.classList.toggle('on', i === k) })
+      dots.forEach(function (s, i) { s.classList.toggle('on', i === k); s.classList.toggle('done', i < k) })
+      cur = k
+    }
+    function place() { ticking = false; if (wide.matches) show(active()) }
     function q() { if (!ticking) { ticking = true; requestAnimationFrame(place) } }
     window.addEventListener('scroll', q, { passive: true }); window.addEventListener('resize', q)
     story.classList.add('live'); place()
-    dots.forEach(function (d, i) { d.addEventListener('click', function () { steps[i].scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' }) }) })
+    dots.forEach(function (d, i) {
+      d.setAttribute('role', 'button'); d.setAttribute('tabindex', '0'); d.setAttribute('aria-label', 'Show step ' + (i + 1))
+      function go() { steps[i].scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' }) }
+      d.addEventListener('click', go)
+      d.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go() } })
+    })
   })()
 
   /* ---------- 4. Screens: tilt toward the pointer, open full size on click ---------- */

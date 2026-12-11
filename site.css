@@ -301,17 +301,23 @@ input[aria-invalid=true]{border-color:#e5484d}
 .story-step .shot{display:none}
 .story-stage{position:sticky;top:14vh;height:72vh;display:flex;align-items:center;perspective:1700px}
 .story-screens{position:relative;width:100%;aspect-ratio:1600/860}
-.story-screen{position:absolute;inset:0;margin:0;--n:max(0,calc(var(--d,0) * -1));--u:max(0,var(--d,0));transform-origin:50% 100%;transform:translateY(calc(var(--n) * -62% - var(--u) * 7%)) translateZ(calc(var(--u) * -140px)) rotateX(calc(var(--n) * 24deg)) scale(calc(1 - var(--u) * .07));opacity:calc(1 - var(--n) * 1.7 - var(--u) * .42);will-change:transform,opacity}
-.story-screen:not(.on) .frame{filter:brightness(calc(1 - var(--u) * .35))}
-.story-screen figcaption{opacity:0;transition:opacity .4s}
-.story-screen.on figcaption{opacity:1}
+.story-screen{position:absolute;inset:0;margin:0;opacity:0;visibility:hidden;transform:translate3d(0,28px,0) scale(.97);transition:opacity .22s ease-in,transform .22s ease-in,visibility 0s linear .22s;will-change:transform,opacity}
+.story[data-dir=up] .story-screen:not(.on){transform:translate3d(0,-28px,0) scale(.97)}
+.story-screen.was{transform:translate3d(0,-20px,0) scale(.98)}
+.story[data-dir=up] .story-screen.was{transform:translate3d(0,20px,0) scale(.98)}
+.story:not(.live) .story-screen:first-child,.story-screen.on{opacity:1;visibility:visible;transform:none;z-index:2;transition:opacity .5s cubic-bezier(.2,.7,.2,1) .12s,transform .6s cubic-bezier(.2,.7,.2,1) .12s,visibility 0s}
+.story-screen figcaption{opacity:0;transition:opacity .3s}
+.story-screen.on figcaption{opacity:1;transition-delay:.35s}
 .story-screen .frame{box-shadow:0 50px 120px -40px rgba(131,108,243,.6)}
 .story-screen img{height:auto}
-.story.live .story-step{opacity:.3}
+.story.live .story-step{opacity:.35;transition:opacity .4s ease}
 .story.live .story-step.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.story-screen,.story-screen.on,.story-screen.was{transform:none!important;transition:opacity .15s linear,visibility 0s linear .15s}.story-screen.on{transition:opacity .15s linear,visibility 0s}}
 .story-dots{position:absolute;right:-26px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px}
 .story-dots i{width:9px;height:10px;cursor:pointer;background:var(--line-2);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);transition:background .3s,transform .3s}
+.story-dots i.done{background:color-mix(in srgb,var(--v) 55%,var(--line-2))}
 .story-dots i.on{background:var(--v);transform:scale(1.5);box-shadow:0 0 12px var(--v)}
+.story-dots i:focus-visible{outline:2px solid var(--vl);outline-offset:3px}
 @media (max-width:900px){
   .story{display:block;margin-top:0}
   .story-stage{display:none}
