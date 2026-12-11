@@ -99,10 +99,36 @@
     var count = fig && fig.querySelector('.mla-count');
 
     function within(l) { return !cov || l.mi <= cov; }
+    var shownN = 0, countT = 0;
     function setCount() {
       if (!count) return;
       var n = 0; list.forEach(function (p) { p.labs.forEach(function (l) { if (within(l)) n++; }); });
-      count.textContent = cov ? n + ' accredited labs within ' + cov + ' mi' : n + ' accredited labs nationwide';
+      var label = cov ? ' accredited labs within ' + cov + ' mi' : ' accredited labs nationwide';
+      var from = shownN, t0 = performance.now(), id = ++countT;
+      shownN = n;
+      if (reduce || from === n) { count.textContent = n + label; return; }
+      (function tick(now) {
+        if (id !== countT) return;
+        var p = Math.min(1, (now - t0) / 700), k = 1 - Math.pow(1 - p, 3);
+        count.textContent = Math.round(from + (n - from) * k) + label;
+        if (p < 1) requestAnimationFrame(tick);
+      })(t0);
+    }
+    // The first time the map is in view, the labs light up in a wave outward from your location.
+    function wave() {
+      if (reduce || !('IntersectionObserver' in window)) return;
+      host.classList.add('pre');
+      var wio = new IntersectionObserver(function (es) {
+        if (!es.some(function (e) { return e.isIntersecting; })) return;
+        wio.disconnect();
+        var h = t.apply(homeXY);
+        marks.selectAll('g.mk').style('--d', function (b) {
+          return Math.min(1500, Math.hypot(b.x - h[0], b.y - h[1]) * 1.6).toFixed(0) + 'ms';
+        });
+        host.classList.remove('pre'); host.classList.add('wave');
+        setTimeout(function () { host.classList.remove('wave'); }, 2300);
+      }, { threshold: .45 });
+      wio.observe(host);
     }
 
     var zoom = d3.zoom().scaleExtent([1, 48]).translateExtent([[0, 0], [W, H]])
@@ -240,7 +266,7 @@
       cov = m;
       host.dataset.cov = m;
       if (seg) seg.forEach(function (x) { var on = +x.dataset.cov === m; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
-      setCount(); place();
+      setCount(); place(); wave();
       if (move) { if (m) fitRing(m); else fit(null); }
     }
     if (seg) seg.forEach(function (x) { x.addEventListener('click', function () { setCov(+x.dataset.cov, true); }); });

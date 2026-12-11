@@ -343,6 +343,32 @@
     box.addEventListener('cancel', function (e) { e.preventDefault(); closeIt() })
   })()
 
+  /* ---------- 6. Counters count up, logos assemble as they arrive ---------- */
+  ;(function () {
+    if (still || !('IntersectionObserver' in window)) return
+    var counts = [].slice.call(document.querySelectorAll('[data-count]'))
+    counts.forEach(function (c) { c.textContent = '0' })
+    var cio = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return
+        cio.unobserve(e.target)
+        var el = e.target, n = +el.dataset.count, t0 = performance.now()
+        ;(function tick(now) {
+          var p = Math.min(1, (now - t0) / 1400), k = 1 - Math.pow(1 - p, 4)
+          el.textContent = Math.round(n * k).toLocaleString('en-US')
+          if (p < 1) requestAnimationFrame(tick)
+        })(t0)
+      })
+    }, { threshold: .6 })
+    counts.forEach(function (c) { cio.observe(c) })
+    var logos = [].slice.call(document.querySelectorAll('.product-logo,.section-logo'))
+    logos.forEach(function (l) { l.classList.add('lx') })
+    var lio = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('lx-in'); lio.unobserve(e.target) } })
+    }, { threshold: .35 })
+    logos.forEach(function (l) { lio.observe(l) })
+  })()
+
   /* ---------- 5. Buttons send a ripple through the honeycomb ---------- */
   document.querySelectorAll('.btn').forEach(function (b) {
     b.addEventListener('pointerdown', function (e) { FX.ripple(e.clientX, e.clientY) })

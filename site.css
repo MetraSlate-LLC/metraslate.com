@@ -954,3 +954,26 @@ main [id]{scroll-margin-top:84px}
   .nav-row{gap:12px}.wordmark{font-size:16px}.brand .mark{width:60px}
   .nav-end{gap:8px}.nav-end .btn{--cut:10px;padding:11px 15px;font-size:11px;letter-spacing:.08em}.nav-end .btn .arr{display:none}
 }
+/* Motion, round 8: transform and opacity only; all of it is switched off by the reduced-motion rule above. */
+.count{font-variant-numeric:tabular-nums}
+.lx.logo-asset>img{opacity:0;transform:scale(.55) rotate(-60deg);transition:opacity .7s cubic-bezier(.2,.8,.2,1),transform .9s cubic-bezier(.2,.9,.25,1.15)}
+.lx.logo-standard>img,.lx.logo-omnical>img{opacity:0;transform:translateY(10px) scale(.94);transition:opacity .8s cubic-bezier(.2,.8,.2,1),transform .9s cubic-bezier(.2,.8,.2,1)}
+.lx.logo-omnical>img.omni-mark{transform:scale(.55) rotate(-60deg)}
+.lx .asset-word{opacity:0;transform:translateX(-16px);transition:opacity .7s .28s cubic-bezier(.2,.8,.2,1),transform .8s .28s cubic-bezier(.2,.8,.2,1)}
+.lx.lx-in>img,.lx.lx-in .asset-word{opacity:1;transform:none}
+.lx.lx-in>img.omni-word{transition-delay:.22s}
+.logo-ms.rv .side{opacity:0}
+.logo-ms.rv .side:nth-of-type(1){transform:translateX(-26px)}
+.logo-ms.rv .side:nth-of-type(2){transform:translateX(26px)}
+.logo-ms.rv.in .side{animation:msslide 1.15s .1s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes msslide{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.lx>img,.lx .asset-word,.logo-ms.rv .side{opacity:1!important;transform:none!important}}
+.mla-map.pre .mk-hex,.mla-map.pre .mk-n{opacity:0}
+.mla-map.wave .mk-hex,.mla-map.wave .mk-n{transform-box:fill-box;transform-origin:center;animation:mkpop .55s var(--d,0s) cubic-bezier(.2,.9,.3,1.35) both}
+@keyframes mkpop{from{opacity:0;transform:scale(0)}to{opacity:1;transform:none}}
+@supports (animation-timeline:view()){
+  @media (prefers-reduced-motion:no-preference) and (min-width:901px){
+    main .shot:not(.hero .shot):not(.story .shot){animation:plx linear both;animation-timeline:view();animation-range:entry 0% exit 100%}
+    @keyframes plx{from{translate:0 18px}to{translate:0 -18px}}
+  }
+}
