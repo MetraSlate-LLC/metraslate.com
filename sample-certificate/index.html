@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <script>(function(){var t;try{t=localStorage.getItem('metraslate-theme')}catch(e){}document.documentElement.dataset.theme=t==='light'?'light':'dark'})();</script>
-<link rel="stylesheet" href="cert.css?v=e13b758822">
+<link rel="stylesheet" href="cert.css?v=18f3301103">
 </head>
 <body>
 <header class="bar">
@@ -131,9 +131,64 @@
 <script>
 (function(){
   var doc=document.getElementById('doc'),b=doc.querySelectorAll('.view button');
-  function set(v){doc.classList.toggle('only',v==='only');for(var i=0;i<b.length;i++)b[i].setAttribute('aria-pressed',b[i].dataset.view===v?'true':'false')}
+  function set(v){doc.classList.toggle('only',v==='only');if(window.__certNumber)window.__certNumber();for(var i=0;i<b.length;i++)b[i].setAttribute('aria-pressed',b[i].dataset.view===v?'true':'false')}
   for(var i=0;i<b.length;i++)b[i].addEventListener('click',function(){set(this.dataset.view)});
   if(location.hash==='#certificate-only')set('only');
+})();
+</script>
+<script>
+(function(){
+  /* lays the appended calibration data out on letter-size pages, like the printed certificate */
+  var doc=document.getElementById('doc');
+  var W=816,H=1056,PAD=44,FOOT=30;
+  function scale(el){return el.getBoundingClientRect().width/W}
+  function bottom(page){var r=page.getBoundingClientRect(),s=r.width/W,m=0,k=page.children;
+    for(var i=0;i<k.length;i++){if(k[i].classList.contains('wmark')||k[i].classList.contains('pno'))continue;var b=k[i].getBoundingClientRect().bottom;if(b>m)m=b}
+    return (m-r.top)/s}
+  function over(page){return bottom(page)>H-PAD-FOOT}
+  function fitCover(){var c=doc.querySelector('.sheet.cover');if(!c)return;c.style.setProperty('--cz',1);
+    var b=bottom(c),lim=H-PAD-FOOT;if(b>lim)c.style.setProperty('--cz',(lim/b).toFixed(4))}
+  function paginate(){
+    var src=doc.querySelector('.sheet.appendix');if(!src||src.dataset.paged)return;
+    var head=src.querySelector('.ap-head'),wm=src.querySelector('.wmark'),pages=[],page;
+    function newPage(){page=document.createElement('article');page.className='sheet appendix page';page.setAttribute('aria-label','Calibration data, continued');
+      page.appendChild(wm.cloneNode(true));page.appendChild(head.cloneNode(true));
+      (pages.length?pages[pages.length-1]:src).after(page);pages.push(page);return page}
+    newPage();pages[0].setAttribute('aria-label',src.getAttribute('aria-label'));
+    var blocks=[].slice.call(src.children),lastH=null;
+    blocks.forEach(function(bl){
+      if(bl===wm||bl===head)return;
+      var tbl=bl.querySelector&&bl.querySelector('table');
+      if(!tbl){var n=bl.cloneNode(true);page.appendChild(n);
+        if(over(page)&&page.children.length>3){page.removeChild(n);newPage();page.appendChild(n)}
+        lastH=n.classList.contains('tbl-h')?n:null;return}
+      var heading=lastH,label=heading?heading.firstChild.textContent.trim():'',wrap,tb,grp=null;
+      function shell(cont){
+        if(cont){var h=document.createElement('h2');h.className='tbl-h';h.textContent=label+', continued';page.appendChild(h)}
+        wrap=document.createElement('div');wrap.className='tbl-wrap';
+        var t=document.createElement('table');t.className=tbl.className;
+        t.appendChild(tbl.querySelector('colgroup').cloneNode(true));t.appendChild(tbl.querySelector('thead').cloneNode(true));
+        tb=document.createElement('tbody');t.appendChild(tb);wrap.appendChild(t);page.appendChild(wrap)}
+      shell(false);var first=true;
+      [].slice.call(tbl.querySelectorAll('tbody tr')).forEach(function(tr,i,all){
+        if(tr.classList.contains('grp')){grp=tr;return}
+        var add=[];if(grp)add.push(grp.cloneNode(true));add.push(tr.cloneNode(true));
+        add.forEach(function(x){tb.appendChild(x)});
+        if(over(page)){add.forEach(function(x){tb.removeChild(x)});
+          if(first){page.removeChild(wrap);if(heading&&heading.parentNode===page)page.removeChild(heading);newPage();if(heading)page.appendChild(heading);shell(false)}
+          else{newPage();shell(true);if(!grp){var g=tr.parentNode.querySelector('.grp');if(g){var c=g.cloneNode(true);c.firstChild.textContent+=', continued';tb.appendChild(c)}}}
+          add.forEach(function(x){tb.appendChild(x)})}
+        grp=null;first=false});
+      lastH=null});
+    src.parentNode.removeChild(src);
+    number()}
+  function number(){
+    var only=doc.classList.contains('only'),sh=doc.querySelectorAll('.sheet'),n=only?1:sh.length;
+    for(var i=0;i<sh.length;i++){var p=sh[i].querySelector('.pno');if(!p){p=document.createElement('div');p.className='pno';sh[i].appendChild(p)}
+      p.textContent='SAMPLE-C-0001 · Page '+(i+1)+' of '+n}}
+  window.__certNumber=number;
+  var go=function(){fitCover();paginate();number();document.documentElement.classList.add('paged')};
+  (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(go,go);
 })();
 </script>
 <script>

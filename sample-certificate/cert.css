@@ -86,4 +86,20 @@ table.std{min-width:560px}.c-sid{width:150px}.c-smodel{width:130px}.c-sdue{width
 .sheet table.std td:nth-child(3){white-space:normal;line-height:1.3}
 .sheet .c-range{width:62px}.sheet .c-set{width:140px}.sheet .c-val{width:72px}.sheet .c-u{width:80px}.sheet .c-tur{width:50px}.sheet .c-ver{width:72px}
 .sheet .c-check{width:200px}.sheet .c-sid{width:110px}.sheet .c-smodel{width:100px}.sheet .c-sdue{width:96px}
-@media print{.sheet{zoom:1;width:auto;min-height:0}}
+
+/* every sheet is one letter page: the cover fits its page, and the appended data runs onto further letter pages */
+.sheet{padding:44px;min-height:1056px}
+.paged .sheet{height:1056px;min-height:0}
+.sheet + .pg-k,.sheet.page{margin-top:22px}
+.sheet.page{margin-left:auto;margin-right:auto}
+.sheet.cover > :not(.wmark):not(.pno){zoom:var(--cz,1)}
+.pno{position:absolute;left:44px;right:44px;bottom:16px;text-align:right;font-family:"JBM",ui-monospace,monospace;font-size:10px;letter-spacing:.06em;color:#8a8693;border-top:1px solid #efeef3;padding-top:6px}
+.sheet .sh-head{padding-bottom:16px}.sheet .sh-brand img{width:76px}
+.sheet .fields{padding:16px 0;gap:12px 40px}
+.sheet .fg dl{gap:3px 12px}.sheet .fg dt{font-size:12.5px}.sheet .fg dd{font-size:13px}
+.sheet .facts{padding:16px 0}
+.sheet .tbl-wrap{margin:12px 0}.sheet .tbl-h{margin-top:16px}.sheet .tbl-h + .tbl-wrap{margin-top:8px}
+.sheet .attached{margin-top:12px;padding:9px 12px;font-size:12.5px}
+.sheet .sign{padding:14px 0;gap:16px}
+.sheet .sh-foot{padding-top:12px}.sheet .sh-foot img{width:180px}.sheet .sh-foot p{font-size:12px;line-height:1.4}
+@media print{@page{size:letter;margin:0}body{background:#fff}main{padding:0}.sheet,.paged .sheet{zoom:1;width:816px;height:1056px;min-height:0;margin:0;border-radius:0;box-shadow:none;break-after:page}}
