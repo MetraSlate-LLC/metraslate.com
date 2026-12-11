@@ -89,7 +89,7 @@ themes.forEach(function(t){ widths.forEach(function(w){ jobs.push([t,w]); }); })
 var total = 0;
 function next(){
   var j = jobs.shift();
-  if (!j) { document.getElementById('status').textContent = 'done: ' + total + ' issues'; return; }
+  if (!j) { document.getElementById('status').textContent = 'done: ' + total + ' issues'; if (!/keep/.test(location.search)) document.getElementById('frames').innerHTML = ''; return; }
   var f = document.createElement('iframe');
   f.width = j[1]; f.height = 900;
   try { localStorage.setItem('metraslate-theme', j[0]); } catch(e){}
