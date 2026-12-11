@@ -147,6 +147,17 @@
       var tr = d3.zoomIdentity.translate(W / 2, H / 2).scale(k).translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
       svg.transition().duration(reduce ? 0 : 650).call(zoom.transform, tr);
     }
+    // Zoom to an area of several cities. The margin is in screen pixels, and each click at least
+    // doubles the zoom, so every group splits apart or reaches the deepest zoom, where its labs are listed.
+    function fitGroup(places) {
+      var x0 = d3.min(places, function (p) { return p.x; }), x1 = d3.max(places, function (p) { return p.x; });
+      var y0 = d3.min(places, function (p) { return p.y; }), y1 = d3.max(places, function (p) { return p.y; });
+      var m = 60;
+      var k = Math.min((W - 2 * m) / Math.max(x1 - x0, 1e-6), (H - 2 * m) / Math.max(y1 - y0, 1e-6));
+      k = Math.min(MAXK, Math.max(k, t.k * 2));
+      var tr = d3.zoomIdentity.translate(W / 2, H / 2).scale(k).translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
+      svg.transition().duration(reduce ? 0 : 650).call(zoom.transform, tr);
+    }
     function fitRing(m) {
       var r = rings.filter(function (x) { return x.m === m; })[0], b = gp.bounds(r.f);
       fit([b[0], b[1]], 10);
@@ -203,7 +214,7 @@
     function open(b, node) {
       if (b.places.length > 1 && !deep(b)) {   // an area of several cities: zoom in to it
         hide(true);
-        fit(b.places.map(function (p) { return [p.x, p.y]; }), 60);
+        fitGroup(b.places);
         return;
       }
       pinned = b; show(b, node, true);   // one place, or places too close to split: list every lab
