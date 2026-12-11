@@ -745,8 +745,8 @@ main [id]{scroll-margin-top:84px}
 .mx-vo span{position:absolute;inset:0 auto 0 0;width:var(--w);background:var(--v-soft)}
 .mx-vo b,.mx-vo em{position:relative;font-weight:500;font-style:normal;color:var(--body)}
 .mx-vo.lead{border-color:var(--v)}.mx-vo.lead b{color:var(--ink);font-weight:600}.mx-vo.lead em{color:var(--vl);font-weight:600}
-.mx-wk,.mx-rwk{display:inline-flex;align-items:center;gap:7px;margin:10px 14px 0;font-size:12.5px;font-weight:600;color:var(--vl);border:1px solid var(--v);background:var(--v-soft);border-radius:7px;padding:7px 10px}
-.mx-wk svg,.mx-rwk svg{width:15px;height:15px}
+.mx-wk{display:inline-flex;align-items:center;gap:7px;margin:10px 14px 0;font-size:12.5px;font-weight:600;color:var(--vl);border:1px solid var(--v);background:var(--v-soft);border-radius:7px;padding:7px 10px}
+.mx-wk svg{width:15px;height:15px}
 .mx-video{position:relative;aspect-ratio:16/9;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;padding:18px 20px 26px;color:#fff;
   background:radial-gradient(ellipse at 75% 30%,rgba(168,140,255,.6),transparent 55%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='42' height='72.7' viewBox='0 0 42 72.7'%3E%3Cpath d='M21 0l21 12.1v24.2L21 48.5 0 36.4V12.1ZM21 48.5v24.2' fill='none' stroke='%23b69af7' stroke-opacity='.18'/%3E%3C/svg%3E"),linear-gradient(140deg,#1b1238,#07060c)}
 .mx-vk{font-family:"JBM",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#d9ccff}
@@ -801,7 +801,7 @@ main [id]{scroll-margin-top:84px}
 /* phones */
 .mx-pp{display:flex;justify-content:center;gap:40px;flex-wrap:wrap}
 .mx-phone{position:relative;width:340px;height:700px;border-radius:46px;padding:12px;background:linear-gradient(160deg,#3a3644,#121016);box-shadow:var(--shadow),inset 0 0 0 1px rgba(255,255,255,.12);font-family:"Arch",sans-serif;color:var(--body)}
-.mx-ps,.mx-rv{position:relative;height:100%;border-radius:36px;overflow:hidden;background:var(--bg)}
+.mx-ps{position:relative;height:100%;border-radius:36px;overflow:hidden;background:var(--bg)}
 .mx-ps{overflow-y:hidden;padding-bottom:64px}
 .mx-pst{display:block;padding:12px 26px 6px;font-size:13px;font-weight:600;color:var(--ink)}
 .mx-ptop{display:flex;align-items:center;gap:8px;padding:2px 14px 8px}.mx-ptop .mx-brand{margin-right:auto}
@@ -815,20 +815,6 @@ main [id]{scroll-margin-top:84px}
 .mx-tbar{position:absolute;left:12px;right:12px;bottom:12px;height:62px;border-radius:0 0 36px 36px;display:flex;align-items:center;justify-content:space-around;padding:0 18px 8px;background:var(--panel);border-top:1px solid var(--line)}
 .mx-tbar span{display:grid;place-items:center;color:var(--mut)}.mx-tbar svg{width:21px;height:21px}.mx-tbar .on{color:var(--vl)}
 .mx-plus{width:40px;height:34px;border-radius:10px;background:var(--fill);color:#fff!important;font-size:22px;line-height:1}
-.mx-reel .mx-rv{background:radial-gradient(ellipse at 50% 30%,#8a72f5 0%,#2a1570 45%,#07060c 80%);color:#fff}
-.mx-reel .mx-pst{color:#fff}
-.mx-rtabs{position:absolute;top:44px;left:0;right:0;display:flex;justify-content:center;gap:18px;font-size:14px;font-weight:600;color:rgba(255,255,255,.6)}
-.mx-rtabs .on{color:#fff;box-shadow:inset 0 -2px 0 #fff;padding-bottom:4px}
-.mx-rplay{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);width:70px;height:80px;display:grid;place-items:center;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:rgba(255,255,255,.14)}
-.mx-rplay svg{width:28px;height:28px;fill:#fff;stroke:none;margin-left:4px}
-.mx-rr{position:absolute;right:12px;bottom:150px;display:flex;flex-direction:column;gap:18px}
-.mx-rr span{display:flex;flex-direction:column;align-items:center;gap:4px}.mx-rr svg{width:26px;height:26px;fill:#fff;stroke:none}.mx-rr b{font-size:11px;font-weight:600}
-.mx-rc{position:absolute;left:16px;right:64px;bottom:28px;display:flex;flex-direction:column;gap:8px}
-.mx-rco{display:flex;align-items:center;gap:8px}.mx-rco b{font-size:13px;font-weight:600}.mx-rco small{font-size:11px;opacity:.75}
-.mx-rco em{font-style:normal;font-size:11.5px;font-weight:600;border:1px solid rgba(255,255,255,.6);border-radius:6px;padding:3px 8px;margin-left:4px}
-.mx-rc p{font-size:13px;line-height:1.4}
-.mx-rwk{margin:0;align-self:flex-start;color:#fff;border-color:rgba(255,255,255,.4);background:rgba(255,255,255,.12)}
-.mx-rprog{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.25)}.mx-rprog i{display:block;height:100%;width:30%;background:#fff}
 .mx-phones{margin-top:36px}.mx-phones figcaption{text-align:center}
 @media (max-width:1240px){.mx-grid{grid-template-columns:236px minmax(0,1fr)}.mx-right{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,1fr)}.mx-search{display:none}}
 @media (max-width:980px){.mx-nav span:nth-child(n+4){display:none}.mx-store ul{grid-template-columns:repeat(2,1fr)}}
@@ -918,9 +904,9 @@ main [id]{scroll-margin-top:84px}
 /* children of grids and flex rows may shrink; their text wraps instead of escaping */
 :where(.wrap) :where(.card,.c,.product,.split-copy,.feature-copy,.sales-copy,.wl-copy,.field,.story-step,.cap-includes > *,.band > *,.footer-top > *){min-width:0}
 :where(h1,h2,h3,h4,h5,p,li,dt,dd,figcaption,summary,label,td,th,blockquote){overflow-wrap:break-word}
-:where(.card,.c,.product,.mini,.chain,.op-steps,.flow,.ml-side,.ml-hub,.mla,.cap-area,.footer-top,.pub) :where(h3,h4,p,li,span,b,small,a,strong){overflow-wrap:anywhere}
+:where(.card,.c,.product,.mini,.chain,.op-steps,.flow,.ml-side,.ml-hub,.mla,.cap-area,.footer-top,.pub) :where(h3,h4,p,li,span,b,small,a,strong){overflow-wrap:break-word}
 .contact-line,.footer-contact a,a[href^="mailto:"]{overflow-wrap:anywhere}
-@media (max-width:560px){:where(p,li){hyphens:auto;-webkit-hyphens:auto}}
+:where(h1,h2,h3,h4,h5,p,li,dt,dd,figcaption,label,td,th,blockquote,span,a,b,small,strong){hyphens:manual;-webkit-hyphens:manual}
 
 /* buttons wrap onto a second line rather than leaving the screen */
 .btn,.hexbtn{max-width:100%}
@@ -1025,11 +1011,37 @@ html.portaling body>:not(.portal):not(.warp),html.portaling body>:not(.portal):n
 .nav-links .nav-prod-menu a{font-size:14px;color:var(--mut);padding:10px 12px;border-radius:8px}
 .nav-links .nav-prod-menu a:hover,.nav-links .nav-prod-menu a:focus-visible{color:var(--ink);background:var(--v-soft)}
 
-/* Standard by MetraSlate: Metrology Edition lockup: the edition line sits beneath the wordmark, spanning it */
+/* Standard by MetraSlate: Metrology Edition lockup: STANDARD, then METROLOGY EDITION, then BY METRASLATE, drawn over the wordmark image */
 .std-lock{display:inline-flex;flex-direction:column;max-width:100%;margin-left:-14px}
 .std-lock>img{margin-left:0!important;margin-right:0!important}
-.std-ed{display:block;width:0;min-width:100%;height:auto;margin-top:-6.5%;overflow:visible}
-.std-ed text{fill:var(--vl)}
+.std-lock{position:relative}
+.std-ed{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.std-ed text{fill:var(--vl);stroke:#000;stroke-width:8;stroke-linejoin:round;paint-order:stroke}
+.std-by{fill:#fff;stroke:#000}
+[data-theme=light] .std-ed text,[data-theme=light] .std-by{stroke:#f6f6f8}
+[data-theme=light] .std-by{fill:#17121f}
 .lx.lx-in .std-ed{transition-delay:.28s}
 @media (max-width:560px){#standard .section-logo.logo-standard .std-lock{margin-left:0}}
 .product .product-logo.logo-standard{height:auto;margin-bottom:4px}
+
+/* Round 10: logos centered; the MetraSlate S sits centered over its wordmark */
+.footer-brand{align-items:center;text-align:center}
+.footer-brand .mark{margin-left:0;margin-right:0}
+@media (max-width:900px){
+  .footer-top{justify-items:center;text-align:center}
+  .footer-links,.footer-contact{align-items:center}
+  .social{justify-content:center}
+  .product .product-logo{justify-content:center}
+  .product .product-logo .std-lock{margin-left:0}
+  .section-logo.logo-asset,.section-logo.logo-omnical,.section-logo.logo-standard{display:flex;justify-content:center}
+  .section-logo.logo-standard .std-lock{margin-left:0}
+}
+/* MetraSocial by MetraSlate: a larger mark, with METRASOCIAL centered on it and BY METRASLATE set under the word */
+.logo-ms{gap:16px}
+.logo-ms .asset-word{position:relative;letter-spacing:.03em}
+.logo-ms .asset-word small{position:absolute;right:0;top:100%;margin-top:7px;white-space:nowrap}
+.section-logo.logo-ms .ms-mark{height:132px}
+.section-logo.logo-ms .asset-word{font-size:clamp(15px,calc((100vw - 32px - 186px) / 10.6),38px)}
+.product .logo-ms img{height:clamp(54px,17cqi,80px)}
+.product .logo-ms .asset-word{font-size:clamp(12px,calc((78cqi - 80px) / 10.6),27px)}
+@media (max-width:560px){.section-logo.logo-ms .ms-mark{height:100px}.logo-ms{gap:12px}.section-logo.logo-ms .asset-word{font-size:clamp(14px,calc((100vw - 32px - 142px) / 10.6),34px)}}
