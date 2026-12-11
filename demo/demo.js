@@ -79,10 +79,17 @@
       el.style.left = b.x + '%'; el.style.top = b.y + '%'; el.style.width = b.w + '%'; el.style.height = b.h + '%'
       if (tgt && sp.id === tgt) {
         el.classList.add('is-target')
-        var hint = document.createElement('div'), below = b.y + b.h < 78
-        hint.className = 'hint' + (below ? '' : ' up'); hint.textContent = step().hint
-        hint.style.left = Math.min(90, Math.max(10, b.x + b.w / 2)) + '%'
-        hint.style.top = (below ? b.y + b.h + 2.2 : b.y - 2.2) + '%'
+        var hint = document.createElement('div'), at = step().hintAt, ref = S[id].ref
+        hint.textContent = step().hint
+        if (Array.isArray(at)) {
+          hint.className = 'hint mid'
+          hint.style.left = (at[0] / ref[0] * 100) + '%'; hint.style.top = (at[1] / ref[1] * 100) + '%'
+        } else {
+          var below = at ? at === 'below' : b.y + b.h < 78
+          hint.className = 'hint' + (below ? '' : ' up')
+          hint.style.left = Math.min(90, Math.max(10, b.x + b.w / 2)) + '%'
+          hint.style.top = (below ? b.y + b.h + 2.2 : b.y - 2.2) + '%'
+        }
         shot.appendChild(hint)
       }
       el.addEventListener('click', function (e) { e.stopPropagation(); press(sp, e, el) })

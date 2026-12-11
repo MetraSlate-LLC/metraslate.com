@@ -9,6 +9,8 @@
 
   To add a screen: add an entry to SCREENS, then point a hotspot at its id.
   `to` can be a screen id, or "cert" for the sample certificate.
+  In TOUR, `hintAt` places the hint pill: "above", "below", or [x, y] in
+  the screen's `ref` pixels (the pill centers there). Left out, it goes below.
 */
 (function () {
   // Sidebar shared by most screens (1600 px wide captures)
@@ -32,7 +34,14 @@
     { r: [466, 152, 557, 178], to: "portal", label: "Customer Portal" },
     { r: [765, 152, 832, 178], to: "call-history", label: "Call History" }
   ];
-  function app(list) { return SIDE.concat(DOCK, list || []); }
+  // Screens whose Mail and Chat bar sits at another height: dockAt(centerY, chatRight)
+  function dockAt(y, chatRight) {
+    return [
+      { r: [92, y - 11, 138, y + 11], to: "mail", label: "Mail" },
+      { r: [146, y - 11, chatRight || 198, y + 11], to: "chat", label: "Chat" }
+    ];
+  }
+  function app(list, dock) { return SIDE.concat(dock || DOCK, list || []); }
 
   var SCREENS = {
     "my-day": {
@@ -118,7 +127,7 @@
     },
     "store": {
       file: "18-employee-store", ref: [1600, 752], title: "Employee Store", group: "Company",
-      spots: app()
+      spots: app([], dockAt(709))
     },
     "doc-templates": {
       file: "19-document-templates", ref: [1600, 752], title: "Document Templates", group: "Records",
@@ -131,7 +140,7 @@
       file: "12-document-creator", ref: [1600, 823], title: "Document Creator", group: "Records",
       spots: app([
         { r: [90, 10, 210, 38], to: "doc-templates", label: "Document Templates" }
-      ])
+      ], dockAt(781, 216))
     },
     "quality": {
       file: "20-quality", ref: [1600, 752], title: "Quality Management", group: "Quality",
@@ -142,7 +151,7 @@
     },
     "automation": {
       file: "13-automation", ref: [1600, 823], title: "Automation", group: "Operations",
-      spots: app()
+      spots: app([], dockAt(781, 216))
     },
     "pipeline": {
       file: "30-sales-pipeline", ref: [1600, 752], title: "Sales Pipeline", group: "Sales",
@@ -155,7 +164,7 @@
       file: "31-sales-board", ref: [1600, 752], title: "Sales Board", group: "Sales",
       spots: app([
         { r: [1446, 194, 1484, 224], to: "pipeline", label: "List" }
-      ])
+      ], dockAt(170))
     },
     "leads": {
       file: "32-leads", ref: [1600, 752], title: "Leads", group: "Sales",
@@ -190,22 +199,22 @@
   var TOUR = [
     { screen: "my-day", target: "resume", title: "Start the day on the job that matters",
       text: "My Day puts the job a technician is on front and center, with their commitments, first pass yield and hours beside it.",
-      hint: "Resume the job" },
+      hint: "Resume the job", hintAt: "above" },
     { screen: "work-order", target: "queue", title: "Every unit, from receipt to shipment",
       text: "The work order tracks the promise date, billing and addresses, and follows each unit from receipt to the bench, certification and shipment.",
       hint: "Open the work queue" },
     { screen: "lab-floor", target: "certified", title: "The whole lab on one screen",
       text: "Lab Floor shows physical custody, what's coming in, what needs attention, order status and the load on every technician.",
-      hint: "See certified work" },
+      hint: "See certified work", hintAt: [1120, 462] },
     { screen: "certificates", target: "release", title: "Review, seal and release",
       text: "Certificates move through review, sealing and release, with first pass yield and QA rejections tracked company wide.",
-      hint: "Release a certificate" },
+      hint: "Release a certificate", hintAt: "above" },
     { screen: "cert", title: "A certificate that stands on its own",
       text: "Each certificate carries electronic signatures and a cryptographic seal. When data is ordered, it's appended with Lower Limit and Upper Limit on every measurement.",
       hint: "Continue to billing", next: "customer-docs" },
     { screen: "customer-docs", target: "invoices", title: "Billed from the same record",
       text: "The customer record keeps certificates, invoices and quotes together, so billing follows the work end to end.",
-      hint: "Open invoices" }
+      hint: "Open invoices", hintAt: [587, 300] }
   ];
 
   window.MS_DEMO = { screens: SCREENS, tour: TOUR, start: "my-day" };

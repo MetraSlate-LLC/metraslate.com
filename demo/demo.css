@@ -116,6 +116,7 @@ kbd{font-family:"JBM";font-size:10.5px;letter-spacing:.06em;color:var(--mut);bor
 .hint{position:absolute;z-index:3;pointer-events:none;transform:translate(-50%,0);font-family:"JBM";font-size:11px;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;color:#fff;background:var(--fill);padding:7px 12px 7px 11px;border-radius:999px;box-shadow:0 8px 28px -8px var(--glow),inset 0 1px 0 rgba(255,255,255,.25);display:flex;align-items:center;gap:8px;animation:hintIn .6s var(--ease-out) .6s both}
 .hint::before{content:"";width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 0 0 rgba(255,255,255,.7);animation:dot 1.6s ease-out infinite}
 .hint.up{transform:translate(-50%,-100%)}
+.hint.mid{transform:translate(-50%,-50%)}
 @keyframes hintIn{from{opacity:0;margin-top:8px}to{opacity:1;margin-top:0}}
 @keyframes dot{0%{box-shadow:0 0 0 0 rgba(255,255,255,.7)}100%{box-shadow:0 0 0 9px rgba(255,255,255,0)}}
 .ripple{position:absolute;z-index:4;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,255,255,.9),color-mix(in srgb,var(--vl) 60%,transparent) 40%,transparent 70%);animation:rip .6s var(--ease-out) forwards}
