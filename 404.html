@@ -1,37 +1,40 @@
 <!doctype html>
-<html lang="en" data-theme="dark" class="dark">
+<html lang="en" data-theme="dark">
 <head>
-  <title>MetraSlate</title>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <!-- Title, description, canonical and Open Graph tags are set per route by src/components.tsx
-       Head. Only page-independent tags belong in this shell, or every page would carry two. -->
-  <meta name="theme-color" content="#000000" />
-  <meta name="color-scheme" content="dark light" />
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <style>html{background:#000;color-scheme:dark}html[data-theme=light]{background:#fff;color-scheme:light}</style>
-  <!-- A first visit follows the device's light or dark setting; a choice made with the header
-       switch is saved and wins from then on. Applied here, before the first paint, so the page
-       never flashes the other theme. The key is THEME_KEY in src/theme.ts. -->
-  <script>
-    (function () {
-      var theme
-      try { theme = localStorage.getItem('metraslate-theme') } catch (e) {}
-      if (theme !== 'light' && theme !== 'dark') theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
-      var root = document.documentElement
-      root.dataset.theme = theme
-      root.classList.remove('dark', 'light')
-      root.classList.add(theme)
-      document.querySelector('meta[name="theme-color"]').content = theme === 'light' ? '#ffffff' : '#000000'
-    })()
-  </script>
-  <!-- Cloudflare Web Analytics loads only on the production hosts and honours Global Privacy
-       Control and reduced-data preferences. See public/beacon.js. -->
-  <script defer src="/beacon.js"></script>
-  <script type="module" crossorigin src="/assets/index-dkXAv4ZP.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-B7TMfsON.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>MetraSlate</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script>
+(function(){
+  try{var t=localStorage.getItem('metraslate-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}
+  /* the site is one page now: older addresses open the matching part of it */
+  var p=location.pathname.replace(/\/+$/,'').toLowerCase(),m={
+    '/standard':'/#standard','/praxis':'/#standard','/editions':'/#standard','/traceability':'/#standard','/sigma':'/#standard','/qms':'/#standard',
+    '/calibration-studio':'/#omnical','/omnical-suite':'/#omnical','/asset':'/#asset','/asset-light':'/#asset','/customer-portal':'/#asset',
+    '/metrologistics':'/#metrologistics','/metrasocial':'/#metrasocial','/employee-app':'/#platform','/analytics':'/#platform','/hosting':'/#trust',
+    '/company':'/#company','/investors':'/#company','/public-safety':'/#products','/compare':'/#products',
+    '/contact':'/#waitlist','/demo':'/#waitlist','/early-access':'/#waitlist','/inquiry-notice':'/#waitlist',
+    '/publications':'/#publications'},to=m[p];
+  if(!to&&p.indexOf('/platform/')===0)to='/#platform';
+  if(!to&&p.indexOf('/metrology/')===0)to='/#capabilities';
+  if(!to&&p.indexOf('/publications/')===0)to='/#publications';
+  location.replace(to||'/');
+})();
+</script>
+<style>
+:root,[data-theme=dark]{--bg:#000;--ink:#f4f4f6;--mut:#a4a4ac}
+[data-theme=light]{--bg:#ecebf2;--ink:#17121f;--mut:#625d6b}
+[data-theme=dark] .l,[data-theme=light] .d{display:none}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--ink);font:16px system-ui,sans-serif;text-align:center}
+img{width:96px;height:auto}a{color:inherit}p{color:var(--mut)}
+</style>
 </head>
 <body>
-  <div id="root"></div>
+<main>
+  <img class="d" src="/brand/metraslate-mark.svg" alt="MetraSlate"><img class="l" src="/brand/metraslate-mark-light.svg" alt="MetraSlate">
+  <p>Opening <a href="/">metraslate.com</a></p>
+</main>
 </body>
 </html>

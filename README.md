@@ -1,11 +1,11 @@
 # metraslate.com
 
-The public site of MetraSlate LLC, served by GitHub Pages from this repository. This is the deploy target only: the site is a React + HeroUI app built and prerendered in the MetraSlate vault (`marketing-site/`, source under `marketing-site/src/`) and copied here as static output, so edit it there, then:
+The public site of MetraSlate LLC, served by GitHub Pages from this repository.
 
-```
-cd marketing-site
-npm run build
-node prerender.mjs
-```
+The site is static HTML, CSS and JavaScript:
 
-and copy `dist/*` here (a change made in this repository by hand is overwritten by the next publish). `404.html` is a copy of the SPA shell, doubling as GitHub Pages' fallback for any client-routed path that isn't one of the prerendered routes. The old static-HTML system (`marketing-site/landing/`) is retired.
+- `index.html`: the home page
+- `sample-certificate/`: the sample certificate of calibration, laid out on fixed letter-size sheets
+- `survey/`: the calibration lab survey
+- `publications/`: the product guides
+- `404.html`: sends any older address to the matching part of the home page

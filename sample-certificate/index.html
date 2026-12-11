@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <script>(function(){var t;try{t=localStorage.getItem('metraslate-theme')}catch(e){}document.documentElement.dataset.theme=t==='light'?'light':'dark'})();</script>
-<link rel="stylesheet" href="cert.css?v=e3f2ed4329">
+<link rel="stylesheet" href="cert.css?v=42a13a90f2">
 </head>
 <body>
 <header class="bar">
@@ -22,8 +22,9 @@
   <button type="button" data-view="only" aria-pressed="false">Certificate only</button>
 </div>
 <p class="pg-k">Page 1 · The certificate</p>
-<article class="sheet cover" aria-label="Sample certificate of calibration">
+<div class="fbox"><article class="sheet cover" aria-label="Sample certificate of calibration">
   <div class="wmark" aria-hidden="true">SAMPLE</div>
+  <div class="cv">
   <header class="sh-head">
     <div class="sh-brand"><img src="../brand/metraslate-mark-light-wide.svg" alt="" width="108" height="90"><div><span class="wm">METRASLATE</span><span class="lab">Demonstration Calibration, Inc. · Sample laboratory</span></div></div>
     <div class="sh-title"><span class="k">Certificate of calibration</span><b>SAMPLE-C-0001</b><span class="rev">Date 12/04/2026 · Revision 0 · Sealed</span></div>
@@ -92,10 +93,11 @@
     <img src="../brand/standard-by-metraslate-light.svg" alt="Standard by MetraSlate" width="150" height="68">
     <p><b>Sample data.</b> This page is not a calibration record. All 57 checks, their ranges, inputs and lower and upper limits are Fluke's own, taken from the documents above (<a href="https://media.fluke.com/8e68e8f1-395e-41a8-8e58-b2f801244d5c_original%20file.pdf" target="_blank" rel="noopener">calibration manual</a>, <a href="https://media.fluke.com/72b063d9-22bd-44a7-a91b-b2c100f399c5_original%20file.pdf" target="_blank" rel="noopener">users manual</a>). As-found and as-left readings, uncertainties, dates, the serial number, the address and every name are sample values. Uncertainty and TUR read N/A on the open-input, low-pass filter and peak checks, as Standard by MetraSlate does where no validated uncertainty model applies.</p>
   </footer>
-</article>
+</div>
+</article></div>
 
 <p class="pg-k appendix">Appended · Calibration data</p>
-<article class="sheet appendix" aria-label="Calibration data appended to the certificate">
+<div class="fbox appendix"><article class="sheet appendix" aria-label="Calibration data appended to the certificate">
   <div class="wmark" aria-hidden="true">SAMPLE</div>
   <header class="ap-head"><b>SAMPLE-C-0001</b><span>Calibration data · Fluke 87V · Serial No 4176 0091</span></header>
   <h2 class="tbl-h">Functional checks <span>3 checks</span></h2>
@@ -126,7 +128,7 @@
   </div>
 
   <p class="end">End of calibration data.</p>
-</article>
+</article></div>
 </main>
 <script>
 (function(){
@@ -146,14 +148,18 @@
     for(var i=0;i<k.length;i++){if(k[i].classList.contains('wmark')||k[i].classList.contains('pno'))continue;var b=k[i].getBoundingClientRect().bottom;if(b>m)m=b}
     return (m-r.top)/s}
   function over(page){return bottom(page)>H-PAD-FOOT}
-  function fitCover(){var c=doc.querySelector('.sheet.cover');if(!c)return;c.style.setProperty('--cz',1);
-    var b=bottom(c),lim=H-PAD-FOOT;if(b>lim)c.style.setProperty('--cz',(lim/b).toFixed(4))}
+  /* the cover's content scales as one fixed block to fit its letter page: nothing in it reflows on any screen */
+  function fitCover(){var c=doc.querySelector('.sheet.cover'),v=c&&c.querySelector('.cv');if(!v)return;
+    var lim=H-PAD-FOOT,z=1;v.style.width='';v.style.transform='';
+    for(var k=0;k<4;k++){var b=bottom(c);if(b<=lim)break;z=z*(lim-PAD)/(b-PAD)*0.995;
+      v.style.width=(W-2*PAD)/z+'px';v.style.transform='scale('+z.toFixed(4)+')'}}
   function paginate(){
     var src=doc.querySelector('.sheet.appendix');if(!src||src.dataset.paged)return;
     var head=src.querySelector('.ap-head'),wm=src.querySelector('.wmark'),pages=[],page;
     function newPage(){page=document.createElement('article');page.className='sheet appendix page';page.setAttribute('aria-label','Calibration data, continued');
       page.appendChild(wm.cloneNode(true));page.appendChild(head.cloneNode(true));
-      (pages.length?pages[pages.length-1]:src).after(page);pages.push(page);return page}
+      var box=document.createElement('div');box.className='fbox appendix';box.appendChild(page);
+      (pages.length?pages[pages.length-1]:src).parentNode.after(box);pages.push(page);return page}
     newPage();pages[0].setAttribute('aria-label',src.getAttribute('aria-label'));
     var blocks=[].slice.call(src.children),lastH=null;
     blocks.forEach(function(bl){
@@ -181,7 +187,7 @@
           add.forEach(function(x){tb.appendChild(x)})}
         grp=null;first=false});
       lastH=null});
-    src.parentNode.removeChild(src);
+    var sb=src.parentNode;sb.parentNode.removeChild(sb);
     number()}
   function number(){
     var only=doc.classList.contains('only'),sh=doc.querySelectorAll('.sheet'),n=only?1:sh.length;
