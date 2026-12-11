@@ -1027,7 +1027,6 @@ html.portaling body>:not(.portal):not(.warp),html.portaling body>:not(.portal):n
 .lx.lx-in .std-ed{transition-delay:.28s}
 @media (max-width:560px){#standard .section-logo.logo-standard .std-lock{margin-left:0}}
 .product .product-logo.logo-standard{height:auto;margin-bottom:4px}
-
 /* ===== Pages: where you are, the next product, and the arrival ===== */
 .nav-links > a[aria-current="page"],.nav-prod-btn.is-here{color:var(--ink)}
 .nav-links > a[aria-current="page"]{position:relative}
