@@ -197,7 +197,7 @@
       var none = p.querySelector('.cap-empty')
       var any = p.querySelectorAll('li:not([hidden])').length
       var inh = p.dataset.cap === 'standard' ? per.asset || 0 : 0
-      if (!any && on) { if (!none) { none = document.createElement('p'); none.className = 'cap-empty'; p.appendChild(none) } none.textContent = inh ? 'Standard by MetraSlate includes all ' + inh + ' of these through Asset. Open the Asset tab to see them.' : 'No ' + p.querySelector('.cap-panel-title').textContent + ' capability matches “' + q.value.trim() + '”.' }
+      if (!any && on) { if (!none) { none = document.createElement('p'); none.className = 'cap-empty'; p.appendChild(none) } none.textContent = inh ? 'Standard by MetraSlate includes all ' + inh + ' of these through Asset by MetraSlate. Open the Asset by MetraSlate tab to see them.' : 'No ' + p.querySelector('.cap-panel-title').textContent + ' capability matches “' + q.value.trim() + '”.' }
       else if (none) none.remove()
     })
     var total = Object.keys(per).reduce(function (a, k) { return a + per[k] }, 0)
