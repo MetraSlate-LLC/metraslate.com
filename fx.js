@@ -149,7 +149,9 @@
         dlg.animate([{ clipPath: hexPath(ox, oy, 6) }, { clipPath: hexPath(ox, oy, R) }], { duration: 820, easing: 'cubic-bezier(.7,0,.2,1)', fill: 'both' })
         ring.style.left = ox + 'px'; ring.style.top = oy + 'px'
         ring.animate([{ transform: 'translate(-50%,-50%) scale(.02)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(' + (R / 60).toFixed(2) + ')', opacity: 0.0 }], { duration: 900, easing: 'cubic-bezier(.7,0,.2,1)', fill: 'both' })
-        body.animate([{ opacity: 0, transform: 'scale(.86) translateY(24px)', filter: 'blur(8px)' }, { opacity: 0, offset: .45 }, { opacity: 1, transform: 'none', filter: 'none' }], { duration: 950, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'both' })
+        var bodyIn = body.animate([{ opacity: 0, transform: 'scale(.86) translateY(24px)', filter: 'blur(8px)' }, { opacity: 0, offset: .45 }, { opacity: 1, transform: 'none', filter: 'none' }], { duration: 950, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'both' })
+        // once settled, drop the finished animation so the close button pins to the corner of the screen
+        bodyIn.finished.then(function () { bodyIn.cancel() }, function () {})
       }
       setTimeout(function () { var f = form.querySelector('input:not([tabindex="-1"])'); if (f && open) f.focus({ preventScroll: true }) }, still ? 50 : 700)
     }
