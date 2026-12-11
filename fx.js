@@ -130,7 +130,11 @@
       return 'polygon(' + pts.join(',') + ')'
     }
     function far(x, y) { return Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) * 1.25 }
+    // While a portal moves, the page behind it holds still, so the browser only draws the portal.
+    var calm = function (on) { document.documentElement.classList.toggle('portaling', on) }
+    FX.calm = calm
     function show(e, a) {
+      calm(true)
       opener = a
       var r = a.getBoundingClientRect()
       ox = e && e.clientX ? e.clientX : r.left + r.width / 2; oy = e && e.clientY ? e.clientY : r.top + r.height / 2
@@ -154,7 +158,7 @@
       open = false
       FX.portal(false)
       var done = function () {
-        dlg.close(); document.body.classList.remove('portal-open')
+        dlg.close(); document.body.classList.remove('portal-open'); calm(false)
         home.appendChild(form)
         if (opener) opener.focus({ preventScroll: true })
       }
@@ -163,6 +167,8 @@
       if (!fromPop && history.state && history.state.portal) { try { history.back() } catch (err) {} }
     }
     document.querySelectorAll('a[href="#waitlist"]').forEach(function (a) {
+      a.addEventListener('pointerdown', function () { calm(true) })
+      a.addEventListener('pointercancel', function () { if (!open) calm(false) })
       a.addEventListener('click', function (e) {
         if (e.metaKey || e.ctrlKey || e.shiftKey) return
         e.preventDefault(); show(e, a)
@@ -195,7 +201,7 @@
     // open the portal at (x, y); resolves when the screen is covered
     function cover(x, y) {
       var R = far(x, y)
-      pickMark(); warp.style.visibility = 'visible'
+      pickMark(); warp.style.visibility = 'visible'; if (FX.calm) FX.calm(true)
       FX.portal(true, x, y)
       ring.style.left = x + 'px'; ring.style.top = y + 'px'
       ring.animate([{ transform: 'translate(-50%,-50%) scale(.02)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(' + (R / 60).toFixed(2) + ')', opacity: 0 }], { duration: 760, easing: E_IN, fill: 'both' })
@@ -208,7 +214,7 @@
       FX.portal(false)
       mark.animate([{ opacity: 1, transform: 'translate(-50%,-50%) scale(1)' }, { opacity: 0, transform: 'translate(-50%,-50%) scale(1.9)' }], { duration: 300, easing: 'cubic-bezier(.4,0,1,1)', fill: 'both' })
       var a = warp.animate([{ clipPath: 'polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,' + hexPath(x, y, 1).slice(8, -1) + ')' }, { clipPath: 'polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,' + hexPath(x, y, R).slice(8, -1) + ')' }], { duration: 560, easing: 'cubic-bezier(.45,0,.25,1)', fill: 'both' })
-      a.finished.then(function () { warp.style.visibility = 'hidden'; busy = false })
+      a.finished.then(function () { warp.style.visibility = 'hidden'; busy = false; if (FX.calm) FX.calm(false) })
     }
     function targetOf(a) {
       var h = a.getAttribute('href')
@@ -239,6 +245,11 @@
       // another page of this site (not a PDF or a mail link): portal out, then go
       var u; try { u = new URL(a.href, location.href) } catch (err) { return }
       if (u.origin !== location.origin || /\.pdf$/i.test(u.pathname) || u.pathname === location.pathname) return
+      // remember the spot and the link, so closing that page brings the reader back here
+      try {
+        var same = [].slice.call(document.querySelectorAll('a[href="' + h.replace(/"/g, '\\"') + '"]'))
+        sessionStorage.setItem('ms-return', JSON.stringify({ path: location.pathname, y: Math.round(scrollY), href: h, i: same.indexOf(a) }))
+      } catch (err) {}
       if (still) return
       e.preventDefault(); if (busy) return; busy = true
       try { sessionStorage.setItem('ms-warp', '1') } catch (err) {}
@@ -253,7 +264,23 @@
       setTimeout(reveal, 120)
     }
     // coming back with the browser's Back button after leaving through a portal
-    window.addEventListener('pageshow', function (e) { if (e.persisted) { warp.style.visibility = 'hidden'; busy = false; FX.portal(false) } })
+    window.addEventListener('pageshow', function (e) {
+      if (e.persisted) { warp.style.visibility = 'hidden'; busy = false; FX.portal(false); if (FX.calm) FX.calm(false); try { sessionStorage.removeItem('ms-warp') } catch (err) {} }
+      back()
+    })
+    // back from another page of the site (its close link or the browser's Back): the same spot, the same link in focus
+    function back() {
+      var r; try { r = JSON.parse(sessionStorage.getItem('ms-return') || 'null') } catch (err) {}
+      var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0]
+      var returning = false; try { returning = sessionStorage.getItem('ms-returning') === '1'; sessionStorage.removeItem('ms-returning') } catch (err) {}
+      if (!r || r.path !== location.pathname || !(returning || (nav && nav.type === 'back_forward'))) return
+      try { sessionStorage.removeItem('ms-return') } catch (err) {}
+      if (location.hash && location.hash !== '#') { try { history.replaceState(null, '', location.pathname + location.search) } catch (err) {} }
+      var put = function () { window.scrollTo({ top: r.y, behavior: 'instant' }) }
+      put(); requestAnimationFrame(put); setTimeout(put, 250)
+      var same = document.querySelectorAll('a[href="' + String(r.href).replace(/"/g, '\\"') + '"]'), a = same[r.i]
+      if (a) setTimeout(function () { a.focus({ preventScroll: true }) }, 0)
+    }
   })()
 
   /* ---------- 3. Screen story: one screen per step, each shown whole while its step is read ---------- */

@@ -985,3 +985,23 @@ main [id]{scroll-margin-top:84px}
 .mla-res li{grid-template-columns:28px minmax(0,1fr) auto auto auto}
 .mla-n b,.mla-n small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @container (max-width:680px){.mla-res li{grid-template-columns:24px minmax(0,1fr) auto;gap:10px}.mla-res .ml-tag,.mla-res .mla-k:nth-of-type(3){display:none}}
+/* Round 9: product marks, large and upright */
+.lx.lx-in>img.omni-mark{transform:none}
+.logo-omnical{gap:20px}
+.logo-omnical .omni-mark{width:100px;height:auto}
+.logo-omnical .omni-word{width:min(340px,calc(100% - 120px));height:auto}
+.product .logo-omnical{gap:14px}
+.product .logo-omnical .omni-mark{width:clamp(56px,22cqi,82px)}
+.product .logo-omnical .omni-word{width:min(230px,calc(100cqi - 104px))}
+@media (max-width:560px){.logo-omnical .omni-mark{width:76px}.logo-omnical .omni-word{width:min(260px,calc(100% - 92px))}}
+.logo-asset img.hexmark{width:128px;height:128px;margin:-26px -22px -26px -26px;flex:none}
+.logo-ml img.hexmark{width:116px;height:116px;margin:-24px -20px -24px -24px}
+.product .logo-asset img.hexmark,.product .logo-ml img.hexmark{width:clamp(84px,30cqi,108px);height:auto;aspect-ratio:1;margin:-20px -16px -20px -20px}
+@media (max-width:560px){.logo-asset img.hexmark,.logo-ml img.hexmark{width:96px;height:96px;margin:-20px -16px -20px -20px}}
+.ml-hex img.hexmark{width:150px;height:150px;margin:-18px 0 -12px;animation:mlpulse 3.2s ease-in-out infinite}
+.mla-tip-c{margin:14px 0 0;padding-top:10px;border-top:1px solid var(--line-2);font-size:12px;font-weight:600;color:var(--vl);letter-spacing:.02em}
+[data-theme=light] .mla-tip-c{color:var(--v)}
+.mla-tip-c+.mla-tip-l{margin-top:8px}
+/* Round 9: the page holds still while a portal moves, and never shifts when the scrollbar goes */
+html{scrollbar-gutter:stable}
+html.portaling body>:not(.portal):not(.warp),html.portaling body>:not(.portal):not(.warp) *{animation-play-state:paused!important;transition:none!important}

@@ -131,7 +131,8 @@
       wio.observe(host);
     }
 
-    var zoom = d3.zoom().scaleExtent([1, 48]).translateExtent([[0, 0], [W, H]])
+    var MAXK = 160;
+    var zoom = d3.zoom().scaleExtent([1, MAXK]).translateExtent([[0, 0], [W, H]])
       .on('zoom', function (e) { t = e.transform; g.attr('transform', t); place(); hide(true); });
     svg.call(zoom).on('dblclick.zoom', null);
 
@@ -142,7 +143,7 @@
       var x0 = d3.min(pts, function (p) { return p[0]; }), x1 = d3.max(pts, function (p) { return p[0]; });
       var y0 = d3.min(pts, function (p) { return p[1]; }), y1 = d3.max(pts, function (p) { return p[1]; });
       pad = pad || 40;
-      var k = Math.min(48, .9 / Math.max((x1 - x0 + pad) / W, (y1 - y0 + pad) / H));
+      var k = Math.min(MAXK, .9 / Math.max((x1 - x0 + pad) / W, (y1 - y0 + pad) / H));
       var tr = d3.zoomIdentity.translate(W / 2, H / 2).scale(k).translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
       svg.transition().duration(reduce ? 0 : 650).call(zoom.transform, tr);
     }
@@ -155,7 +156,7 @@
     function place() {
       scaleF();
       // Greedy grouping: the busiest places claim their neighbors within R screen units.
-      var R = 40 * f, out = [], vis = [];
+      var R = (t.k >= 12 ? 28 : 40) * f, out = [], vis = [];
       list.forEach(function (p) {
         var s = t.apply([p.x, p.y]);
         if (s[0] < -R || s[1] < -R || s[0] > W + R || s[1] > H + R) return;
@@ -189,7 +190,7 @@
         .classed('in', function (b) { return b.inn > 0; })
         .classed('multi', function (b) { return b.places.length > 1; })
         .attr('aria-label', function (b) {
-          return b.places.length > 1 ? b.n + ' labs in this area. Zoom in.' : b.n + (b.n > 1 ? ' labs in ' : ' lab in ') + b.places[0].c + ', ' + b.places[0].s;
+          return b.places.length > 1 ? b.n + ' labs in this area. ' + (deep(b) ? 'Select to list them.' : 'Zoom in.') : b.n + (b.n > 1 ? ' labs in ' : ' lab in ') + b.places[0].c + ', ' + b.places[0].s;
         });
       all.select('.mk-hex').attr('d', function (b) { return hex((b.n > 1 ? Math.min(19, 9 + Math.log2(b.n) * 2.4) : 6.5) * f); });
       all.select('.mk-n').text(function (b) { return b.n > 1 ? b.n : ''; }).style('font-size', (10.5 * f) + 'px');
@@ -200,44 +201,68 @@
     }
 
     function open(b, node) {
-      if (b.places.length > 1) {   // an area of several cities: zoom in to it
+      if (b.places.length > 1 && !deep(b)) {   // an area of several cities: zoom in to it
         hide(true);
         fit(b.places.map(function (p) { return [p.x, p.y]; }), 60);
         return;
       }
-      pinned = b; show(b, node, true);
+      pinned = b; show(b, node, true);   // one place, or places too close to split: list every lab
+    }
+    // Places so close that even the deepest zoom cannot split them are listed together.
+    function deep(b) {
+      if (b.places.length < 2) return false;
+      if (t.k >= MAXK * .9) return true;
+      var xs = b.places.map(function (p) { return p.x; }), ys = b.places.map(function (p) { return p.y; });
+      var span = Math.max(d3.max(xs) - d3.min(xs), d3.max(ys) - d3.min(ys));
+      return span * MAXK < 28 * f;
+    }
+    function labItem(l) {
+      var li = el('li');
+      li.appendChild(el('b', '', l.n));
+      var line = l.b === 'NVLAP' ? 'NVLAP lab code ' + l.a : 'A2LA certificate ' + l.a;
+      if (l.cc && COMMERCIAL[l.cc]) line += ' · ' + COMMERCIAL[l.cc];
+      li.appendChild(el('small', '', line));
+      var a = el('a', 'mla-tip-a'), u = safe(l.su);
+      a.target = '_blank'; a.rel = 'noopener';
+      if (u && !l.sd) { a.href = u; a.textContent = 'Scope of accreditation ↗'; }
+      else if (u) { a.href = u; a.textContent = 'Scope of accreditation, NVLAP directory ↗'; }
+      else { a.href = l.b === 'NVLAP' ? meta.nvlap : meta.a2la; a.textContent = 'Scope of accreditation: certificate ' + l.a + ' in the ' + l.b + ' directory ↗'; }
+      li.appendChild(a);
+      return li;
+    }
+    function closeBtn() {
+      var x = el('button', 'mla-tip-x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.onclick = function () { pinned = null; hide(true); };
+      return x;
     }
     function show(b, node, pin) {
       clearTimeout(hideT);
       if (pinned && !pin && pinned !== b) return;
       active = b;
       tip.textContent = '';
-      if (b.places.length > 1) {
+      if (b.places.length > 1 && deep(b)) {
+        var top2 = el('div', 'mla-tip-top');
+        top2.appendChild(el('p', 'mla-tip-h', b.n + ' labs in this area'));
+        top2.appendChild(closeBtn());
+        tip.appendChild(top2);
+        tip.appendChild(el('p', 'mla-tip-s', b.places.map(function (p) { return p.c; }).join(' · ')));
+        b.places.slice().sort(function (a, c) { return (a.c + a.s).localeCompare(c.c + c.s); }).forEach(function (p) {
+          tip.appendChild(el('p', 'mla-tip-c', p.c + ', ' + p.s + ' · ' + Math.round(p.mi).toLocaleString('en-US') + ' mi from ' + HOME.name));
+          var ul2 = el('ul', 'mla-tip-l');
+          p.labs.forEach(function (l) { ul2.appendChild(labItem(l)); });
+          tip.appendChild(ul2);
+        });
+      } else if (b.places.length > 1) {
         tip.appendChild(el('p', 'mla-tip-h', b.n + ' labs in this area'));
         tip.appendChild(el('p', 'mla-tip-s', 'Select to zoom in.'));
       } else {
         var p = b.places[0];
         var head = el('div', 'mla-tip-top');
         head.appendChild(el('p', 'mla-tip-h', p.c + ', ' + p.s));
-        var x = el('button', 'mla-tip-x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.onclick = function () { pinned = null; hide(true); };
-        head.appendChild(x);
+        head.appendChild(closeBtn());
         tip.appendChild(head);
         tip.appendChild(el('p', 'mla-tip-s', p.labs.length + (p.labs.length > 1 ? ' accredited labs' : ' accredited lab') + ' · ' + Math.round(p.mi).toLocaleString('en-US') + ' mi from ' + HOME.name));
         var ul = el('ul', 'mla-tip-l');
-        p.labs.forEach(function (l) {
-          var li = el('li');
-          li.appendChild(el('b', '', l.n));
-          var line = l.b === 'NVLAP' ? 'NVLAP lab code ' + l.a : 'A2LA certificate ' + l.a;
-          if (l.cc && COMMERCIAL[l.cc]) line += ' · ' + COMMERCIAL[l.cc];
-          li.appendChild(el('small', '', line));
-          var a = el('a', 'mla-tip-a'), u = safe(l.su);
-          a.target = '_blank'; a.rel = 'noopener';
-          if (u && !l.sd) { a.href = u; a.textContent = 'Scope of accreditation ↗'; }
-          else if (u) { a.href = u; a.textContent = 'Scope of accreditation, NVLAP directory ↗'; }
-          else { a.href = l.b === 'NVLAP' ? meta.nvlap : meta.a2la; a.textContent = 'Scope of accreditation: certificate ' + l.a + ' in the ' + l.b + ' directory ↗'; }
-          li.appendChild(a);
-          ul.appendChild(li);
-        });
+        p.labs.forEach(function (l) { ul.appendChild(labItem(l)); });
         tip.appendChild(ul);
         tip.appendChild(el('p', 'mla-tip-f', p.labs[0].p === 'zip' ? 'Shown at the center of its ZIP code.' : 'Shown at the center of ' + p.c + '.'));
       }
