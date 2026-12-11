@@ -90,7 +90,7 @@
       var lt = root.dataset.theme === 'light' ? 1 : 0; light += (lt - light) * 0.15
       if (tmx < -9000) { mx += (-9999 - mx) * 0.05 } else { mx += (tmx - mx) * 0.12; my += (tmy - my) * 0.12 }
       // a timed ease in and out, so the cells settle on time instead of creeping back for a second
-      if (portal !== pTarget) { var k = still ? 1 : Math.min(1, (now - pT0) / 620); k = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; portal = k >= 1 ? pTarget : pFrom + (pTarget - pFrom) * k }
+      if (portal !== pTarget) { var k = still ? 1 : Math.min(1, (now - pT0) / 440); k = 1 - Math.pow(1 - k, 3); portal = k >= 1 ? pTarget : pFrom + (pTarget - pFrom) * k }
       if (ripT > 0) { ripT += 1 / 60 / 1.4; if (ripT >= 1) ripT = 0 }
       gl.uniform2f(U.uRes, W, Hh); gl.uniform1f(U.uT, t); gl.uniform1f(U.uDpr, dpr)
       gl.uniform1f(U.uScroll, still ? 0 : scrollY); gl.uniform1f(U.uLight, light)
@@ -190,36 +190,37 @@
   ;(function () {
     var warp = document.createElement('div')
     warp.className = 'warp'; warp.setAttribute('aria-hidden', 'true')
-    warp.innerHTML = '<div class="warp-ring"></div><img class="warp-mark" src="' + (document.querySelector('script[src*="fx.js"]').getAttribute('src').replace(/fx\.js(\?.*)?$/, '')) + 'brand/metraslate-mark.svg" alt="">'
+    warp.innerHTML = '<div class="warp-hex"></div><div class="warp-ring"></div><img class="warp-mark" src="' + (document.querySelector('script[src*="fx.js"]').getAttribute('src').replace(/fx\.js(\?.*)?$/, '')) + 'brand/metraslate-mark.svg" alt="">'
     document.body.appendChild(warp)
-    var ring = warp.querySelector('.warp-ring'), mark = warp.querySelector('.warp-mark'), busy = false
+    var hex = warp.querySelector('.warp-hex'), ring = warp.querySelector('.warp-ring'), mark = warp.querySelector('.warp-mark'), busy = false
     var base = mark.getAttribute('src').replace(/metraslate-mark\.svg$/, '')
     function pickMark() { mark.src = base + (root.dataset.theme === 'light' ? 'metraslate-mark-light-wide.svg' : 'metraslate-mark.svg') }
-    function hexPath(cx, cy, r) {
-      var pts = []
-      for (var i = 0; i < 6; i++) { var a = Math.PI / 3 * i; pts.push((cx + r * Math.cos(a)).toFixed(1) + 'px ' + (cy + r * Math.sin(a)).toFixed(1) + 'px') }
-      return 'polygon(' + pts.join(',') + ')'
-    }
-    // the radius at which the hexagon's flat sides just clear the farthest corner, so the motion ends exactly as it leaves the screen
+    // Every part of the portal moves only by transform and opacity, so the graphics chip draws it and a busy page cannot make it stutter.
+    // The hexagon is a fixed shape that grows from the tap until its flat sides clear the farthest corner of the screen.
     function far(x, y) { return Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) / 0.866 + 8 }
-    var E_IN = 'cubic-bezier(.7,0,.2,1)', E_OUT = 'cubic-bezier(.2,.7,.2,1)'
+    var HEX = 180 // half the hexagon's drawn width, in CSS pixels (see .warp-hex)
+    var E_COVER = 'cubic-bezier(.45,0,.15,1)', E_OUT = 'cubic-bezier(.16,1,.3,1)'
+    var live = []
+    function stop() { live.forEach(function (a) { try { a.cancel() } catch (e) {} }); live = [] }
+    function run(el, frames, opts) { var a = el.animate(frames, opts); live.push(a); return a }
     // open the portal at (x, y); resolves when the screen is covered
     function cover(x, y) {
-      var R = far(x, y)
-      pickMark(); warp.style.visibility = 'visible'; if (FX.calm) FX.calm(true)
+      var s = far(x, y) / HEX
+      stop(); pickMark()
+      warp.style.opacity = '1'; warp.style.visibility = 'visible'
       FX.portal(true, x, y)
-      ring.style.left = x + 'px'; ring.style.top = y + 'px'
-      ring.animate([{ transform: 'translate(-50%,-50%) scale(.02)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(' + (R / 60).toFixed(2) + ')', opacity: 0 }], { duration: 760, easing: E_IN, fill: 'both' })
-      mark.animate([{ opacity: 0, transform: 'translate(-50%,-50%) scale(.4) rotate(-30deg)' }, { opacity: 0, offset: .35 }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1) rotate(0)' }], { duration: 520, easing: E_OUT, fill: 'both' })
-      return warp.animate([{ clipPath: hexPath(x, y, 6) }, { clipPath: hexPath(x, y, R) }], { duration: 520, easing: E_IN, fill: 'both' }).finished
+      hex.style.left = ring.style.left = x + 'px'; hex.style.top = ring.style.top = y + 'px'
+      run(ring, [{ transform: 'translate(-50%,-50%) scale(.05)', opacity: .9 }, { transform: 'translate(-50%,-50%) scale(' + (s * 1.5).toFixed(2) + ')', opacity: 0 }], { duration: 460, easing: E_OUT, fill: 'both' })
+      run(mark, [{ opacity: 0, transform: 'translate(-50%,-50%) scale(.86)' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1)' }], { duration: 260, delay: 170, easing: E_OUT, fill: 'both' })
+      return run(hex, [{ transform: 'translate(-50%,-50%) scale(.03)' }, { transform: 'translate(-50%,-50%) scale(' + s.toFixed(3) + ')' }], { duration: 400, easing: E_COVER, fill: 'both' }).finished
     }
-    // close it again over the new spot, from the middle of the screen
+    // lift it off the new spot: the cover fades and the mark eases forward and away
     function reveal() {
-      var x = innerWidth / 2, y = innerHeight / 2, R = far(x, y)
       FX.portal(false)
-      mark.animate([{ opacity: 1, transform: 'translate(-50%,-50%) scale(1)' }, { opacity: 0, transform: 'translate(-50%,-50%) scale(1.9)' }], { duration: 300, easing: 'cubic-bezier(.4,0,1,1)', fill: 'both' })
-      var a = warp.animate([{ clipPath: 'polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,' + hexPath(x, y, 1).slice(8, -1) + ')' }, { clipPath: 'polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,' + hexPath(x, y, R).slice(8, -1) + ')' }], { duration: 560, easing: 'cubic-bezier(.45,0,.25,1)', fill: 'both' })
-      a.finished.then(function () { warp.style.visibility = 'hidden'; busy = false; if (FX.calm) FX.calm(false) })
+      run(mark, [{ opacity: 1, transform: 'translate(-50%,-50%) scale(1)' }, { opacity: 0, transform: 'translate(-50%,-50%) scale(1.18)' }], { duration: 240, easing: 'cubic-bezier(.4,0,1,1)', fill: 'both' })
+      run(warp, [{ opacity: 1 }, { opacity: 0 }], { duration: 340, delay: 40, easing: E_OUT, fill: 'both' }).finished.then(function () {
+        warp.style.visibility = 'hidden'; stop(); busy = false
+      }, function () {})
     }
     function targetOf(a) {
       var h = a.getAttribute('href')
@@ -243,7 +244,7 @@
         if (busy) return; busy = true
         cover(x, y).then(function () {
           jump(el); try { history.pushState(null, '', h) } catch (err) {}
-          requestAnimationFrame(reveal)
+          requestAnimationFrame(function () { requestAnimationFrame(reveal) })
         })
         return
       }
@@ -260,17 +261,12 @@
       try { sessionStorage.setItem('ms-warp', '1') } catch (err) {}
       cover(x, y).then(function () { location.href = a.href })
     })
-    // arriving through a portal from another page of the site
-    var came = false; try { came = sessionStorage.getItem('ms-warp') === '1'; sessionStorage.removeItem('ms-warp') } catch (err) {}
-    if (came && !still) {
-      busy = true; pickMark(); warp.style.visibility = 'visible'
-      warp.animate([{ clipPath: 'none' }, { clipPath: 'none' }], { duration: 1, fill: 'both' })
-      mark.animate([{ opacity: 1, transform: 'translate(-50%,-50%) scale(1)' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1)' }], { duration: 1, fill: 'both' })
-      setTimeout(reveal, 120)
-    }
+    // arriving through a portal from another page of the site: the head script covered the first frame (html.warp-in),
+    // and site.css lifts that cover; here only the flag is cleared
+    try { sessionStorage.removeItem('ms-warp') } catch (err) {}
     // coming back with the browser's Back button after leaving through a portal
     window.addEventListener('pageshow', function (e) {
-      if (e.persisted) { warp.style.visibility = 'hidden'; busy = false; FX.portal(false); if (FX.calm) FX.calm(false); try { sessionStorage.removeItem('ms-warp') } catch (err) {} }
+      if (e.persisted) { stop(); warp.style.visibility = 'hidden'; busy = false; FX.portal(false); root.classList.remove('warp-in'); try { sessionStorage.removeItem('ms-warp') } catch (err) {} }
       back()
     })
     // back from another page of the site (its close link or the browser's Back): the same spot, the same link in focus
