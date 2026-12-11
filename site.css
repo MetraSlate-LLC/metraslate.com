@@ -979,3 +979,9 @@ main [id]{scroll-margin-top:84px}
 }
 /* The map clips instead of hiding overflow, so focusing a marker on a phone can never scroll the map sideways. */
 .mla-map{overflow:clip}
+/* The results list sizes to its own column, not the window, so the ranked rows never spill past the panel at any width. */
+.mla-main{grid-template-columns:minmax(0,1fr)}
+.mla-res{container-type:inline-size;min-width:0}
+.mla-res li{grid-template-columns:28px minmax(0,1fr) auto auto auto}
+.mla-n b,.mla-n small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@container (max-width:680px){.mla-res li{grid-template-columns:24px minmax(0,1fr) auto;gap:10px}.mla-res .ml-tag,.mla-res .mla-k:nth-of-type(3){display:none}}
