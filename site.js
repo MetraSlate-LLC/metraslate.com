@@ -17,6 +17,17 @@
     else apply(t)
   })
 
+  // The Products menu in the header: a tap or click opens it; Escape, a pick or a click elsewhere closes it.
+  var prod = document.querySelector('.nav-prod')
+  if (prod) {
+    var pb = prod.querySelector('.nav-prod-btn')
+    var setOpen = function (o) { prod.classList.toggle('open', o); pb.setAttribute('aria-expanded', o ? 'true' : 'false') }
+    pb.addEventListener('click', function (ev) { ev.stopPropagation(); setOpen(!prod.classList.contains('open')) })
+    prod.querySelectorAll('.nav-prod-menu a').forEach(function (a) { a.addEventListener('click', function () { setOpen(false); a.blur() }) })
+    document.addEventListener('click', function (ev) { if (!prod.contains(ev.target)) setOpen(false) })
+    document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && prod.classList.contains('open')) { setOpen(false); pb.focus() } })
+  }
+
   // A product's "Join the ... waitlist" button preselects that product in the form.
   document.querySelectorAll('[data-product]').forEach(function (a) {
     a.addEventListener('click', function () {

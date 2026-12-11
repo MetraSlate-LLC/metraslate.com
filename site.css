@@ -1007,3 +1007,14 @@ dialog.portal{overflow-x:hidden}
 html.portaling body>:not(.portal):not(.warp),html.portaling body>:not(.portal):not(.warp) *{animation-play-state:paused!important;transition:none!important}
 /* phone: the Standard by MetraSlate section logo sits centered */
 @media (max-width:560px){#standard .section-logo.logo-standard{display:flex;justify-content:center}#standard .section-logo.logo-standard img{margin-left:0;margin-right:0}}
+
+/* nav: the five products sit in one Products menu, each under its full name */
+.nav-prod{position:relative;display:flex;align-items:center;align-self:stretch}
+.nav-prod-btn{display:flex;align-items:center;gap:5px;font:inherit;font-size:12.5px;color:var(--mut);background:none;border:0;padding:0;cursor:pointer;white-space:nowrap}
+.nav-prod-btn:hover,.nav-prod.open .nav-prod-btn,.nav-prod:hover .nav-prod-btn{color:var(--ink)}
+.nav-prod-btn .chev{transition:transform .2s}
+.nav-prod.open .chev,.nav-prod:hover .chev{transform:rotate(180deg)}
+.nav-prod-menu{position:absolute;top:100%;left:-14px;display:none;flex-direction:column;min-width:270px;padding:8px;background:var(--panel);border:1px solid var(--line-2);border-radius:12px;box-shadow:0 24px 60px -24px rgba(0,0,0,.55)}
+.nav-prod:hover .nav-prod-menu,.nav-prod:focus-within .nav-prod-menu,.nav-prod.open .nav-prod-menu{display:flex}
+.nav-links .nav-prod-menu a{font-size:14px;color:var(--mut);padding:10px 12px;border-radius:8px}
+.nav-links .nav-prod-menu a:hover,.nav-links .nav-prod-menu a:focus-visible{color:var(--ink);background:var(--v-soft)}
