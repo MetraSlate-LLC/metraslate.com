@@ -977,3 +977,5 @@ main [id]{scroll-margin-top:84px}
     @keyframes plx{from{translate:0 18px}to{translate:0 -18px}}
   }
 }
+/* The map clips instead of hiding overflow, so focusing a marker on a phone can never scroll the map sideways. */
+.mla-map{overflow:clip}
