@@ -32,7 +32,7 @@ function scan(win, W){
   var all = d.body.querySelectorAll('*');
   for (var i=0;i<all.length;i++){
     var el = all[i];
-    if (el.closest('svg,canvas,dialog:not([open]),.vh,.hp,.cap-panel-title,[aria-hidden=true],.hc-bg,.mla-map,.mx-phone,.vh')) continue;
+    if (el.closest('svg,canvas,dialog:not([open]),.vh,.hp,.cap-panel-title,.hc-bg,.mla-map,.mx-phone,.vh')) continue;
     var cs = win.getComputedStyle(el);
     if (cs.display === 'none' || cs.visibility === 'hidden' || cs.position === 'fixed') continue;
     var r = el.getBoundingClientRect();

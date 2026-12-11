@@ -939,3 +939,4 @@ main [id]{scroll-margin-top:84px}
 .mx-hn h4{flex-wrap:wrap;min-width:0;overflow-wrap:anywhere}
 .logo-ml .asset-word{font-size:clamp(15px,4.7vw,30px)}
 @media (max-width:420px){.product{padding:22px 20px}}
+.hero .hero-word{font-size:clamp(24px,8vw,64px);max-width:100%}
