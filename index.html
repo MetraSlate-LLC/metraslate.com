@@ -23,13 +23,14 @@
     if (t !== 'light' && t !== 'dark') t = 'dark';
     document.documentElement.dataset.theme = t;
     document.querySelector('meta[name="theme-color"]').content = t === 'light' ? '#f6f6f8' : '#000000';
+    try { if (sessionStorage.getItem('ms-warp') === '1' && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('warp-in') } catch (e) {}
   })();
 </script>
 <script>(function(){var m={"standard":"standard.html","tour":"standard.html#tour","sales":"standard.html#sales","comms":"standard.html#comms","customers":"standard.html#customers","omnical":"omnical.html","asset":"asset.html","metrologistics":"metrologistics.html","metrasocial":"metrasocial.html","platform":"capabilities.html","capabilities":"capabilities.html","cap-standard":"capabilities.html#cap-standard","cap-asset":"capabilities.html#cap-asset","cap-omnical":"capabilities.html#cap-omnical","company":"company.html","trust":"company.html#trust","publications":"company.html#publications"},h=location.hash.slice(1);if(m[h])location.replace(m[h])})()</script>
-<link rel="stylesheet" href="site.css?v=bec5298c78">
+<link rel="stylesheet" href="site.css?v=faf5f03ee5">
 <script defer src="beacon.js?v=df6c41348d"></script>
 <script defer src="site.js?v=cb717f2163"></script>
-<script defer src="fx.js?v=bec2e4b5a6"></script>
+<script defer src="fx.js?v=0f6fd34714"></script>
 </head>
 <body>
 <div class="hc-bg" aria-hidden="true"></div>
