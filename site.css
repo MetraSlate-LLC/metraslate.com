@@ -940,3 +940,9 @@ main [id]{scroll-margin-top:84px}
 .logo-ml .asset-word{font-size:clamp(15px,4.7vw,30px)}
 @media (max-width:420px){.product{padding:22px 20px}}
 .hero .hero-word{font-size:clamp(24px,8vw,64px);max-width:100%}
+/* avatars inside comment rows keep their own fill and size */
+.mx-cmt>.mx-av{padding:0;border-radius:0;background:linear-gradient(160deg,#a88cff,#5b40d8);color:#fff;line-height:1}
+/* product card lockups scale with the card, not the window */
+.product{container-type:inline-size}
+.product .logo-ml .asset-word{font-size:clamp(12px,calc((100cqi - 64px) / 13.2),24px)}
+.product .logo-ml img{height:clamp(30px,10cqi,44px)}
