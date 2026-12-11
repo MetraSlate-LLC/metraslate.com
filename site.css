@@ -1002,6 +1002,6 @@ main [id]{scroll-margin-top:84px}
 .mla-tip-c{margin:14px 0 0;padding-top:10px;border-top:1px solid var(--line-2);font-size:12px;font-weight:600;color:var(--vl);letter-spacing:.02em}
 [data-theme=light] .mla-tip-c{color:var(--v)}
 .mla-tip-c+.mla-tip-l{margin-top:8px}
-/* Round 9: the page holds still while a portal moves, and never shifts when the scrollbar goes */
-html{scrollbar-gutter:stable}
+/* Round 9: the page holds still while a portal moves */
+dialog.portal{overflow-x:hidden}
 html.portaling body>:not(.portal):not(.warp),html.portaling body>:not(.portal):not(.warp) *{animation-play-state:paused!important;transition:none!important}
