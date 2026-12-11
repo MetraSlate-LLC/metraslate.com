@@ -190,7 +190,7 @@
   ;(function () {
     var warp = document.createElement('div')
     warp.className = 'warp'; warp.setAttribute('aria-hidden', 'true')
-    warp.innerHTML = '<div class="warp-ring"></div><img class="warp-mark" src="' + (document.querySelector('script[src$="fx.js"]').getAttribute('src').replace(/fx\.js$/, '')) + 'brand/metraslate-mark.svg" alt="">'
+    warp.innerHTML = '<div class="warp-ring"></div><img class="warp-mark" src="' + (document.querySelector('script[src*="fx.js"]').getAttribute('src').replace(/fx\.js(\?.*)?$/, '')) + 'brand/metraslate-mark.svg" alt="">'
     document.body.appendChild(warp)
     var ring = warp.querySelector('.warp-ring'), mark = warp.querySelector('.warp-mark'), busy = false
     var base = mark.getAttribute('src').replace(/metraslate-mark\.svg$/, '')
