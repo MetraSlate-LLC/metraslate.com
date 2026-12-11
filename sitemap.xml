@@ -1,6 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://metraslate.com/</loc><lastmod>2026-12-11</lastmod></url>
-  <url><loc>https://metraslate.com/sample-certificate/</loc><lastmod>2026-12-11</lastmod></url>
-  <url><loc>https://metraslate.com/survey/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://metraslate.com/</loc></url>
+  <url><loc>https://metraslate.com/standard</loc></url>
+  <url><loc>https://metraslate.com/omnical</loc></url>
+  <url><loc>https://metraslate.com/asset</loc></url>
+  <url><loc>https://metraslate.com/metrologistics</loc></url>
+  <url><loc>https://metraslate.com/metrasocial</loc></url>
+  <url><loc>https://metraslate.com/capabilities</loc></url>
+  <url><loc>https://metraslate.com/company</loc></url>
+  <url><loc>https://metraslate.com/survey/</loc></url>
+  <url><loc>https://metraslate.com/sample-certificate/</loc></url>
 </urlset>
