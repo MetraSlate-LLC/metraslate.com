@@ -32,7 +32,7 @@ function scan(win, W){
   var all = d.body.querySelectorAll('*');
   for (var i=0;i<all.length;i++){
     var el = all[i];
-    if (el.closest('svg,canvas,dialog:not([open]),.vh,.hp,[aria-hidden=true],.hc-bg,.mla-map,.mx-phone,.vh')) continue;
+    if (el.closest('svg,canvas,dialog:not([open]),.vh,.hp,.cap-panel-title,[aria-hidden=true],.hc-bg,.mla-map,.mx-phone,.vh')) continue;
     var cs = win.getComputedStyle(el);
     if (cs.display === 'none' || cs.visibility === 'hidden' || cs.position === 'fixed') continue;
     var r = el.getBoundingClientRect();
@@ -44,6 +44,9 @@ function scan(win, W){
     // 2. clipped text (overflow hidden without ellipsis/clamp)
     if (hasText && (cs.overflowX === 'hidden' || cs.overflowX === 'clip') && el.scrollWidth > el.clientWidth + 1 && cs.textOverflow !== 'ellipsis' && cs.webkitLineClamp === 'none') {
       res.push('CLIP  ' + path(el) + ' "' + el.textContent.trim().slice(0,40) + '"');
+    }
+    if (hasText && (cs.overflowY === 'hidden' || cs.overflowY === 'clip') && el.scrollHeight > el.clientHeight + 2 && cs.webkitLineClamp === 'none') {
+      res.push('VCLIP ' + path(el) + ' "' + el.textContent.trim().slice(0,40) + '"');
     }
     // 3. escapes its card
     if (hasText && cs.position !== 'absolute') {

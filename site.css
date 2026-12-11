@@ -933,3 +933,9 @@ main [id]{scroll-margin-top:84px}
 .band .t{white-space:normal}
 .cap-search{min-width:min(220px,100%)}
 .mla-loc{min-width:min(200px,100%)}
+.band > .t{min-width:auto;flex:0 1 auto}
+.band > p,.band-cta > div{flex:1 1 0;min-width:0}
+.band > .btn{flex:none}
+.mx-hn h4{flex-wrap:wrap;min-width:0;overflow-wrap:anywhere}
+.logo-ml .asset-word{font-size:clamp(15px,4.7vw,30px)}
+@media (max-width:420px){.product{padding:22px 20px}}
