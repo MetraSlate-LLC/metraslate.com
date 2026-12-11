@@ -59,6 +59,27 @@ function scan(win, W){
         if (over > 1.5) { var k2='C'+path(el); if(!seen[k2]){seen[k2]=1;res.push('CARD  +' + Math.round(over) + 'px ' + path(el) + ' in ' + path(card) + ' "' + el.textContent.trim().slice(0,40) + '"');} }
       }
     }
+    // 4. text spilling out of its own box
+    if (hasText && cs.overflowX === 'visible' && cs.position !== 'absolute') {
+      var rg = d.createRange(); rg.selectNodeContents(el); var t2 = rg.getBoundingClientRect();
+      var sp = Math.max(t2.right - r.right, r.left - t2.left);
+      if (t2.width && sp > 2) { var k3='S'+path(el); if(!seen[k3]){seen[k3]=1;res.push('SPILL +' + Math.round(sp) + 'px ' + path(el) + ' "' + el.textContent.trim().slice(0,40) + '"');} }
+    }
+    // 5. siblings in a flex or grid row overlapping
+    if (/flex|grid/.test(cs.display)) {
+      var kids = [];
+      for (var ch = el.firstElementChild; ch; ch = ch.nextElementSibling) {
+        var kcs = win.getComputedStyle(ch);
+        if (kcs.position === 'absolute' || kcs.position === 'fixed' || kcs.display === 'none' || kcs.visibility === 'hidden') continue;
+        var kr = ch.getBoundingClientRect(); if (kr.width < 2 || kr.height < 2) continue;
+        kids.push([ch, kr]);
+      }
+      for (var x = 0; x < kids.length; x++) for (var y = x + 1; y < kids.length; y++) {
+        var A = kids[x][1], B = kids[y][1];
+        var ow = Math.min(A.right, B.right) - Math.max(A.left, B.left), oh = Math.min(A.bottom, B.bottom) - Math.max(A.top, B.top);
+        if (ow > 3 && oh > 3) { var k4='O'+path(kids[x][0])+path(kids[y][0]); if(!seen[k4]){seen[k4]=1;res.push('OVERLAP ' + Math.round(ow) + 'x' + Math.round(oh) + ' ' + path(kids[x][0]) + ' / ' + kids[y][0].tagName.toLowerCase() + '.' + (kids[y][0].className||'').toString().split(' ')[0] + ' "' + (kids[x][0].textContent||'').trim().slice(0,24) + '"');} }
+      }
+    }
   }
   return res;
 }
