@@ -205,7 +205,7 @@
       hint: "Open the work queue" },
     { screen: "lab-floor", target: "certified", title: "The whole lab on one screen",
       text: "Lab Floor shows physical custody, what's coming in, what needs attention, order status and the load on every technician.",
-      hint: "See certified work", hintAt: [1120, 462] },
+      hint: "See certified work", hintAt: [1120, 469] },
     { screen: "certificates", target: "release", title: "Review, seal and release",
       text: "Certificates move through review, sealing and release, with first pass yield and QA rejections tracked company wide.",
       hint: "Release a certificate", hintAt: "above" },
