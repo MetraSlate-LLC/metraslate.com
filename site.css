@@ -1045,3 +1045,4 @@ html.portaling body>:not(.portal):not(.warp),html.portaling body>:not(.portal):n
 .product .logo-ms img{height:clamp(54px,17cqi,80px)}
 .product .logo-ms .asset-word{font-size:clamp(12px,calc((78cqi - 80px) / 10.6),27px)}
 @media (max-width:560px){.section-logo.logo-ms .ms-mark{height:100px}.logo-ms{gap:12px}.section-logo.logo-ms .asset-word{font-size:clamp(14px,calc((100vw - 32px - 142px) / 10.6),34px)}}
+@media (max-width:900px){.footer-base{align-items:center;text-align:center}}
