@@ -1005,3 +1005,5 @@ main [id]{scroll-margin-top:84px}
 /* Round 9: the page holds still while a portal moves */
 dialog.portal{overflow-x:hidden}
 html.portaling body>:not(.portal):not(.warp),html.portaling body>:not(.portal):not(.warp) *{animation-play-state:paused!important;transition:none!important}
+/* phone: the Standard by MetraSlate section logo sits centered */
+@media (max-width:560px){#standard .section-logo.logo-standard{display:flex;justify-content:center}#standard .section-logo.logo-standard img{margin-left:0;margin-right:0}}

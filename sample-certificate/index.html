@@ -135,18 +135,14 @@
   for(var i=0;i<b.length;i++)b[i].addEventListener('click',function(){set(this.dataset.view)});
   if(location.hash==='#certificate-only')set('only');
 })();
+
+<script>
+(function(){
+  var doc=document.getElementById('doc'),root=document.documentElement;
+  function fit(){var cs=getComputedStyle(doc),w=doc.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+    root.style.setProperty('--fit',Math.min(1.15,w/816).toFixed(4))}
+  fit();addEventListener('resize',fit);addEventListener('orientationchange',fit);
+})();
 </script>
-<script>(function(){
-  // Closing the certificate returns the reader to the same spot on the page they came from
-  var links=document.querySelectorAll('a.back,a.back-link'),r=null;
-  try{r=JSON.parse(sessionStorage.getItem('ms-return')||'null')}catch(e){}
-  var from=null;try{from=document.referrer?new URL(document.referrer):null}catch(e){}
-  links.forEach(function(a){a.addEventListener('click',function(e){
-    if(e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
-    try{sessionStorage.setItem('ms-returning','1')}catch(err){}
-    if(r&&from&&from.origin===location.origin&&from.pathname===r.path&&history.length>1){e.preventDefault();history.back()}
-    else if(r){e.preventDefault();location.href=new URL(r.path,location.href).href}
-  })});
-})();</script>
 </body>
 </html>

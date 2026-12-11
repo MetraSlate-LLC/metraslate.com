@@ -46,14 +46,14 @@ th,td{overflow:hidden;text-overflow:clip}
 .qr{display:flex;gap:12px;align-items:center}.qrbox{flex:0 0 58px;height:58px;border:1.5px dashed #b9b4c8;border-radius:6px}
 .sh-foot{display:flex;gap:20px;align-items:center;padding-top:18px;border-top:1px solid #e3e2e8}
 .sh-foot img{width:120px;height:auto;flex:0 0 auto}.sh-foot p{font-size:13px;color:#3a3542}.sh-foot a{color:#4a32c8}
-@media (max-width:760px){.facts,.facts.two,.sign{grid-template-columns:1fr}.sh-title{text-align:left}.sh-foot{flex-direction:column;align-items:flex-start}.print{display:none}}
+
 @media print{.bar,.note-top{display:none}body{background:#fff}main{padding:0;max-width:none}.sheet{box-shadow:none;border-radius:0}.tbl-wrap{overflow:visible}table,table.meas,table.fx{min-width:0;font-size:10.5px}th,td{padding:4px 5px}}
 td.sp .cond{display:block;white-space:normal;font-family:"Arch",system-ui,sans-serif;font-size:11px;line-height:1.3;color:#77707f;margin-top:2px}
 .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 40px;padding:22px 0;border-top:1px solid #e4e0ea}
 .fg dl{display:grid;grid-template-columns:150px minmax(0,1fr);gap:5px 12px;margin:6px 0 0}
 .fg dt{color:#625d6b;font-size:13.5px}
 .fg dd{margin:0;font-weight:600;font-size:14px;color:#17141c}
-@media (max-width:640px){.fields{grid-template-columns:1fr;gap:18px}.fg dl{grid-template-columns:130px minmax(0,1fr)}}
+
 table.std{min-width:560px}.c-sid{width:150px}.c-smodel{width:130px}.c-sdue{width:140px}
 .trace{margin:8px 0 0;color:#625d6b;font-size:13px}
 
@@ -69,5 +69,21 @@ table.std{min-width:560px}.c-sid{width:150px}.c-smodel{width:130px}.c-sdue{width
 .ap-head{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid #e3e2e8;font-size:12.5px;color:#625d6b}
 .ap-head b{font-family:"JBM",ui-monospace,monospace;color:#17121f;letter-spacing:.04em}
 .end{margin:18px 0 0;font-size:12px;color:#625d6b;text-align:center}
-@media (max-width:760px){.sign .seal{padding-left:0;border-left:0;border-top:1px solid #e3e2e8;padding-top:16px}}
+
 @media print{.view,.pg-k{display:none}.sheet.appendix{break-before:page}}
+
+/* the certificate is a fixed letter-size sheet (8.5 x 11 in): its layout never reflows, the whole page scales to fit the screen */
+@media (max-width:760px){.print{display:none}}
+.sheet{width:816px;min-height:1056px;padding:48px;margin:0 auto;zoom:var(--fit,1)}
+.sheet .wmark{font-size:200px}
+.sheet .tbl-wrap{overflow:visible}
+.sheet table,.sheet table.meas,.sheet table.fx,.sheet table.std{min-width:0;font-size:10.5px}
+.sheet th,.sheet td{padding:4px 5px}
+.sheet td{font-size:10.5px}
+.sheet .meas td:nth-child(2),.sheet .fx td:nth-child(2),.sheet .fx td:nth-child(3),.sheet .fx td:nth-child(4),.sheet td.wrap{font-size:11px}
+.sheet thead th{font-size:8.5px;letter-spacing:.03em}
+.sheet .grp th{font-size:11.5px}
+.sheet table.std td:nth-child(3){white-space:normal;line-height:1.3}
+.sheet .c-range{width:62px}.sheet .c-set{width:140px}.sheet .c-val{width:72px}.sheet .c-u{width:80px}.sheet .c-tur{width:50px}.sheet .c-ver{width:72px}
+.sheet .c-check{width:200px}.sheet .c-sid{width:110px}.sheet .c-smodel{width:100px}.sheet .c-sdue{width:96px}
+@media print{.sheet{zoom:1;width:auto;min-height:0}}
