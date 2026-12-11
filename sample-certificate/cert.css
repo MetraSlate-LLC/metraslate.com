@@ -94,6 +94,7 @@ table.std{min-width:560px}.c-sid{width:150px}.c-smodel{width:130px}.c-sdue{width
 .sheet.page{margin-left:auto;margin-right:auto}
 .sheet.cover > :not(.wmark):not(.pno){zoom:var(--cz,1)}
 .pno{position:absolute;left:44px;right:44px;bottom:16px;text-align:right;font-family:"JBM",ui-monospace,monospace;font-size:10px;letter-spacing:.06em;color:#8a8693;border-top:1px solid #efeef3;padding-top:6px}
+.pno .pe{float:left;color:#625d6b}
 .sheet .sh-head{padding-bottom:16px}.sheet .sh-brand img{width:76px}
 .sheet .fields{padding:16px 0;gap:12px 40px}
 .sheet .fg dl{gap:3px 12px}.sheet .fg dt{font-size:12.5px}.sheet .fg dd{font-size:13px}
