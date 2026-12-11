@@ -147,7 +147,7 @@
   var tabs = [].slice.call(sec.querySelectorAll('[role=tab]')), panels = [].slice.call(sec.querySelectorAll('.cap-panel'))
   var q = document.getElementById('cap-q'), hits = document.getElementById('cap-hits'), fold = document.getElementById('cap-fold')
   var areas = [].slice.call(sec.querySelectorAll('.cap-area'))
-  var narrow = window.matchMedia('(max-width:700px)').matches
+  var narrow = window.matchMedia('(max-width:700px)').matches || document.body.classList.contains('cap-clean')
   if (narrow) areas.forEach(function (d) { d.open = false })
   function syncFold() { var any = areas.some(function (d) { return !d.hidden && d.open && !d.closest('[hidden]') }); fold.textContent = any ? 'Collapse all' : 'Open all' }
   function select(k, focus) {
@@ -229,4 +229,43 @@
     })
   })
   select('standard')
+})()
+
+// Menu for phones and tablets: below the width where the header links fit, a button opens a sheet with every
+// link the header carries (the products, the other pages and the waitlist), built from the header itself.
+;(function () {
+  var nav = document.querySelector('.nav'), links = document.querySelector('.nav-links'), end = document.querySelector('.nav-end')
+  if (!nav || !links || !end) return
+  var btn = document.createElement('button')
+  btn.type = 'button'; btn.className = 'nav-burger hexbtn'
+  btn.setAttribute('aria-label', 'Open menu'); btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', 'nav-sheet')
+  btn.innerHTML = '<span></span><span></span><span></span>'
+  end.appendChild(btn)
+  var sheet = document.createElement('div')
+  sheet.className = 'nav-sheet'; sheet.id = 'nav-sheet'; sheet.setAttribute('aria-label', 'Menu'); sheet.setAttribute('role', 'dialog')
+  var html = '<div class="wrap">'
+  var prods = links.querySelectorAll('.nav-prod-menu a')
+  if (prods.length) {
+    html += '<p class="ns-k">Products</p><ul class="ns-prods">'
+    prods.forEach(function (a) { html += '<li><a href="' + a.getAttribute('href') + '">' + a.innerHTML + '</a></li>' })
+    html += '</ul>'
+  }
+  html += '<ul class="ns-pages">'
+  links.querySelectorAll(':scope > a').forEach(function (a) { html += '<li><a href="' + a.getAttribute('href') + '">' + a.innerHTML + '</a></li>' })
+  html += '</ul>'
+  var cta = end.querySelector('.btn-primary')
+  if (cta) html += '<a class="btn btn-primary btn-lg ns-cta" href="' + cta.getAttribute('href') + '">' + cta.innerHTML + '</a>'
+  sheet.innerHTML = html + '</div>'
+  document.body.appendChild(sheet)
+  var root = document.documentElement
+  function setOpen(o) {
+    root.classList.toggle('nav-open', o)
+    btn.setAttribute('aria-expanded', o ? 'true' : 'false')
+    btn.setAttribute('aria-label', o ? 'Close menu' : 'Open menu')
+    if (o) sheet.style.top = nav.getBoundingClientRect().bottom + 'px'
+  }
+  btn.addEventListener('click', function () { setOpen(!root.classList.contains('nav-open')) })
+  sheet.addEventListener('click', function (ev) { if (ev.target.closest('a')) setOpen(false) })
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && root.classList.contains('nav-open')) { setOpen(false); btn.focus() } })
+  window.addEventListener('resize', function () { if (window.innerWidth > 1300 && root.classList.contains('nav-open')) setOpen(false) })
 })()

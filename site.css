@@ -1046,3 +1046,81 @@ html.portaling body>:not(.portal):not(.warp),html.portaling body>:not(.portal):n
 .product .logo-ms .asset-word{font-size:clamp(12px,calc((78cqi - 80px) / 10.6),27px)}
 @media (max-width:560px){.section-logo.logo-ms .ms-mark{height:100px}.logo-ms{gap:12px}.section-logo.logo-ms .asset-word{font-size:clamp(14px,calc((100vw - 32px - 142px) / 10.6),34px)}}
 @media (max-width:900px){.footer-base{align-items:center;text-align:center}}
+/* ===== Menu for phones and tablets (shown where the header links are hidden) */
+.nav-burger{display:none;position:relative;width:42px;height:42px;padding:0;border:0;cursor:pointer;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:var(--ink)}
+.nav-burger span{position:relative;z-index:2;display:block;width:18px;height:2px;border-radius:2px;background:currentColor;transition:transform .3s cubic-bezier(.2,.7,.2,1),opacity .2s ease}
+.nav-open .nav-burger span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.nav-open .nav-burger span:nth-child(2){opacity:0}
+.nav-open .nav-burger span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.nav-sheet{position:fixed;left:0;right:0;bottom:0;top:72px;z-index:19;overflow-y:auto;overscroll-behavior:contain;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);padding:24px 0 40px;opacity:0;visibility:hidden;transform:translateY(-8px);transition:opacity .25s ease,transform .3s cubic-bezier(.2,.7,.2,1),visibility 0s linear .3s}
+.nav-open .nav-sheet{opacity:1;visibility:visible;transform:none;transition:opacity .25s ease,transform .3s cubic-bezier(.2,.7,.2,1)}
+.nav-open,.nav-open body{overflow:hidden}
+.nav-sheet ul{list-style:none;margin:0;padding:0}
+.nav-sheet .ns-k{font-family:"JBM";font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--v);margin:0 0 6px}
+.nav-sheet a{display:block;color:var(--ink);text-decoration:none}
+.nav-sheet .ns-prods a{font-size:17px;padding:11px 0;border-bottom:1px solid var(--line)}
+.nav-sheet .ns-pages{margin-top:22px}
+.nav-sheet .ns-pages a{font-family:"ArchExpS";font-size:24px;padding:12px 0;border-bottom:1px solid var(--line)}
+.nav-sheet a:hover,.nav-sheet a:focus-visible{color:var(--v)}
+.nav-sheet .ns-cta{display:inline-flex;margin-top:28px;color:#fff}
+@media (max-width:1300px){.nav-burger{display:inline-flex}}
+@media (prefers-reduced-motion:reduce){.nav-sheet,.nav-burger span{transition:none}}
+/* ===== Capabilities page, clean layout (the pages build sets body.cap-clean): areas as a quiet accordion */
+.cap-clean .cap-cols{columns:auto;display:block;border-top:1px solid var(--line)}
+.cap-clean .cap-area{margin:0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;overflow:visible}
+.cap-clean .cap-area summary{padding:20px 2px;font-size:clamp(16px,1.6vw,19px);transition:color .2s}
+.cap-clean .cap-area summary:hover{color:var(--vl)}
+.cap-clean .cap-area-n{min-width:4ch;text-align:right;font-size:13px}
+.cap-clean .cap-area ul{border-top:0;padding:0 2px 24px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px}
+.cap-clean .cap-area li,.cap-clean .cap-area li:last-child{border-bottom:1px solid var(--line)}
+.cap-clean .cap-area[open] summary{color:var(--ink)}
+.cap-clean .cap-area[open] .cap-area-name{color:var(--vl)}
+.cap-clean .cap-includes{margin-bottom:30px}
+@media (max-width:760px){.cap-clean .cap-area ul{grid-template-columns:1fr}}
+/* ===== Publications, clean index (the pages build sets .pub-list): one quiet row per document */
+.pub-list{display:block;border-top:1px solid var(--line)}
+.pub-list .pub{display:grid;grid-template-columns:minmax(150px,220px) minmax(0,1fr) auto;grid-template-areas:"k t m" "k p m";column-gap:32px;row-gap:4px;align-items:center;padding:24px 4px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none;transition:background .25s ease}
+.pub-list .pub::before,.pub-list .pub::after{display:none}
+.pub-list .pub .k{grid-area:k;align-self:start;padding-top:5px}
+.pub-list .pub h3{grid-area:t;margin:0;font-size:clamp(18px,1.8vw,22px);transition:color .2s ease}
+.pub-list .pub p{grid-area:p;margin:0}
+.pub-list .pub .more{grid-area:m;margin:0;padding:0;white-space:nowrap;opacity:.7;transition:opacity .2s ease,transform .25s ease,letter-spacing .3s ease}
+.pub-list .pub:hover{background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--vl) 6%,transparent),transparent)}
+.pub-list .pub:hover h3{color:var(--vl)}
+.pub-list .pub:hover .more{opacity:1;transform:translateX(4px)}
+@media (max-width:760px){.pub-list .pub{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"k m" "t t" "p p";padding:20px 2px}.pub-list .pub .k{padding-top:0}}
+@media (prefers-reduced-motion:reduce){.pub-list .pub,.pub-list .pub .more{transition:none}.pub-list .pub:hover .more{transform:none}}
+/* Standard section: the Metrology Edition paragraph follows the explanation of Standard by MetraSlate itself */
+.sub.std-ed-lead{margin-top:14px}
+.sub.std-ed-lead b{color:var(--vl);font-weight:600}
+/* ===== Step rows (.flow) as one clean line: numbered nodes on a hairline track, no boxes */
+.flow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-template-columns:none;gap:0;margin:52px 0 36px;padding:0;overflow:visible;position:relative}
+.flow::after{content:"";position:absolute;left:16px;right:0;top:16px;height:1px;background:linear-gradient(90deg,color-mix(in srgb,var(--v) 70%,transparent),var(--line) 30%,var(--line) 85%,transparent);z-index:0}
+.flow::before{top:15.5px;height:2px;width:120px;z-index:1}
+.flow li{background:none;border:0;border-radius:0;padding:0 22px 0 0;gap:6px;position:relative;z-index:2}
+.flow li.glow::after{display:none}
+.flow .n{display:grid;place-items:center;width:33px;height:33px;margin-bottom:16px;border-radius:50%;background:var(--bg);border:1px solid color-mix(in srgb,var(--v) 55%,transparent);font-size:12px;letter-spacing:.02em;color:var(--vl);box-shadow:0 0 0 5px var(--bg);transition:background .25s ease,color .25s ease,box-shadow .25s ease,border-color .25s ease}
+.flow li:hover .n{background:var(--v);border-color:var(--v);color:#fff;box-shadow:0 0 0 5px var(--bg),0 0 22px color-mix(in srgb,var(--v) 60%,transparent)}
+.flow b{font-size:17px;transition:color .2s ease}
+.flow li:hover b{color:var(--vl)}
+.flow span:last-child{font-size:14.5px;max-width:22ch}
+@media (max-width:900px){
+  .flow{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:1fr;row-gap:26px}
+  .flow::after{left:16px;right:auto;top:16px;bottom:16px;width:1px;height:auto;background:linear-gradient(180deg,color-mix(in srgb,var(--v) 70%,transparent),var(--line) 25%,var(--line) 85%,transparent)}
+  .flow::before{display:none}
+  .flow li{display:grid;grid-template-columns:33px minmax(0,1fr);column-gap:18px;row-gap:2px;padding:0}
+  .flow .n{grid-row:1 / span 2;margin:0}
+  .flow b{align-self:end;padding-top:5px}
+  .flow span:last-child{max-width:none}
+}
+@media (prefers-reduced-motion:reduce){.flow .n,.flow b{transition:none}}
+/* ===== Feature cards (.tool-grid, .trust-grid, OmniCal steps) as open columns: a hairline with a violet lead, no boxes */
+.tool-grid,.trust-grid,.omni-steps{column-gap:40px;row-gap:46px}
+.tool-grid .c,.trust-grid .c,.omni-steps .st{background:linear-gradient(var(--v),var(--v)) 0 0/44px 2px no-repeat,linear-gradient(var(--line),var(--line)) 0 0/100% 1px no-repeat;border:0;border-radius:0;box-shadow:none;padding:24px 0 0;transition:background-size .45s cubic-bezier(.2,.8,.2,1)}
+.tool-grid .c:hover,.trust-grid .c:hover,.omni-steps .st:hover,.plat-grid .plat-c:focus-visible{background-size:100% 2px,100% 1px}
+.tool-grid .c.glow::after,.trust-grid .c.glow::after,.omni-steps .st.glow::after{display:none}
+.tool-grid .c h3,.trust-grid .c h3,.omni-steps .st h3{transition:color .2s ease}
+.tool-grid .c:hover h3,.trust-grid .c:hover h3,.omni-steps .st:hover h3{color:var(--vl)}
+.plat-grid .plat-c:hover,.plat-grid .plat-c:focus-visible{transform:none;box-shadow:none}
+.plat-grid .plat-c:focus-visible{outline:2px solid var(--vl);outline-offset:6px}
+@media (prefers-reduced-motion:reduce){.tool-grid .c,.trust-grid .c,.omni-steps .st{transition:none}}
