@@ -179,6 +179,8 @@
         e.preventDefault(); show(e, a)
       })
     })
+    // Arriving from another page's waitlist link opens the form straight away.
+    if (location.hash === '#waitlist') { var a0 = document.querySelector('a[href="#waitlist"]'); if (a0) setTimeout(function () { show(null, a0) }, 400) }
     dlg.addEventListener('cancel', function (e) { e.preventDefault(); hide() })
     dlg.querySelector('.portal-close').addEventListener('click', function () { hide() })
     dlg.querySelector('.portal-back').addEventListener('click', function () { hide() })

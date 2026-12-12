@@ -1247,6 +1247,7 @@ summary:focus-visible,.more-close:focus-visible{outline:2px solid var(--v);outli
 /* one page per product: the waitlist opens from the menu button, the home platform cards are plain */
 #waitlist{display:none}
 .plat-grid .plat-c{cursor:default}
+.section-panel,[data-theme=dark] .section-panel{background:none;border-top:0}
 @media(min-width:900px){.trust-grid.plat-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .more-grid.more-one{grid-template-columns:minmax(0,1fr)}
 .cap-list{padding:4px 0}
