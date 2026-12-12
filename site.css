@@ -1272,3 +1272,39 @@ html.portaling body>:not(.portal):not(.warp),html.portaling body>:not(.portal):n
 /* design partnership band: buttons side by side */
 .band-cta > .dp-band-btns{flex-direction:row;flex:0 0 auto;flex-wrap:nowrap;gap:12px;align-items:center}
 @media (max-width:480px){.band-cta > .dp-band-btns{flex-wrap:wrap}}
+
+/* ===== Dec 12 mobile pass */
+/* menu hexagon: same size and cut as the theme button */
+.nav-burger.hexbtn{--cut:11px;width:48px;height:40px;padding:0}
+/* product logo row: one even layout, every mark in the same 64px slot, every word on one left edge */
+.prod-row .row-logo{height:auto}
+.prod-row .logo-asset,.prod-row .logo-omnical{display:flex;align-items:center;gap:12px}
+.prod-row .logo-asset img.hexmark{width:64px;height:64px;margin:-10px 0}
+.prod-row .logo-ms img{width:64px;height:40px;object-fit:contain;margin:0}
+.prod-row .logo-omnical .omni-mark{width:64px;height:46px;object-fit:contain}
+.prod-row .logo-omnical .omni-word{width:auto;height:40px}
+.prod-row .asset-word{display:flex;flex-direction:column;align-items:flex-start;font-size:18px;line-height:1}
+.prod-row .asset-word small,.prod-row .logo-ms .asset-word small{position:static;align-self:flex-end;font-size:7.5px;margin-top:5px;letter-spacing:.18em}
+.prod-row .logo-standard img{width:200px}
+@media (max-width:700px){
+  .prod-row{display:grid;grid-template-columns:max-content;justify-content:center;justify-items:start;gap:24px;padding:30px 0}
+  .prod-row > a:first-child{justify-self:center}
+  .prod-row .logo-standard img{width:206px}
+}
+/* product cards: the screen shows whole inside the card */
+.product.has-shot{padding-bottom:22px;overflow:hidden}
+.product .card-shot,.product.has-shot .card-shot{margin:22px 0 0;border:1px solid var(--line-2);border-radius:10px;overflow:hidden}
+.product .card-shot img{aspect-ratio:auto;object-fit:contain;object-position:50% 50%}
+@media (max-width:420px){.product .card-shot{margin-right:0}}
+.product.has-shot .more{margin-bottom:0}
+/* the pointer glow only where there is a pointer */
+@media (hover:none){.glow::after{display:none}}
+/* hero buttons on phones: one width */
+@media (max-width:480px){.hero .cta-row{flex-direction:column;align-items:stretch}.hero .cta-row .btn{width:100%}}
+@media (max-width:900px){.story-step:first-child{min-height:0}}
+@media (max-width:440px){.mla-seg button{padding:8px 6px;font-size:11px;white-space:nowrap;flex:1 1 auto}}
+@media (max-width:440px){.pub .k{letter-spacing:.1em;font-size:11px}}
+@media (max-width:560px){.section-logo.logo-asset:not(.logo-ms) img{width:130px;height:130px;margin:-27px -21px -27px -27px}.section-logo.logo-asset:not(.logo-ml) .asset-word{font-size:32px}.section-logo.logo-ml:not(.logo-ms) .asset-word{font-size:clamp(15px,calc((100vw - 32px - 96px) / 13.4),26px)}.section-logo.logo-asset:not(.logo-ms) .asset-word small{font-size:11px}.section-logo.logo-asset:not(.logo-ms){margin-top:10px;margin-bottom:26px}}
+.hero-inner .hero-word + h1{margin-top:28px}
+@media (min-width:1100px){.prod-row{display:grid;grid-template-columns:repeat(5,auto);justify-content:space-between;align-items:center;gap:0 24px;padding:30px 8px}.prod-row .logo-standard img{width:184px}.prod-row .logo-asset img.hexmark{width:58px;height:58px;margin:-9px 0}.prod-row .logo-ms img{width:58px;height:36px}.prod-row .logo-omnical .omni-mark{width:58px;height:42px}.prod-row .logo-omnical .omni-word{height:36px}.prod-row .logo-asset,.prod-row .logo-omnical{gap:10px}.prod-row .asset-word{font-size:16px}.prod-row .asset-word small{font-size:7px}}
+@media (min-width:701px) and (max-width:1099px){.prod-row{display:grid;grid-template-columns:max-content;justify-content:center;justify-items:start;gap:24px;padding:30px 0}.prod-row > a:first-child{justify-self:center}}
