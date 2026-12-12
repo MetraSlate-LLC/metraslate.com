@@ -402,53 +402,45 @@
     b.addEventListener('pointerdown', function (e) { FX.ripple(e.clientX, e.clientY) })
   })
 
-  /* ---------- Live screens: the drawings themselves, scaled to fit, opened full size on click ---------- */
+  /* ---------- Live screens: still pictures in the page; the live screen opens full size on click (a phone opens the full-size picture, which pinch-zooms) ---------- */
   ;(function () {
     var frames = document.querySelectorAll('.live-frame'); if (!frames.length) return
     var W = 1904, H = 895, root = document.documentElement
+    var touch = matchMedia('(pointer:coarse)').matches || window.innerWidth < 761
     function theme() { return root.getAttribute('data-theme') === 'light' ? 'light' : 'dark' }
-    function url(f) { var q = f.getAttribute('data-q'); return f.getAttribute('data-screen') + '?mode=' + theme() + (q ? '&' + q : '') }
-    function fit(box, f) { var w = box.clientWidth; if (w) f.style.transform = 'scale(' + (w / W) + ')' }
+    function url(fr) { var q = fr.getAttribute('data-q'); return fr.getAttribute('data-screen') + '?mode=' + theme() + (q ? '&' + q : '') }
     function setMode(f) { try { var d = f.contentDocument; if (d && d.documentElement) d.documentElement.dataset.mode = theme() } catch (e) {} }
-    var all = []
-    var ro = window.ResizeObserver ? new ResizeObserver(function (es) { es.forEach(function (e) { var f = e.target.querySelector('iframe'); if (f) fit(e.target, f) }) }) : null
-    var io = window.IntersectionObserver ? new IntersectionObserver(function (es) {
-      es.forEach(function (e) { if (e.isIntersecting) { load(e.target.querySelector('iframe')); io.unobserve(e.target) } })
-    }, { rootMargin: '600px 0px' }) : null
-    function load(f) { if (!f.src) { f.addEventListener('load', function () { setMode(f) }); f.src = url(f) } }
-    frames.forEach(function (fr) {
-      var box = fr.querySelector('.live-box'), f = box.querySelector('iframe'); all.push(f)
-      fit(box, f); if (ro) ro.observe(box)
-      if (io) io.observe(box); else load(f)
-      fr.setAttribute('role', 'button'); fr.setAttribute('tabindex', '0')
-      fr.setAttribute('aria-label', 'Open the live screen: ' + (fr.getAttribute('data-alt') || 'screen'))
-      fr.addEventListener('click', function () { openIt(fr) })
-      fr.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openIt(fr) } })
-    })
-    window.addEventListener('resize', function () { frames.forEach(function (fr) { var b = fr.querySelector('.live-box'); fit(b, b.querySelector('iframe')) }) })
-    if (window.MutationObserver) new MutationObserver(function () { all.forEach(setMode); if (big.src) setMode(big) }).observe(root, { attributes: true, attributeFilter: ['data-theme'] })
-    if (!window.HTMLDialogElement) { var big = {}; return }
+    if (!window.HTMLDialogElement) return
     var dlg = document.createElement('dialog'); dlg.className = 'zoom live-zoom'
-    dlg.innerHTML = '<button class="portal-close" type="button" aria-label="Close the live screen"><span aria-hidden="true">×</span></button><div class="live-stage"><iframe title=""></iframe></div><p class="zoom-cap"></p>'
+    dlg.innerHTML = '<button class="portal-close" type="button" aria-label="Close the full-size screen"><span aria-hidden="true">×</span></button><div class="live-stage"><iframe title=""></iframe></div><img class="live-poster" alt=""><p class="zoom-cap"></p>'
     document.body.appendChild(dlg)
-    var big = dlg.querySelector('iframe'), stage = dlg.querySelector('.live-stage'), cap = dlg.querySelector('.zoom-cap'), from = null
+    var big = dlg.querySelector('iframe'), stage = dlg.querySelector('.live-stage'), poster = dlg.querySelector('.live-poster'), cap = dlg.querySelector('.zoom-cap'), from = null
     big.addEventListener('load', function () { setMode(big) })
+    if (window.MutationObserver) new MutationObserver(function () {
+      if (!dlg.open || !from) return
+      if (touch) poster.src = from.getAttribute('data-poster') + '-' + theme() + '.webp?v=1'; else setMode(big)
+    }).observe(root, { attributes: true, attributeFilter: ['data-theme'] })
     function fitBig() {
       var cs = getComputedStyle(dlg), padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight)
       var s = Math.min(Math.min(window.innerWidth * 0.94, window.innerWidth - padX) / W, (window.innerHeight * 0.84) / H)
       stage.style.width = (W * s) + 'px'; stage.style.height = (H * s) + 'px'; big.style.transform = 'scale(' + s + ')'
     }
     function openIt(fr) {
-      from = fr; var f = fr.querySelector('iframe')
-      big.title = fr.getAttribute('data-alt') || ''
-      big.setAttribute('data-screen', f.getAttribute('data-screen')); big.setAttribute('data-q', f.getAttribute('data-q') || '')
-      big.src = url(big)
+      from = fr
       var fc = fr.parentNode.querySelector('figcaption'); cap.textContent = fc ? fc.textContent : (fr.getAttribute('data-alt') || '')
-      dlg.showModal(); fitBig()
+      dlg.classList.toggle('still', touch)
+      if (touch) { poster.alt = fr.getAttribute('data-alt') || ''; poster.src = fr.getAttribute('data-poster') + '-' + theme() + '.webp?v=1'; dlg.showModal() }
+      else { big.title = fr.getAttribute('data-alt') || ''; big.src = url(fr); dlg.showModal(); fitBig() }
     }
-    window.addEventListener('resize', function () { if (dlg.open) fitBig() })
+    frames.forEach(function (fr) {
+      fr.setAttribute('role', 'button'); fr.setAttribute('tabindex', '0')
+      fr.setAttribute('aria-label', (touch ? 'Open full size: ' : 'Open the live screen: ') + (fr.getAttribute('data-alt') || 'screen'))
+      fr.addEventListener('click', function () { openIt(fr) })
+      fr.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openIt(fr) } })
+    })
+    window.addEventListener('resize', function () { if (dlg.open && !touch) fitBig() })
     dlg.querySelector('.portal-close').addEventListener('click', function () { dlg.close() })
     dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close() })
-    dlg.addEventListener('close', function () { big.removeAttribute('src'); if (from) from.focus() })
+    dlg.addEventListener('close', function () { big.removeAttribute('src'); poster.removeAttribute('src'); if (from) from.focus() })
   })()
 })()
