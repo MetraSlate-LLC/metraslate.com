@@ -1381,3 +1381,285 @@ dialog.live-zoom .live-stage iframe{position:absolute;left:0;top:0;width:1904px;
 .omni-grid{margin-top:24px}
 @media (max-width:720px){#vision .vis-pair{grid-template-columns:1fr}}
 #auditor .sales-copy p:not(.kick)+p{margin-top:14px}
+
+/* ===================== Dec 12 layout redesign ===================== */
+
+/* ---------- header: links on desktop, a labeled Menu button below 1100px ---------- */
+html body .nav .nav-links{display:flex}
+.nav-menu-btn{display:none}
+@media (max-width:1100px){
+  html body .nav .nav-links{display:none}
+  .nav-menu-btn{display:inline-flex}
+}
+@media (min-width:1101px) and (max-width:1260px){.nav-links > a[href*="publications"]{display:none}}
+.nav-burger{display:none!important}
+.nav-menu-btn{align-items:center;gap:10px;height:40px;padding:0 14px 0 12px;border:1px solid var(--line-2);border-radius:10px;background:color-mix(in srgb,var(--panel) 70%,transparent);color:var(--ink);font:500 14px/1 "Arch",sans-serif;cursor:pointer;transition:border-color .2s,background .2s}
+.nav-menu-btn:hover,.nav-menu-btn:focus-visible{border-color:var(--v)}
+.nav-menu-btn .nmb-i{position:relative;width:18px;height:12px}
+.nav-menu-btn .nmb-i i{position:absolute;left:0;right:0;height:2px;border-radius:2px;background:currentColor;transition:transform .3s cubic-bezier(.2,.7,.2,1),top .3s}
+.nav-menu-btn .nmb-i i:nth-child(1){top:1px}
+.nav-menu-btn .nmb-i i:nth-child(2){top:9px}
+.nav-open .nav-menu-btn .nmb-i i:nth-child(1){top:5px;transform:rotate(45deg)}
+.nav-open .nav-menu-btn .nmb-i i:nth-child(2){top:5px;transform:rotate(-45deg)}
+@media (max-width:480px){.nav-end .btn-primary{display:none}}
+/* open: the page is held in place under the sheet; the header stays put */
+.nav-open,.nav-open body{overflow:visible}
+html.nav-open body{position:fixed;left:0;right:0;overflow:hidden}
+html.nav-open .nav{position:fixed;top:0;left:0;right:0}
+.nav-sheet{top:72px;z-index:19;padding:20px 0 48px;background:color-mix(in srgb,var(--bg) 96%,transparent)}
+@media (max-width:560px){.nav-sheet{top:64px}}
+.nav-sheet .ns-k{margin-top:8px}
+.nav-sheet .ns-prods{display:grid;gap:2px;margin-bottom:26px}
+.nav-sheet .ns-prods a{display:flex;align-items:center;gap:14px;padding:12px 0;font-size:16px}
+.nav-sheet .ns-prods .np-m{flex:none;width:40px;height:40px;display:grid;place-items:center;border-radius:10px;background:var(--panel);border:1px solid var(--line)}
+.nav-sheet .ns-prods .np-m img{width:28px;height:28px;object-fit:contain}
+.nav-sheet .ns-prods .np-t b{display:block;font-weight:600;color:var(--ink)}
+.nav-sheet .ns-prods .np-t span{display:block;font-size:13.5px;color:var(--mut);margin-top:2px;line-height:1.35}
+.nav-sheet .ns-pages a{display:flex;justify-content:space-between;align-items:center;font-size:22px}
+.nav-sheet .ns-pages a i{font-style:normal;color:var(--v)}
+.nav-sheet a[aria-current="page"]{color:var(--vl)}
+.nav-sheet .np-side{display:none}
+
+/* ---------- product menu with marks (desktop) ---------- */
+.nav-prod-menu.mega{display:none;grid-template-columns:minmax(0,1fr) 230px;gap:8px;width:min(720px,calc(100vw - 48px));padding:10px;left:-24px;border-radius:16px;background:color-mix(in srgb,var(--panel) 96%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.nav-prod:hover .nav-prod-menu.mega,.nav-prod:focus-within .nav-prod-menu.mega,.nav-prod.open .nav-prod-menu.mega{display:grid}
+.nav-prod-menu.mega::before{content:"";position:absolute;left:0;right:0;top:-14px;height:14px}
+.nav-links .nav-prod-menu.mega a.np{grid-column:1;display:flex;align-items:center;gap:14px;padding:10px 12px;border-radius:10px;white-space:normal}
+.nav-prod-menu.mega .np-m{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
+.nav-prod-menu.mega .np-m img{width:30px;height:30px;object-fit:contain}
+.nav-prod-menu.mega .np-t b{display:block;font:600 14.5px/1.25 "Arch",sans-serif;color:var(--ink)}
+.nav-prod-menu.mega .np-t span{display:block;font-size:13px;line-height:1.4;color:var(--mut);margin-top:2px}
+.nav-links .nav-prod-menu.mega a.np:hover .np-m,.nav-links .nav-prod-menu.mega a.np[aria-current] .np-m{border-color:var(--v);box-shadow:0 0 18px -6px var(--v)}
+.nav-links .nav-prod-menu.mega a.np-side{grid-column:2;grid-row:1 / span 5;display:flex;flex-direction:column;gap:10px;padding:20px;border-radius:12px;white-space:normal;background:radial-gradient(120% 80% at 100% 0%,color-mix(in srgb,var(--v) 30%,transparent),transparent 60%),var(--bg);border:1px solid var(--line-2);color:var(--mut)}
+.nav-prod-menu.mega .np-side .k{font:500 11px/1 "JBM",monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--v)}
+.nav-prod-menu.mega .np-side b{font:400 18px/1.25 "ArchExpS",sans-serif;color:var(--ink)}
+.nav-prod-menu.mega .np-side span{font-size:13px;line-height:1.45}
+.nav-prod-menu.mega .np-side i{margin-top:auto;font-style:normal;color:var(--v);font-size:18px}
+.nav-links .nav-prod-menu.mega a.np-side:hover{border-color:var(--v);color:var(--ink)}
+
+/* ---------- shared: big framed product screens ---------- */
+.rd-shot{margin:0;position:relative}
+.rd-shot .frame{border-radius:14px}
+.rd-shot figcaption{margin-top:12px}
+.ph-main::before,.rh-main::before{content:"";position:absolute;left:6%;right:6%;bottom:-30px;height:140px;z-index:-1;background:radial-gradient(60% 100% at 50% 0%,color-mix(in srgb,var(--v) 60%,transparent),color-mix(in srgb,#e68ce6 25%,transparent) 50%,transparent 75%);filter:blur(30px);pointer-events:none}
+.rd-live .frame{background:#050507}
+.rd-live .li-box{position:relative;width:100%;overflow:hidden}
+.rd-live .li-box iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;pointer-events:none;background:transparent}
+[data-theme=light] .rd-live .frame{background:#f0eff6}
+
+/* ---------- home: split hero ---------- */
+.hero .wrap.rh{display:grid;grid-template-columns:1fr;gap:48px;align-items:center}
+.hero .rh-copy{display:flex;flex-direction:column;align-items:center;text-align:center}
+.hero .rh-copy > *{animation:rise .9s cubic-bezier(.2,.7,.2,1) both}
+.hero .rh-copy > :nth-child(2){animation-delay:.2s}.hero .rh-copy > :nth-child(3){animation-delay:.3s}.hero .rh-copy > :nth-child(4){animation-delay:.4s}.hero .rh-copy > :nth-child(5){animation-delay:.5s}
+.hero .rh-vis{position:relative;animation:rise 1.1s cubic-bezier(.2,.7,.2,1) .5s both}
+.hero .rh-vis .shot{margin-top:0}
+.hero .rh-float{display:none}
+@media (min-width:1100px){
+  .hero .wrap.rh{width:min(1440px,calc(100% - 64px));grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px}
+  .hero .rh-copy{align-items:flex-start;text-align:left}
+  .hero .rh-copy .hero-lock{justify-content:flex-start}
+  .hero .rh-copy .cta-row{justify-content:flex-start}
+  .hero .rh-copy h1{font-size:clamp(40px,3.9vw,60px);line-height:1.04}
+  .hero .rh-copy .lede{font-size:18.5px;max-width:44ch}
+  .hero .rh-copy .cta-note{max-width:44ch}
+  .hero .rh-vis{padding:0 0 70px 0}
+  .hero .rh-main{width:112%;max-width:none}
+  .hero .rh-float{display:block;position:absolute;left:-14%;bottom:0;width:52%;z-index:2}
+  .hero .rh-float .frame{box-shadow:0 40px 80px -30px rgba(0,0,0,.85),0 0 0 1px var(--line-2)}
+  .hero .rh-float figcaption{display:none}
+}
+@media (min-width:1100px) and (max-width:1300px){.hero .rh-main{width:100%}.hero .rh-float{left:-8%;width:46%}}
+
+/* ---------- product suite strip (logos only) ---------- */
+.suite{position:relative;margin-top:72px;padding:34px 0 10px;border-top:1px solid var(--line)}
+.suite .suite-k{margin:0 0 6px;text-align:center;font:500 11px/1 "JBM",monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+.suite .prod-row{margin-top:0}
+.suite .prod-row a{opacity:.82;transition:opacity .25s,transform .25s,filter .25s}
+.suite .prod-row a:hover,.suite .prod-row a:focus-visible{opacity:1;transform:translateY(-3px);filter:drop-shadow(0 8px 24px color-mix(in srgb,var(--v) 45%,transparent))}
+.suite .prod-row a[aria-current="page"]{opacity:1;filter:drop-shadow(0 0 22px color-mix(in srgb,var(--v) 55%,transparent))}
+.suite-sec{padding-top:24px!important;padding-bottom:24px!important}
+.suite-sec .suite{margin-top:0}
+
+/* ---------- home: platform bento ---------- */
+#platform .bento{display:grid;grid-template-columns:1fr;gap:16px;margin-top:40px}
+#platform .bento .bt{position:relative;display:flex;flex-direction:column;padding:0;overflow:hidden;border-radius:16px;cursor:default;text-align:left}
+#platform .bento .bt h3{margin:22px 24px 8px;color:var(--ink)}
+#platform .bento .bt p{margin:0 24px 24px;color:var(--body);font-size:15px;line-height:1.55}
+#platform .bento .bt-shot{position:relative;order:3;margin:0 0 0 24px;border-radius:10px 0 0 0;overflow:hidden;border:1px solid var(--line-2);border-right:0;border-bottom:0;background:#050507;aspect-ratio:16/9}
+#platform .bento .bt-shot img{width:100%;height:100%;object-fit:cover;object-position:0 0}
+#platform .bento .bt-shot::after{content:"";position:absolute;inset:auto 0 0 0;height:40%;background:linear-gradient(transparent,color-mix(in srgb,var(--panel) 70%,transparent));pointer-events:none}
+#platform .bento .bt:hover .bt-shot img{transform:scale(1.02)}
+#platform .bento .bt-shot img{transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+#platform .bento .bt-int{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:-8px!important}
+#platform .bento .bt-int span{display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:8px;border:1px solid var(--line-2);background:var(--bg);color:var(--ink);font:600 13px/1 "Arch",sans-serif}
+#platform .bento .bt-int em{font-style:normal;font-size:13px;color:var(--good,#3fdc9a)}
+#platform .bento .bt-fin{background:radial-gradient(90% 120% at 100% 100%,color-mix(in srgb,var(--v) 18%,transparent),transparent 60%),var(--panel)}
+@media (min-width:760px){#platform .bento{grid-template-columns:repeat(2,minmax(0,1fr))}#platform .bento .bt-w{grid-column:span 2}}
+@media (min-width:1100px){
+  #platform .bento{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+  #platform .bento .bt-w{grid-column:span 2}
+  #platform .bento .bt-w:not(.bt-fin){display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-rows:auto 1fr}
+  #platform .bento .bt-w:not(.bt-fin) h3{grid-column:1;margin-top:28px}
+  #platform .bento .bt-w:not(.bt-fin) p{grid-column:1}
+  #platform .bento .bt-w:not(.bt-fin) .bt-shot{grid-column:2;grid-row:1 / span 2;margin:28px 0 0 0;aspect-ratio:auto;min-height:280px}
+  #platform .bento .bt-fin{justify-content:center;padding:12px 8px}
+  #platform .bento .bt-fin h3{font-size:clamp(22px,2vw,28px)}
+  #platform .bento .bt-fin p{max-width:62ch}
+}
+#platform .sub{max-width:60ch}
+
+/* ---------- product pages: split hero ---------- */
+main.rd > section:first-of-type{padding-top:clamp(40px,6vw,88px)}
+.ph{display:grid;grid-template-columns:1fr;gap:40px;align-items:center}
+.ph-copy{min-width:0}
+.ph-copy .cta-row{justify-content:flex-start;margin-top:26px}
+.ph-copy h2{font-size:clamp(32px,4vw,52px);line-height:1.06;margin-top:10px;max-width:18ch}
+.ph-copy .sub{max-width:52ch}
+.ph-vis{position:relative;min-width:0}
+.ph-vis .shot{margin:0}
+.ph-vis figure.mla,.ph-vis figure.mx{margin:0}
+@media (min-width:1100px){
+  main.rd > section:first-of-type > .wrap{width:min(1440px,calc(100% - 64px))}
+  .ph{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:60px}
+  .ph-vis .ph-main{width:108%;max-width:none}
+  main.rd > section:first-of-type > .wrap > :not(.ph){width:min(1200px,100%);margin-left:auto;margin-right:auto}
+}
+@media (max-width:700px){.ph-copy .cta-row{flex-direction:column;align-items:stretch}.ph-copy .cta-row .btn{width:100%;justify-content:center}}
+.ph-more{display:grid;grid-template-columns:1fr;gap:18px;margin-top:40px}
+@media (min-width:900px){.ph-more{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ph + .flow,.ph + .std-ed-lead{margin-top:64px}
+/* the first screen never waits for a scroll to appear */
+main > section:first-of-type .rv,main > section:first-of-type .lx>img,main > section:first-of-type .lx .std-lock>img,main > section:first-of-type .lx .std-ed,main > section:first-of-type .lx .asset-word{opacity:1!important;transform:none!important;filter:none!important}
+
+/* ---------- feature rows ---------- */
+.feat{display:grid;gap:clamp(56px,8vw,112px);margin:clamp(64px,9vw,120px) 0}
+.fr{display:grid;grid-template-columns:1fr;gap:32px;align-items:center}
+.fr-copy h3{font:400 clamp(26px,2.8vw,38px)/1.12 "ArchExpS",sans-serif;margin:10px 0 14px;color:var(--ink);max-width:22ch}
+.fr-copy h3 em{font-style:normal;color:var(--vl)}
+.fr-copy p{color:var(--body);font-size:16.5px;line-height:1.6;max-width:52ch}
+@media (min-width:1000px){
+  .fr{grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:56px}
+  .fr.fr-flip{grid-template-columns:minmax(0,7fr) minmax(0,4fr)}
+  .fr.fr-flip .fr-copy{order:2}
+  .fr.fr-wide{grid-template-columns:minmax(0,4fr) minmax(0,8fr)}
+}
+.rd-phones .frame{background:#050507}
+
+/* ---------- section rhythm and polish ---------- */
+.more-grid .more{border-radius:14px}
+.band{border-radius:16px}
+main.rd .section-panel > .wrap > .more-grid,main.rd > section:first-of-type > .wrap > .more-grid{margin-top:clamp(48px,6vw,80px)}
+@media (min-width:1100px){.ol.flow,main.rd ol.flow{gap:14px}}
+
+/* ---------- Investors and Company: stronger openings ---------- */
+#investors h2,#vision > .wrap > h2{font-size:clamp(32px,4.4vw,56px);line-height:1.05;max-width:20ch}
+.vis-fly{margin-top:56px}
+
+/* ---------- phones: tight and in one column ---------- */
+@media (max-width:700px){
+  .hero .wrap.rh{gap:32px}
+  .hero .rh-copy h1{font-size:clamp(30px,8.4vw,40px)}
+  .suite{margin-top:48px;padding-top:26px}
+  #platform .bento .bt h3{margin:18px 18px 6px}
+  #platform .bento .bt p{margin:0 18px 18px;font-size:14.5px}
+  #platform .bento .bt-shot{margin-left:18px}
+  .feat{gap:56px;margin:56px 0}
+  .fr-copy p{font-size:15.5px}
+  .rd-shot .frame{border-radius:10px}
+}
+@media (prefers-reduced-motion:reduce){.hero .rh-copy > *,.hero .rh-vis{animation:none}#platform .bento .bt-shot img{transition:none}}
+.ph-more:has(> :only-child){grid-template-columns:1fr}
+.ph-more > .sub{max-width:68ch}
+
+/* ===== Round 2: home is a short overview that sends people to the product pages ===== */
+.pcs .sub{max-width:62ch}
+.pc-grid{display:grid;gap:18px;margin-top:28px;grid-template-columns:1fr}
+.pc{position:relative;display:flex;flex-direction:column;gap:14px;padding:22px;border:1px solid var(--line);border-radius:22px;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--panel) 92%,transparent),color-mix(in srgb,var(--panel) 70%,transparent));
+  color:var(--ink);text-decoration:none;overflow:hidden;transition:border-color .25s,transform .25s,box-shadow .25s}
+.pc::before{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;
+  background:radial-gradient(600px 220px at 20% 0%,color-mix(in srgb,var(--v) 22%,transparent),transparent 70%)}
+.pc:hover,.pc:focus-visible{border-color:color-mix(in srgb,var(--v) 55%,var(--line));transform:translateY(-3px);box-shadow:0 18px 50px -24px color-mix(in srgb,var(--v) 60%,transparent)}
+.pc:hover::before,.pc:focus-visible::before{opacity:1}
+.pc-logo{display:block;position:relative}
+.pc-logo > span, .pc-logo img{max-width:100%}
+.pc-logo img{height:52px;width:auto;display:block}
+.pc-line{position:relative;color:var(--body);font-size:1rem;line-height:1.55;max-width:56ch}
+.pc-shot{position:relative;display:block;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--bg);
+  box-shadow:0 20px 60px -30px color-mix(in srgb,var(--v) 70%,transparent)}
+.pc-shot img{display:block;width:100%;height:auto}
+.pc-go{position:relative;margin-top:auto;display:inline-flex;align-items:center;gap:.5em;align-self:flex-start;
+  padding:12px 18px;border-radius:999px;font-weight:600;font-size:.95rem;color:#fff;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--v) 92%,#fff),var(--v));box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 8px 24px -10px var(--v)}
+.pc-go span{transition:transform .25s}
+.pc:hover .pc-go span{transform:translateX(4px)}
+.pc.pc-new .pc-line::before{content:"Introducing";display:block;font-family:"JBM",monospace;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--vl);margin-bottom:6px}
+@media (min-width:760px){
+  .pc-grid{grid-template-columns:1fr 1fr}
+  .pc-lead{grid-column:1 / -1}
+}
+@media (min-width:1100px){
+  .pc-grid{grid-template-columns:repeat(6,1fr)}
+  .pc-lead{grid-column:1 / -1;display:grid;grid-template-columns:5fr 7fr;grid-template-rows:auto auto 1fr;column-gap:36px;align-items:start;padding:30px}
+  .pc-lead .pc-logo,.pc-lead .pc-line,.pc-lead .pc-go{grid-column:1}
+  .pc-lead .pc-shot{grid-column:2;grid-row:1 / span 3}
+  .pc-lead .pc-line{font-size:1.1rem}
+  .pc-lead .pc-logo img{height:68px}
+  .pc:not(.pc-lead):not(.pc-new){grid-column:span 3}
+  .pc-new{grid-column:span 3}
+}
+/* phones: logo, one line, one screen, one button per product */
+@media (max-width:759px){
+  .pc{padding:18px;gap:12px}
+  .pc-logo img{height:44px}
+  .pc-line{font-size:.95rem}
+}
+
+/* platform teasers */
+.bt-go{display:inline-flex;align-items:center;gap:.45em;margin-top:10px;font-weight:600;color:var(--vl);text-decoration:none}
+.bt-go span{transition:transform .25s}
+.bt-go:hover span{transform:translateX(4px)}
+@media (max-width:759px){
+  .bento .bt:not(.bt-w) .bt-shot{display:none}
+  .bento{gap:12px}
+  .bento .bt{padding:18px}
+  .bento .bt-int{margin-top:8px}
+}
+
+/* get started: waitlist, survey, design partnerships */
+.tp-grid.tp-3{display:grid;gap:16px;grid-template-columns:1fr}
+@media (min-width:900px){.tp-grid.tp-3{grid-template-columns:repeat(3,1fr)}}
+.tp-wl{display:flex;flex-direction:column;gap:10px;text-decoration:none;color:var(--ink)}
+.tp-wl .btn{margin-top:auto;align-self:flex-start}
+
+/* the waitlist form lives in the pop-up portal; the section keeps one clear button */
+.wl-open{display:none;margin-top:18px}
+html.has-portal .wl-compact .wl-open{display:flex}
+html.has-portal .wl-compact > .wrap.split{grid-template-columns:1fr}
+html.has-portal .wl-compact .wl-copy{max-width:760px}
+html.has-portal .wl-compact #demo-form{display:none}
+dialog #demo-form{display:block !important}
+@media (max-width:759px){
+  html.has-portal .wl-compact .wl-copy .sub ~ .sub{display:none}
+  .cta-note{display:none}
+}
+
+/* See more cards opened by a link land below the header */
+details.more{scroll-margin-top:96px}
+details.more.flash{animation:moreflash 1.6s ease-out 1}
+@keyframes moreflash{0%{box-shadow:0 0 0 2px var(--v),0 0 40px -6px var(--v)}100%{box-shadow:0 0 0 0 transparent}}
+
+/* product page tabs */
+.rtabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 22px}
+.rtabs button{font:inherit;font-weight:600;font-size:.95rem;padding:10px 16px;border-radius:999px;cursor:pointer;
+  border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 80%,transparent);color:var(--body)}
+.rtabs button[aria-selected="true"]{color:#fff;border-color:transparent;background:var(--v)}
+.feat-tabs.js-tabs .fr[data-hidden]{display:none}
+.feat-tabs:not(.js-tabs) .rtabs{display:none}
+@media (max-width:560px){.rtabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-20px;padding-right:20px}.rtabs button{flex:0 0 auto}}
+@media (prefers-reduced-motion:reduce){.pc,.pc-go span,.bt-go span{transition:none}.pc:hover{transform:none}details.more.flash{animation:none}}
+/* home: the waitlist card opens the portal, so the long waitlist section is not repeated */
+html.has-portal .home-wl{display:none}
+.founder-more{margin:14px 0;background:transparent}
+.founder-more summary{padding:12px 0}

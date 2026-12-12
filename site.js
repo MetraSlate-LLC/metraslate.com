@@ -231,41 +231,134 @@
   select('standard')
 })()
 
-// Menu for phones and tablets: below the width where the header links fit, a button opens a sheet with every
-// link the header carries (the products, the other pages and the waitlist), built from the header itself.
+// Menu for phones and tablets: below the width where the header links fit, a labeled Menu button opens a
+// full-screen sheet with every link the header carries. The page stays where it was while the sheet is open.
 ;(function () {
   var nav = document.querySelector('.nav'), links = document.querySelector('.nav-links'), end = document.querySelector('.nav-end')
   if (!nav || !links || !end) return
+  var here = location.pathname.split('/').pop() || 'index.html'
+  links.querySelectorAll('a[href]').forEach(function (a) {
+    var h = a.getAttribute('href').split('#')[0]
+    if (h && h === here && a.getAttribute('href').indexOf('#') < 0) { a.setAttribute('aria-current', 'page'); var p = a.closest('.nav-prod'); if (p) p.classList.add('here') }
+  })
   var btn = document.createElement('button')
-  btn.type = 'button'; btn.className = 'nav-burger hexbtn'
-  btn.setAttribute('aria-label', 'Open menu'); btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', 'nav-sheet')
-  btn.innerHTML = '<span></span><span></span><span></span>'
+  btn.type = 'button'; btn.className = 'nav-menu-btn'
+  btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', 'nav-sheet')
+  btn.innerHTML = '<span class="nmb-i" aria-hidden="true"><i></i><i></i></span><span class="nmb-t">Menu</span>'
   end.appendChild(btn)
   var sheet = document.createElement('div')
-  sheet.className = 'nav-sheet'; sheet.id = 'nav-sheet'; sheet.setAttribute('aria-label', 'Menu'); sheet.setAttribute('role', 'dialog')
-  var html = '<div class="wrap">'
-  var prods = links.querySelectorAll('.nav-prod-menu a')
+  sheet.className = 'nav-sheet'; sheet.id = 'nav-sheet'; sheet.setAttribute('aria-label', 'Menu'); sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true')
+  var html = '<div class="wrap ns-in">'
+  var prods = links.querySelectorAll('.nav-prod-menu a.np')
   if (prods.length) {
     html += '<p class="ns-k">Products</p><ul class="ns-prods">'
-    prods.forEach(function (a) { html += '<li><a href="' + a.getAttribute('href') + '">' + a.innerHTML + '</a></li>' })
+    prods.forEach(function (a) { html += '<li><a href="' + a.getAttribute('href') + '"' + (a.getAttribute('aria-current') ? ' aria-current="page"' : '') + '>' + a.innerHTML + '</a></li>' })
     html += '</ul>'
   }
-  html += '<ul class="ns-pages">'
-  links.querySelectorAll(':scope > a').forEach(function (a) { html += '<li><a href="' + a.getAttribute('href') + '">' + a.innerHTML + '</a></li>' })
-  html += '</ul>'
+  html += '<p class="ns-k">MetraSlate</p><ul class="ns-pages">'
+  links.querySelectorAll(':scope > a').forEach(function (a) { html += '<li><a href="' + a.getAttribute('href') + '"' + (a.getAttribute('aria-current') ? ' aria-current="page"' : '') + '>' + a.textContent + '<i aria-hidden="true">→</i></a></li>' })
+  html += '<li><a href="' + (document.querySelector('.footer-links a[href*="survey"]') || { getAttribute: function () { return 'survey/' } }).getAttribute('href') + '">Industry survey<i aria-hidden="true">→</i></a></li></ul>'
   var cta = end.querySelector('.btn-primary')
   if (cta) html += '<a class="btn btn-primary btn-lg ns-cta" href="' + cta.getAttribute('href') + '">' + cta.innerHTML + '</a>'
   sheet.innerHTML = html + '</div>'
   document.body.appendChild(sheet)
-  var root = document.documentElement
+  var root = document.documentElement, y = 0, open = false
   function setOpen(o) {
-    root.classList.toggle('nav-open', o)
+    if (o === open) return
+    open = o
+    if (o) {
+      y = window.scrollY
+      document.body.style.top = -y + 'px'
+      root.classList.add('nav-open')
+    } else {
+      root.classList.remove('nav-open')
+      document.body.style.top = ''
+      var prev = root.style.scrollBehavior; root.style.scrollBehavior = 'auto'
+      window.scrollTo(0, y); root.style.scrollBehavior = prev
+    }
     btn.setAttribute('aria-expanded', o ? 'true' : 'false')
-    btn.setAttribute('aria-label', o ? 'Close menu' : 'Open menu')
-    if (o) sheet.style.top = nav.getBoundingClientRect().bottom + 'px'
+    btn.querySelector('.nmb-t').textContent = o ? 'Close' : 'Menu'
   }
-  btn.addEventListener('click', function () { setOpen(!root.classList.contains('nav-open')) })
-  sheet.addEventListener('click', function (ev) { if (ev.target.closest('a')) setOpen(false) })
-  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && root.classList.contains('nav-open')) { setOpen(false); btn.focus() } })
-  window.addEventListener('resize', function () { if (window.innerWidth > 1300 && root.classList.contains('nav-open')) setOpen(false) })
+  btn.addEventListener('click', function () { setOpen(!open) })
+  sheet.addEventListener('click', function (ev) {
+    var a = ev.target.closest('a'); if (!a) return
+    setOpen(false)
+  })
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && open) { setOpen(false); btn.focus() } })
+  window.addEventListener('resize', function () { if (window.innerWidth > 1100 && open) setOpen(false) })
 })()
+
+// Live software screens shown in place (the tool crib, the employee app): each frame loads when it nears the
+// screen, is scaled to fit its box, and follows the site's light and dark setting.
+;(function () {
+  var boxes = document.querySelectorAll('.rd-live .li-box')
+  if (!boxes.length) return
+  var root = document.documentElement
+  function mode() { return root.getAttribute('data-theme') === 'light' ? 'light' : 'dark' }
+  function fit(box) {
+    var f = box.querySelector('iframe'); if (!f) return
+    var w = +box.getAttribute('data-w') || 1904
+    f.style.transform = 'scale(' + (box.clientWidth / w) + ')'
+  }
+  function load(box) {
+    var f = box.querySelector('iframe'); if (!f || f.src) return
+    f.src = f.getAttribute('data-src') + '?mode=' + mode()
+    fit(box)
+  }
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { load(e.target); io.unobserve(e.target) } }) }, { rootMargin: '400px 0px' })
+    boxes.forEach(function (b) { io.observe(b) })
+  } else boxes.forEach(load)
+  if ('ResizeObserver' in window) { var ro = new ResizeObserver(function (es) { es.forEach(function (e) { fit(e.target) }) }); boxes.forEach(function (b) { ro.observe(b) }) }
+  else window.addEventListener('resize', function () { boxes.forEach(fit) })
+  new MutationObserver(function () {
+    boxes.forEach(function (b) { var f = b.querySelector('iframe'); if (f && f.src) f.src = f.getAttribute('data-src') + '?mode=' + mode() })
+  }).observe(root, { attributes: true, attributeFilter: ['data-theme'] })
+})()
+
+/* has-portal: the waitlist form opens in the pop-up portal, so its section shows one button */
+(function(){
+  try{ if (typeof HTMLDialogElement === 'function' && document.getElementById('demo-form')) document.documentElement.classList.add('has-portal'); }catch(e){}
+})();
+
+/* links like standard.html#business-intelligence open that See more card */
+(function(){
+  function openFromHash(){
+    var id = decodeURIComponent((location.hash || '').slice(1));
+    if (!id) return;
+    var d = document.getElementById(id);
+    if (!d || d.tagName !== 'DETAILS') return;
+    d.open = true;
+    requestAnimationFrame(function(){
+      d.scrollIntoView({block:'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+      d.classList.remove('flash'); void d.offsetWidth; d.classList.add('flash');
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', openFromHash); else openFromHash();
+  window.addEventListener('hashchange', openFromHash);
+})();
+
+/* tabs on product pages; without script every panel shows */
+(function(){
+  document.querySelectorAll('.feat-tabs').forEach(function(box){
+    var tabs = Array.prototype.slice.call(box.querySelectorAll('.rtabs [role=tab]'));
+    var panels = Array.prototype.slice.call(box.querySelectorAll('[role=tabpanel]'));
+    if (!tabs.length) return;
+    box.classList.add('js-tabs');
+    function pick(i, focus){
+      tabs.forEach(function(t, j){ t.setAttribute('aria-selected', j === i ? 'true' : 'false'); t.tabIndex = j === i ? 0 : -1; });
+      panels.forEach(function(p, j){ if (j === i) p.removeAttribute('data-hidden'); else p.setAttribute('data-hidden', ''); });
+      if (focus) tabs[i].focus();
+      var f = panels[i] && panels[i].querySelector('.li-box');
+      if (f) window.dispatchEvent(new Event('resize'));
+    }
+    tabs.forEach(function(t, i){
+      t.addEventListener('click', function(){ pick(i); });
+      t.addEventListener('keydown', function(e){
+        if (e.key === 'ArrowRight') pick((i + 1) % tabs.length, true);
+        if (e.key === 'ArrowLeft') pick((i - 1 + tabs.length) % tabs.length, true);
+      });
+    });
+    pick(0);
+  });
+})();

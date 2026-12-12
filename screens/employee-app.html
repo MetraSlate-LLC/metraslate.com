@@ -1,0 +1,243 @@
+<!DOCTYPE html><html lang="en" data-mode="dark"><head><meta charset="utf-8"><title>MetraSlate employee app</title>
+<meta name="robots" content="noindex"><style>@font-face{font-family:"Archivo";src:url("fonts/archivo-var.woff2") format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:block}:root{--rail:72px;--accent:#836cf3;--acc-a:#5f9bf7;--acc-b:#c66cf2;
+  --r-card:6px;--r-lead:6px;--r-ctl:4px;--r-track:5px;--r-ico:4px;--r-rail:4px;--r-kbd:3px;--r-reg:6px;--bar:4px}html[data-mode=dark]{
+  --ground:#050507;
+  --s1:#19181f;--s2:#0e0d12;
+  --track:#111016;
+  --edge:rgba(255,255,255,.05);--edge-hi:rgba(255,255,255,.11);
+  --line:rgba(255,255,255,.06);
+  --text:#f5f4fa;--text-2:#b3b1c1;--text-3:#9896aa;
+  --solid:#ffffff;--on-solid:#0b0a10;
+  --glass:rgba(255,255,255,.07);--glass-edge:rgba(255,255,255,.09);
+  --late:#ff6f61;--care:#f4b649;--care-dot:#f4b649;--good:#3fdc9a;
+  --new:#4aa3df;--nurture:#6f8ff5;
+  --shadow:0 30px 60px -30px rgba(0,0,0,.95);
+  --dock:0 -30px 60px -30px rgba(0,0,0,.9);--aura:.9;--lit:1;
+  --rule:rgba(255,255,255,.2);
+  --billed:#6f6d80;
+}html[data-mode=light]{
+  --ground:#f0eff6;
+  --s1:#ffffff;--s2:#fbfaff;
+  --track:#e7e5ef;
+  --edge:rgba(24,18,60,.045);--edge-hi:rgba(255,255,255,1);
+  --line:rgba(24,18,60,.07);
+  --text:#15141b;--text-2:#4f4d61;--text-3:#605e73;
+  --solid:#15141b;--on-solid:#ffffff;
+  --glass:rgba(24,18,60,.05);--glass-edge:rgba(24,18,60,.08);
+  --late:#c5362c;--care:#93630a;--care-dot:#f0a31a;--good:#0f7d51;
+  --new:#0369a1;--nurture:#1d4ed8;
+  --shadow:0 1px 2px rgba(30,24,70,.05),0 24px 46px -24px rgba(30,24,70,.24);
+  --dock:0 -22px 46px -28px rgba(30,24,70,.28);--aura:.62;--lit:.55;
+  --rule:rgba(24,18,60,.22);
+  --billed:#77758a;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1600px;height:900px;overflow:hidden}
+body{background:var(--ground);color:var(--text);font:400 13px/1.3 Inter,Archivo,system-ui,sans-serif;-webkit-font-smoothing:antialiased;font-feature-settings:"tnum","cv11"}
+.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.stagebg{position:absolute;inset:0;background:radial-gradient(900px 420px at 50% 112%,color-mix(in srgb,var(--accent) calc(var(--lit)*22%),transparent),transparent 70%)}
+.row3{position:absolute;inset:0;display:flex;justify-content:center;align-items:center;gap:72px}
+.ph{position:relative;width:390px;height:812px;border-radius:52px;padding:12px;background:linear-gradient(160deg,#2a2833,#0c0b10 60%);box-shadow:0 0 0 1px rgba(255,255,255,.08),0 50px 90px -40px rgba(0,0,0,.9),0 0 70px -30px color-mix(in srgb,var(--accent) calc(var(--lit)*80%),transparent)}
+html[data-mode=light] .ph{background:linear-gradient(160deg,#d9d7e3,#b9b6c6 60%);box-shadow:0 0 0 1px rgba(24,18,60,.1),0 40px 80px -40px rgba(30,24,70,.45)}
+.ph:nth-child(2){transform:translateY(-14px)}
+.scr{position:relative;width:100%;height:100%;border-radius:41px;overflow:hidden;background:var(--ground);display:flex;flex-direction:column}
+.sb{flex:none;height:46px;display:flex;align-items:center;justify-content:space-between;padding:6px 28px 0 34px;font-size:14px;font-weight:600}
+.sb .isl{position:absolute;left:50%;top:10px;width:110px;height:32px;margin-left:-55px;border-radius:20px;background:#000}
+.sb .sig{display:flex;gap:5px;align-items:center}
+.sb .sig i{display:block;width:3px;border-radius:1px;background:var(--text)}
+.sb .bat{width:24px;height:12px;border-radius:3px;border:1.5px solid var(--text-2);position:relative}
+.sb .bat::after{content:"";position:absolute;inset:1.5px 6px 1.5px 1.5px;background:var(--text);border-radius:1px}
+.top{flex:none;display:flex;align-items:center;gap:12px;padding:10px 20px 6px}
+.top .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:400 13px/1 Archivo,sans-serif;background:radial-gradient(circle at 35% 25%,color-mix(in srgb,var(--accent) 38%,var(--s1)),var(--s2));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 70%,transparent)}
+.top h1{font:300 22px/26px Archivo,sans-serif;letter-spacing:-.01em}
+.top .sub{font-size:12px;color:var(--text-3);margin-top:1px}
+.top .end{margin-left:auto;width:34px;height:34px;border-radius:var(--r-ctl);display:grid;place-items:center;color:var(--text-2);background:var(--glass);box-shadow:inset 0 0 0 1px var(--glass-edge)}
+.top .back{width:34px;height:34px;display:grid;place-items:center;color:var(--text-2);margin-left:-8px}
+.body{flex:1;min-height:0;padding:10px 16px 0;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.card{position:relative;border-radius:var(--r-card);padding:14px 16px;background:linear-gradient(165deg,var(--s1),var(--s2) 78%);box-shadow:inset 0 1px 0 var(--edge-hi),inset 0 0 0 1px var(--edge),var(--shadow);overflow:hidden}
+.card h3{font-size:13.5px;font-weight:400;display:flex;align-items:center;gap:8px}
+.card h3 .end{margin-left:auto;font-size:12px;color:var(--text-3)}
+.k{font-size:12px;color:var(--text-3)}
+.state{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--text-2);white-space:nowrap}
+.dot{width:7px;height:7px;border-radius:50%;flex:none;background:var(--c,var(--text-3));box-shadow:0 0 10px color-mix(in srgb,var(--c,transparent) calc(var(--lit)*100%),transparent)}
+/* lead card with the glow bar, as in the software */
+.lead{position:relative;border-radius:var(--r-lead);padding:16px 18px 22px;background:linear-gradient(165deg,var(--s1),var(--s2) 78%);box-shadow:inset 0 1px 0 var(--edge-hi),inset 0 0 0 1px var(--edge),var(--shadow);overflow:hidden}
+.lead > *{position:relative;z-index:1}
+.lead .glow{position:absolute;z-index:0;left:-20px;right:-20px;bottom:0;height:150px;overflow:hidden;background:linear-gradient(90deg,var(--acc-a),var(--accent) 48%,var(--acc-b))}
+.lead .glow .cover{position:absolute;left:0;right:0;top:0;bottom:var(--bar);background:var(--ground);border-radius:0 0 var(--r-lead) var(--r-lead)}
+.lead .glow .cover{background:linear-gradient(165deg,var(--s1),var(--s2) 78%)}
+.lead .glow .aura{position:absolute;left:-6%;right:-6%;bottom:-80px;height:120px;background:linear-gradient(90deg,var(--acc-a),var(--accent) 48%,var(--acc-b));filter:blur(30px);opacity:var(--aura)}
+.lead .k .dot{--c:var(--good)}
+.fig{display:block;font:200 64px/60px Archivo,sans-serif;letter-spacing:-.035em;margin:12px 0 0 -3px}
+.fig small{font-size:24px;letter-spacing:0;font-weight:300;color:var(--text-2);margin-left:6px}
+.lead .nm{font:300 17px/22px Archivo,sans-serif;margin-top:6px}
+.lead .meta{display:flex;gap:14px;margin-top:10px;font-size:12px;color:var(--text-3)}
+.lead .meta span{display:inline-flex;align-items:center;gap:5px}
+.lead .meta .i{width:13px;height:13px}
+.btns{display:flex;gap:8px;margin-top:14px}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:var(--r-ctl);font-size:13.5px;font-weight:500;white-space:nowrap;background:var(--glass);box-shadow:inset 0 0 0 1px var(--glass-edge);color:var(--text);flex:1}
+.pill.solid{background:var(--solid);color:var(--on-solid);box-shadow:0 10px 30px -10px color-mix(in srgb,var(--accent) 70%,transparent)}
+.pill .i{width:15px;height:15px}
+.wo .tag{font-weight:500}
+.wo .ttl{font:300 17px/22px Archivo,sans-serif;margin-top:6px}
+.wo .ln{display:flex;justify-content:space-between;align-items:center;height:30px;border-top:1px solid var(--line);font-size:12.5px;color:var(--text-3);margin-top:8px}
+.wo .ln + .ln{margin-top:0}
+.wo .ln b{font-weight:500;color:var(--text)}
+.tl .r{display:flex;align-items:center;gap:12px;height:46px;border-top:1px solid var(--line)}
+.tl .r:first-of-type{border-top:0}
+.tl .ic{width:32px;height:32px;border-radius:var(--r-ico);display:grid;place-items:center;background:var(--glass);box-shadow:inset 0 0 0 1px var(--glass-edge);color:var(--text-2)}
+.tl .t{min-width:0;flex:1}
+.tl .t b{display:block;font-weight:500;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl .t small{display:block;font-size:11.5px;color:var(--text-3);margin-top:2px}
+.tl .r .state{font-size:12px}
+.tabs{flex:none;margin-top:auto;height:84px;padding:8px 10px 26px;display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:color-mix(in srgb,var(--s2) 92%,transparent);backdrop-filter:blur(18px)}
+.tabs a{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10.5px;color:var(--text-3);text-decoration:none}
+.tabs a .i{width:21px;height:21px}
+.tabs a.on{color:var(--text)}
+.tabs a.on .i{color:var(--accent);filter:drop-shadow(0 0 8px color-mix(in srgb,var(--accent) calc(var(--lit)*90%),transparent))}
+.tabs a.scan .ring{width:44px;height:44px;margin-top:-16px;border-radius:50%;display:grid;place-items:center;background:var(--solid);color:var(--on-solid);box-shadow:0 10px 26px -8px color-mix(in srgb,var(--accent) 80%,transparent)}
+.tabs a.scan .ring .i{width:20px;height:20px;color:var(--on-solid);filter:none}
+.home{flex:none;height:5px;width:134px;border-radius:3px;background:var(--text);opacity:.85;position:absolute;left:50%;bottom:8px;margin-left:-67px}
+/* scan */
+.vf{position:relative;flex:none;height:300px;border-radius:var(--r-card);overflow:hidden;background:
+ radial-gradient(120px 60px at 52% 54%,rgba(255,255,255,.10),transparent 70%),
+ linear-gradient(180deg,#121118,#08070b)}
+html[data-mode=light] .vf{background:radial-gradient(120px 60px at 52% 54%,rgba(255,255,255,.14),transparent 70%),linear-gradient(180deg,#2a2833,#17161d)}
+.vf .tool{position:absolute;left:50%;top:50%;width:230px;height:74px;margin:-37px 0 0 -115px;border-radius:12px;background:linear-gradient(180deg,#3a3842,#1f1e25);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 20px 30px -12px rgba(0,0,0,.8);transform:rotate(-8deg)}
+.vf .tool::before{content:"";position:absolute;left:18px;top:22px;width:62px;height:30px;border-radius:4px;background:#efeef4}
+.vf .tool::after{content:"";position:absolute;left:24px;top:28px;width:50px;height:18px;background:repeating-linear-gradient(90deg,#111 0 2px,transparent 2px 4px,#111 4px 5px,transparent 5px 8px)}
+.vf .tool i{position:absolute;right:16px;top:24px;width:96px;height:26px;border-radius:13px;background:linear-gradient(180deg,#55535e,#2c2b33)}
+.vf .box{position:absolute;left:50%;top:50%;width:250px;height:150px;margin:-75px 0 0 -125px}
+.vf .box b{position:absolute;width:30px;height:30px;border:3px solid var(--accent);filter:drop-shadow(0 0 8px var(--accent))}
+.vf .box b:nth-child(1){left:0;top:0;border-right:0;border-bottom:0;border-radius:8px 0 0 0}
+.vf .box b:nth-child(2){right:0;top:0;border-left:0;border-bottom:0;border-radius:0 8px 0 0}
+.vf .box b:nth-child(3){left:0;bottom:0;border-right:0;border-top:0;border-radius:0 0 0 8px}
+.vf .box b:nth-child(4){right:0;bottom:0;border-left:0;border-top:0;border-radius:0 0 8px 0}
+.vf .line{position:absolute;left:24px;right:24px;top:58%;height:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);box-shadow:0 0 12px var(--accent)}
+.vf .hint{position:absolute;left:0;right:0;top:16px;text-align:center;font-size:12px;color:rgba(255,255,255,.75)}
+.vf .fl{position:absolute;right:14px;bottom:14px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.12);color:#fff}
+.found .row1{display:flex;align-items:center;gap:10px}
+.found .row1 .ok{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good)}
+.found .row1 .ok .i{width:13px;height:13px;stroke-width:2.4}
+.found .ttl{font:300 18px/23px Archivo,sans-serif;margin-top:8px}
+.found .grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;margin-top:10px}
+.found .grid div{height:42px;border-top:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.found .grid small{font-size:11.5px;color:var(--text-3)}
+.found .grid b{font-weight:500;font-size:13px;margin-top:2px}
+/* time card */
+.wk .h{display:flex;justify-content:space-between;align-items:baseline}
+.wk .tot{font:200 46px/48px Archivo,sans-serif;letter-spacing:-.03em;margin-top:8px}
+.wk .tot small{font-size:16px;font-weight:300;color:var(--text-2);margin-left:6px;letter-spacing:0}
+.bars{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;height:110px;margin-top:12px}
+.bars div{display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.bars i{display:block;width:100%;border-radius:3px 3px 1px 1px;background:linear-gradient(180deg,var(--accent),color-mix(in srgb,var(--accent) 40%,transparent))}
+.bars i.ot{background:linear-gradient(180deg,var(--acc-b),color-mix(in srgb,var(--acc-b) 40%,transparent))}
+.bars i.off{background:var(--glass);box-shadow:inset 0 0 0 1px var(--glass-edge)}
+.bars i.now{box-shadow:0 0 14px color-mix(in srgb,var(--accent) calc(var(--lit)*100%),transparent)}
+.bars span{font-size:11px;color:var(--text-3)}
+.bars span.on{color:var(--text)}
+.sp{display:flex;justify-content:space-between;height:34px;align-items:center;border-top:1px solid var(--line);font-size:12.5px;color:var(--text-3)}
+.sp b{color:var(--text);font-weight:500}
+.lg{display:flex;gap:14px;margin-top:10px;font-size:11.5px;color:var(--text-3)}
+.lg span{display:inline-flex;align-items:center;gap:6px}
+.lg i{width:8px;height:8px;border-radius:2px;background:var(--accent)}
+.lg i.ot{background:var(--acc-b)}
+</style></head><body><svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+<symbol id="phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.790 19.790 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+<symbol id="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="chevr" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="chevs" viewBox="0 0 24 24"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+<symbol id="bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.930-1.41 1.41"/></symbol>
+<symbol id="sliders" viewBox="0 0 24 24"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></symbol>
+<symbol id="gear" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.730l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="monitor" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></symbol>
+<symbol id="logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></symbol>
+<symbol id="max" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></symbol>
+<symbol id="mail" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></symbol>
+<symbol id="chat" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+<symbol id="note" viewBox="0 0 24 24"><path d="M16 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8Z"/><path d="M15 3v4a2 2 0 0 0 2 2h4"/></symbol>
+<symbol id="calc" viewBox="0 0 24 24"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></symbol>
+<symbol id="columns" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="M15 3v18"/></symbol>
+<symbol id="go" viewBox="0 0 24 24"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></symbol>
+<symbol id="list" viewBox="0 0 24 24"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></symbol>
+<symbol id="card" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+<symbol id="terms" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+<symbol id="user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+<symbol id="sales" viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></symbol>
+<symbol id="flask" viewBox="0 0 24 24"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"/><path d="M8.5 2h7"/><path d="M7 16h10"/></symbol>
+<symbol id="dash" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></symbol>
+<symbol id="shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="zap" viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></symbol>
+<symbol id="truck" viewBox="0 0 24 24"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></symbol>
+<symbol id="archive" viewBox="0 0 24 24"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></symbol>
+<symbol id="chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></symbol>
+<symbol id="building" viewBox="0 0 24 24"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/></symbol>
+<symbol id="file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+<symbol id="route" viewBox="0 0 24 24"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></symbol>
+<symbol id="cal" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+<symbol id="grip" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="map" viewBox="0 0 24 24"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></symbol>
+<symbol id="ea-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol><symbol id="ea-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol><symbol id="ea-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M8 7v10M12 7v10M17 7v10"/></symbol><symbol id="ea-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol><symbol id="ea-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol><symbol id="ea-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z"/></symbol><symbol id="ea-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></symbol><symbol id="ea-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol><symbol id="ea-back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol><symbol id="ea-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol><symbol id="ea-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol><symbol id="ea-flash" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></symbol><symbol id="ea-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol></svg>
+<div class="stagebg"></div><div class="row3"><div class="ph"><div class="scr"><div class="sb"><span>9:41</span><span class="isl"></span><span class="sig"><i style="height:5px"></i><i style="height:7px"></i><i style="height:9px"></i><i style="height:11px"></i><span class="bat" style="margin-left:6px"></span></span></div>
+<div class="top"><span class="av">DW</span><div><h1>Good morning, Dana</h1><div class="sub">Friday, December 11 · Facilities Maintenance</div></div><span class="end"><svg class="i"><use href="#ea-bell"/></svg></span></div>
+<div class="body">
+ <div class="lead"><div class="k"><span class="state"><span class="dot"></span>On The Clock</span></div>
+  <span class="fig">2:14<small>hrs today</small></span>
+  <div class="nm">Clocked in at 6:58 AM</div>
+  <div class="meta"><span><svg class="i"><use href="#ea-pin"/></svg>Building 2</span><span><svg class="i"><use href="#ea-cal"/></svg>Shift ends 3:30 PM</span></div>
+  <div class="btns"><span class="pill">Start Break</span><span class="pill solid">Clock Out</span></div>
+  <div class="glow"><div class="aura"></div><div class="cover"></div></div></div>
+ <div class="card wo"><h3>Up Next<span class="end">9:30 AM</span></h3>
+  <div class="ttl">Line 4 press repair</div>
+  <div class="ln"><span>Work Order</span><b>WO-2026-1187</b></div>
+  <div class="ln"><span>Location</span><b>Building 2 · Line 4</b></div></div>
+ <div class="card tl"><h3>Tools I Have Out<span class="end">2</span></h3>
+  <div class="r"><span class="ic"><svg class="i"><use href="#ea-wrench"/></svg></span><span class="t"><b>Torque Wrench, 100 ft-lb</b><small>T-01733 · Due back 3:30 PM</small></span><span class="state"><span class="dot" style="--c:var(--good)"></span>In Calibration</span></div>
+  <div class="r"><span class="ic"><svg class="i"><use href="#ea-wrench"/></svg></span><span class="t"><b>Fluke 87V Multimeter</b><small>T-00911 · Due back 3:30 PM</small></span><span class="state"><span class="dot" style="--c:var(--care-dot)"></span>Due In 6 Days</span></div></div>
+</div><nav class="tabs"><a class="on"><svg class="i"><use href="#ea-home"/></svg>Today</a><a class=""><svg class="i"><use href="#ea-list"/></svg>My Work</a><a class="scan"><span class="ring"><svg class="i"><use href="#ea-scan"/></svg></span>Scan</a><a class=""><svg class="i"><use href="#ea-clock"/></svg>Time</a><a class=""><svg class="i"><use href="#ea-user"/></svg>Profile</a></nav><span class="home"></span></div></div><div class="ph"><div class="scr"><div class="sb"><span>9:41</span><span class="isl"></span><span class="sig"><i style="height:5px"></i><i style="height:7px"></i><i style="height:9px"></i><i style="height:11px"></i><span class="bat" style="margin-left:6px"></span></span></div>
+<div class="top"><span class="back"><svg class="i"><use href="#ea-back"/></svg></span><div><h1>Check Out A Tool</h1><div class="sub">Main Crib · WO-2026-1187</div></div></div>
+<div class="body">
+ <div class="vf"><div class="hint">Point the camera at the tool&#x27;s tag</div><div class="tool"><i></i></div><div class="box"><b></b><b></b><b></b><b></b></div><div class="line"></div><span class="fl"><svg class="i"><use href="#ea-flash"/></svg></span></div>
+ <div class="card found"><div class="row1"><span class="ok"><svg class="i"><use href="#ea-check"/></svg></span><span class="k">Tag read · T-02251</span><span class="state" style="margin-left:auto"><span class="dot" style="--c:var(--good)"></span>In Calibration</span></div>
+  <div class="ttl">Pressure Gauge, 300 psi</div>
+  <div class="grid"><div><small>Calibration Due</small><b>06/02/2027</b></div><div><small>Crib Location</small><b>Bin C-14</b></div><div><small>Qualification</small><b>Pressure · Qualified</b></div><div><small>Due Back</small><b>3:30 PM Today</b></div></div>
+  <div class="btns"><span class="pill">Scan Another</span><span class="pill solid">Check Out To Me</span></div></div>
+</div><nav class="tabs"><a class=""><svg class="i"><use href="#ea-home"/></svg>Today</a><a class=""><svg class="i"><use href="#ea-list"/></svg>My Work</a><a class="on scan"><span class="ring"><svg class="i"><use href="#ea-scan"/></svg></span>Scan</a><a class=""><svg class="i"><use href="#ea-clock"/></svg>Time</a><a class=""><svg class="i"><use href="#ea-user"/></svg>Profile</a></nav><span class="home"></span></div></div><div class="ph"><div class="scr"><div class="sb"><span>9:41</span><span class="isl"></span><span class="sig"><i style="height:5px"></i><i style="height:7px"></i><i style="height:9px"></i><i style="height:11px"></i><span class="bat" style="margin-left:6px"></span></span></div>
+<div class="top"><span class="av">DW</span><div><h1>Time Card</h1><div class="sub">Week of December 7</div></div><span class="end"><svg class="i"><use href="#ea-cal"/></svg></span></div>
+<div class="body">
+ <div class="card wk"><div class="h"><h3>This Week</h3><span class="state"><span class="dot" style="--c:var(--accent)"></span>Open</span></div>
+  <div class="tot">38.4<small>hours</small></div>
+  <div class="bars"><div><i class="off" style="height:6%"></i><span>Sun</span></div><div><i style="height:84%"></i><span>Mon</span></div><div><i style="height:80%"></i><span>Tue</span></div><div><i style="height:84%"></i><span>Wed</span></div><div><i style="height:80%"></i><i class="ot" style="height:12%;margin-top:-6px"></i><span>Thu</span></div><div><i class="now" style="height:28%"></i><span class="on">Fri</span></div><div><i class="off" style="height:6%"></i><span>Sat</span></div></div>
+  <div class="lg"><span><i></i>Regular</span><span><i class="ot"></i>Overtime</span></div></div>
+ <div class="card"><div class="sp" style="border-top:0"><span>Regular</span><b>37.4 hrs</b></div><div class="sp"><span>Overtime</span><b>1.0 hrs</b></div><div class="sp"><span>Charged To Work Orders</span><b>34.2 hrs</b></div><div class="sp"><span>Time Off Balance</span><b>46.0 hrs</b></div>
+  <div class="btns"><span class="pill">Request Time Off</span><span class="pill solid">Submit Week</span></div></div>
+</div><nav class="tabs"><a class=""><svg class="i"><use href="#ea-home"/></svg>Today</a><a class=""><svg class="i"><use href="#ea-list"/></svg>My Work</a><a class="scan"><span class="ring"><svg class="i"><use href="#ea-scan"/></svg></span>Scan</a><a class="on"><svg class="i"><use href="#ea-clock"/></svg>Time</a><a class=""><svg class="i"><use href="#ea-user"/></svg>Profile</a></nav><span class="home"></span></div></div></div>
+<script>
+(function(){
+  var q=new URLSearchParams(location.search),root=document.documentElement;
+  root.dataset.mode=q.get('mode')==='light'?'light':'dark';
+  var mb=document.getElementById('modeBtn');if(mb)mb.onclick=function(){root.dataset.mode=root.dataset.mode==='light'?'dark':'light'};
+
+  // One accent, drawn as light: the bar and glow run through its two hue neighbours, steering clear of the red that means late.
+  var acc=(q.get('accent')||'836cf3').replace('#','');
+  if(!/^[0-9a-f]{6}$/i.test(acc))acc='836cf3';
+  var r=parseInt(acc.slice(0,2),16)/255,g=parseInt(acc.slice(2,4),16)/255,b=parseInt(acc.slice(4,6),16)/255;
+  var mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn,h=0,s=0;
+  if(d){s=d/(1-Math.abs(2*l-1));h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h*=60}
+  var red=function(x){x=((x%360)+360)%360;return x>335||x<20};
+  var sh=[-36,42];
+  if(red(h+sh[0])||red(h+sh[1]))sh=(red(h+22)||red(h+44))?[-22,-44]:[22,44];
+  var hsl=function(dh,dl){return 'hsl('+(((h+dh)%360)+360)%360+' '+Math.round(s*100)+'% '+Math.round(Math.min(l*100+dl,72))+'%)'};
+  root.style.setProperty('--accent','#'+acc);
+  root.style.setProperty('--acc-a',hsl(sh[0],4));
+  root.style.setProperty('--acc-b',hsl(sh[1],2));
+})();
+</script></body></html>
