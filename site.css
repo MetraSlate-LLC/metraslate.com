@@ -1170,3 +1170,44 @@ html.portaling body>:not(.portal):not(.warp),html.portaling body>:not(.portal):n
 .nav-end .btn{padding:9px 16px;font-size:14px;letter-spacing:0;border-radius:9px}
 @media (max-width:620px){.btn{font-size:15px}.btn-lg{padding:15px 24px}}
 @media (prefers-reduced-motion:reduce){.btn,.btn:hover,.btn:active{transform:none}}
+/* ===== Pages: where you are, the next product, and the arrival ===== */
+.nav-links > a[aria-current="page"],.nav-prod-btn.is-here{color:var(--ink)}
+.nav-links > a[aria-current="page"]{position:relative}
+.nav-links > a[aria-current="page"]::after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:2px;border-radius:2px;background:var(--edge);box-shadow:0 0 12px var(--glow)}
+#nav-prod-menu a[aria-current="page"]{color:var(--ink);background:var(--v-soft)}
+.pager{padding:96px 0 24px}
+.pg-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}
+.pg-head .kick{margin:0}
+.pg-dots{display:flex;gap:12px;align-items:center}
+.pg-dot{display:block;width:13px;height:15px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--line-2);transition:background .35s ease,transform .35s cubic-bezier(.2,.7,.2,1),filter .35s ease}
+.pg-dot:hover{background:var(--vl);transform:scale(1.18)}
+.pg-dot.on{background:var(--fill);filter:drop-shadow(0 0 6px var(--glow));transform:scale(1.25)}
+.pg-card{display:grid}
+.pg-card .card.product{max-width:760px;width:100%}
+.pager + .section{padding-top:72px}
+@media (prefers-reduced-motion:no-preference){
+  .pg:not(.pg-home) > .section:first-child > .wrap{animation:pg-in 1s cubic-bezier(.2,.7,.2,1) .28s both}
+  .pg-card .card.product{transition:transform .5s cubic-bezier(.2,.7,.2,1),box-shadow .5s ease}
+  .pg-card .card.product:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+}
+@keyframes pg-in{from{opacity:0;transform:translateY(22px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+@media (max-width:640px){.pager{padding:64px 0 12px}.pg-head{flex-direction:column;align-items:flex-start;gap:12px}}
+/* ===== Extras: take part (pages build only) */
+.tp{padding-top:clamp(40px,6vw,72px)}
+.tp-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:20px;margin-top:28px}
+.tp-card{display:flex;flex-direction:column;gap:12px;padding:30px;border-radius:14px;text-decoration:none;color:inherit}
+.tp-card .k{font-family:"JBM";font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--v)}
+.tp-card h3{font-family:"ArchExpS";font-size:clamp(22px,2.4vw,30px);line-height:1.15;margin:0}
+.tp-card p{color:var(--body);margin:0}
+.tp-survey{background:radial-gradient(120% 140% at 0% 0%,rgba(131,108,243,.28),rgba(131,108,243,.06) 60%,transparent);border:1px solid color-mix(in srgb,var(--v) 55%,transparent)}
+.tp-survey .btn{align-self:flex-start;margin-top:auto}
+.tp-more{align-self:flex-start;margin-top:6px}
+.dp-band-btns{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.tp-link{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 12px;padding:14px 16px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:inherit;transition:border-color .2s,background .2s}
+.tp-link b{font-weight:600}
+.tp-link span{grid-column:1;font-size:14px;color:var(--mut)}
+.tp-link i{grid-column:2;grid-row:1/3;font-style:normal;color:var(--v);transition:transform .2s}
+.tp-link:hover{border-color:var(--v);background:rgba(131,108,243,.08)}
+.tp-link:hover i{transform:translateX(4px)}
+.dp-band-sec{padding-top:0;padding-bottom:0}
+@media (max-width:900px){.tp-grid{grid-template-columns:1fr}.tp h2,.tp .kick{text-align:center}}

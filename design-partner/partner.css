@@ -1,0 +1,30 @@
+/* Design partnership application pages */
+.partner-page .dp{padding-top:clamp(120px,14vw,170px)}
+.dp .split{align-items:start}
+.dp-logo{margin-bottom:22px}
+.dp-logo .section-logo{margin:0}
+.dp h1{font-family:"ArchExpS";font-size:clamp(30px,4.4vw,52px);line-height:1.08;letter-spacing:-.01em;margin:10px 0 18px}
+.dp h1 em{font-style:normal;color:var(--v)}
+.dp .sub b{color:var(--ink,inherit);font-weight:600}
+.dp-other{font-size:15px}
+.dp-more{margin:6px 0 18px}
+.dp-ov h1{max-width:20ch}
+.dp-lede{max-width:62ch}
+.dp-ov-cta{display:flex;flex-wrap:wrap;gap:14px;margin:26px 0 8px}
+.dp-ov-sec{padding-top:clamp(36px,5vw,64px)}
+.dp-ov-sec h2{font-family:"ArchExpS";font-size:clamp(24px,3vw,36px);margin:0 0 22px}
+.dp-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.dp-cards-2{grid-template-columns:repeat(2,1fr)}
+.dp-card{display:flex;flex-direction:column;gap:10px;padding:26px;border-radius:14px;text-decoration:none;color:inherit}
+.dp-card b{font-size:19px;line-height:1.25}
+.dp-card p{margin:0;opacity:.85;line-height:1.55}
+.dp-card .k{font-family:"JBM";font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--v)}
+.dp-card .go{margin-top:auto;color:var(--v);font-weight:600}
+.dp-steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.dp-step{padding:24px;border-radius:14px;display:flex;flex-direction:column;gap:8px}
+.dp-step .n{font-family:"ArchExpS";font-size:30px;color:var(--v)}
+.dp-step p{margin:0;opacity:.85;line-height:1.5}
+@media (max-width:900px){.dp-cards,.dp-cards-2,.dp-steps{grid-template-columns:1fr}.dp-ov-cta{flex-direction:column;align-items:stretch}.dp-ov-cta .btn{justify-content:center}.dp-more{display:flex;justify-content:center}}
+.dp-form select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 18px) 52%,calc(100% - 13px) 52%;background-size:5px 5px;background-repeat:no-repeat;padding-right:36px}
+@media (min-width:901px){.dp-form{position:sticky;top:110px}}
+@media (max-width:900px){.dp-logo{display:flex;justify-content:center}.dp-copy{text-align:center}}
