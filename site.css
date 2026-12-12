@@ -1211,6 +1211,38 @@ html.portaling body>:not(.portal):not(.warp),html.portaling body>:not(.portal):n
 .tp-link:hover i{transform:translateX(4px)}
 .dp-band-sec{padding-top:0;padding-bottom:0}
 @media (max-width:900px){.tp-grid{grid-template-columns:1fr}.tp h2,.tp .kick{text-align:center}}
+
+/* ===== Short pages: click for more (brief.py) */
+.more-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:44px;align-items:start}
+details.more{background:var(--panel);border:1px solid var(--line);border-top:2px solid var(--v);border-radius:10px;min-width:0;transition:border-color .2s}
+details.more[open]{grid-column:1/-1}
+details.more > summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:8px;padding:22px 24px 20px;border-radius:10px;-webkit-tap-highlight-color:transparent}
+details.more > summary::-webkit-details-marker{display:none}
+details.more > summary .kick{margin:0}
+.more-t{font-family:"ArchExpS",sans-serif;font-size:19px;line-height:1.25;color:var(--ink)}
+.more-l{color:var(--mut);font-size:15px;line-height:1.5}
+.more-btn{display:inline-flex;align-items:center;gap:7px;margin-top:6px;color:var(--v);font-size:14px;font-weight:600;letter-spacing:.01em}
+.more-chev{transition:transform .25s ease}
+details.more:not([open]):hover{border-color:var(--v)}
+details.more:not([open]) > summary:hover .more-chev{transform:translateY(2px)}
+.more-shut{display:none}
+details.more[open] > summary{flex-direction:row;align-items:center;justify-content:space-between;padding:16px 24px;border-bottom:1px solid var(--line);border-radius:10px 10px 0 0}
+details.more[open] > summary .more-t,details.more[open] > summary .more-l{display:none}
+details.more[open] > summary .more-btn{margin:0}
+details.more[open] .more-open{display:none}
+details.more[open] .more-shut{display:inline}
+details.more[open] > summary .more-chev,.more-close .more-chev{transform:rotate(180deg)}
+.more-body{padding:6px 24px 26px}
+.more-body > :first-child{margin-top:18px}
+.more-close{display:inline-flex;align-items:center;gap:7px;margin-top:26px;padding:0;border:0;background:none;color:var(--v);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+summary:focus-visible,.more-close:focus-visible{outline:2px solid var(--v);outline-offset:3px}
+@media (max-width:760px){
+  .more-grid{grid-template-columns:minmax(0,1fr);gap:12px;margin-top:32px}
+  details.more > summary{padding:18px 18px 16px}
+  details.more[open] > summary{padding:14px 18px}
+  .more-body{padding:4px 16px 22px}
+}
+@media (prefers-reduced-motion:reduce){.more-chev{transition:none}}
 /* ===== Premium pass (Dec 12): first screen, product row, card screens, Standard opening, spacing, motion ===== */
 /* 1. The first screen: a horizontal lockup, so the headline, buttons and My Day show without scrolling */
 .hero{padding:clamp(28px,4vw,48px) 0 28px}

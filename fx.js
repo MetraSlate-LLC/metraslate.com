@@ -444,3 +444,21 @@
     dlg.addEventListener('close', function () { big.removeAttribute('src'); poster.removeAttribute('src'); if (from) from.focus() })
   })()
 })()
+
+// Short pages: a link to anything inside a closed "See more" card opens that card first.
+(function () {
+  function openTo() {
+    var h = decodeURIComponent(location.hash.slice(1)); if (!h) return
+    var el = document.getElementById(h); if (!el) return
+    var d = el.closest('details.more')
+    if (d && !d.open) { d.open = true; requestAnimationFrame(function () { el.scrollIntoView() }) }
+  }
+  addEventListener('hashchange', openTo)
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', openTo); else openTo()
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.more-close'); if (!b) return
+    var d = b.closest('details.more'); d.open = false
+    var r = d.getBoundingClientRect(); if (r.top < 0) d.scrollIntoView({ block: 'start' })
+    d.querySelector('summary').focus({ preventScroll: true })
+  })
+})()
