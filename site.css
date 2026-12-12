@@ -1228,7 +1228,7 @@ html.portaling body>:not(.portal):not(.warp),html.portaling body>:not(.portal):n
 .prod-row a:hover,.prod-row a:focus-visible{opacity:1;transform:translateY(-2px)}
 .prod-row .row-logo{height:52px}
 .prod-row .logo-standard .std-lock{margin-left:0}
-.prod-row .logo-standard img{width:150px;height:auto}
+.prod-row .logo-standard img{width:184px;height:auto}
 .prod-row .logo-omnical{display:flex;align-items:center;gap:8px}
 .prod-row .logo-omnical .omni-mark{width:34px;height:auto}
 .prod-row .logo-omnical .omni-word{width:132px;height:auto}
@@ -1264,3 +1264,8 @@ html.portaling body>:not(.portal):not(.warp),html.portaling body>:not(.portal):n
 .rv{transform:translateY(12px);transition:opacity .45s cubic-bezier(.2,.7,.2,1),transform .5s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
 .shot.rv{transform:translateY(16px) scale(.99)}
 .rv.in,.shot.rv.in{opacity:1;transform:none}
+/* review fixes */
+.product-grid{align-items:stretch}
+.product.has-shot .card-shot{margin-top:auto}
+.product.has-shot .more{margin-bottom:10px}
+@media (max-width:480px){.hero .kick{letter-spacing:.14em;font-size:10px}.prod-row .logo-standard img{width:160px}}
