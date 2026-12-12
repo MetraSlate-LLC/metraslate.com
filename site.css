@@ -1269,3 +1269,6 @@ html.portaling body>:not(.portal):not(.warp),html.portaling body>:not(.portal):n
 .product.has-shot .card-shot{margin-top:auto}
 .product.has-shot .more{margin-bottom:10px}
 @media (max-width:480px){.hero .kick{letter-spacing:.14em;font-size:10px}.prod-row .logo-standard img{width:160px}}
+/* design partnership band: buttons side by side */
+.band-cta > .dp-band-btns{flex-direction:row;flex:0 0 auto;flex-wrap:nowrap;gap:12px;align-items:center}
+@media (max-width:480px){.band-cta > .dp-band-btns{flex-wrap:wrap}}
