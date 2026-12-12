@@ -1338,3 +1338,4 @@ dialog.live-zoom .live-stage iframe{position:absolute;left:0;top:0;width:1904px;
 .omni-more{margin-top:56px}
 .omni-grid{margin-top:24px}
 @media (max-width:720px){#vision .vis-pair{grid-template-columns:1fr}}
+#auditor .sales-copy p:not(.kick)+p{margin-top:14px}
