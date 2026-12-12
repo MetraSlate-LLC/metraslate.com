@@ -1011,7 +1011,7 @@ html.portaling body>:not(.portal):not(.warp),html.portaling body>:not(.portal):n
 .nav-links .nav-prod-menu a{font-size:14px;color:var(--mut);padding:10px 12px;border-radius:8px}
 .nav-links .nav-prod-menu a:hover,.nav-links .nav-prod-menu a:focus-visible{color:var(--ink);background:var(--v-soft)}
 
-/* Standard by MetraSlate: Metrology Edition lockup: STANDARD, then METROLOGY EDITION, then BY METRASLATE, drawn over the wordmark image */
+/* Standard by MetraSlate: Metrology Edition lockup: STANDARD BY METRASLATE as the wordmark, METROLOGY EDITION under the S */
 .std-lock{display:inline-flex;flex-direction:column;max-width:100%;margin-left:-14px}
 .std-lock>img{margin-left:0!important;margin-right:0!important}
 .std-lock{position:relative}
@@ -1126,6 +1126,50 @@ html.portaling body>:not(.portal):not(.warp),html.portaling body>:not(.portal):n
 @media (prefers-reduced-motion:reduce){.tool-grid .c,.trust-grid .c,.omni-steps .st{transition:none}}
 /* Phones: the waitlist button lives in the menu sheet, so the header keeps the logo, the theme switch and the menu button */
 @media (max-width:600px){.nav-end > .btn{display:none}.nav-end{gap:6px}}
+/* ===== OmniCal calculator catalog ===== */
+.calc-cat{margin:72px 0 40px}
+.calc-head{max-width:760px;margin-bottom:34px}
+.calc-head h3{font-size:clamp(26px,3vw,38px);line-height:1.12;margin:8px 0 12px}
+.calc-head h3 em{font-style:normal;color:var(--vl)}
+.calc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:44px 40px}
+.calc-g{padding-top:20px;background:linear-gradient(var(--v),var(--v)) 0 0/44px 2px no-repeat,linear-gradient(var(--line),var(--line)) 0 0/100% 1px no-repeat;transition:background-size .4s ease}
+.calc-g:hover{background-size:100% 2px,100% 1px}
+.calc-gl{font-family:"JBM";font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--vl);margin:0 0 14px}
+.calc-g ul{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.calc-g li b{display:block;font-weight:600;color:var(--ink);font-size:15.5px;margin-bottom:3px}
+.calc-g li span{display:block;font-size:14px;line-height:1.5;color:var(--mut)}
+.calc-threads{grid-column:1/-1}
+.calc-threads .calc-tl{max-width:720px;color:var(--mut);font-size:15px;line-height:1.55;margin:0 0 16px}
+.calc-threads ul{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 28px}
+@media (max-width:1000px){.calc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.calc-threads ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:620px){.calc-grid{grid-template-columns:1fr;gap:34px}.calc-threads ul{grid-template-columns:1fr}.calc-cat{margin-top:52px}}
+
+/* ===== Buttons, refined: solid fill, soft depth, no arrows (his ask Dec 11) ===== */
+.btn{--cut:0;gap:10px;font-family:"Arch",system-ui,sans-serif;font-weight:600;font-size:15px;letter-spacing:.005em;text-transform:none;line-height:1.2;padding:13px 24px;border-radius:10px;color:#fff;
+  background:linear-gradient(180deg,#8f7af7 0%,#7258ee 55%,#6448e4 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.24),inset 0 0 0 1px rgba(255,255,255,.08),0 1px 2px rgba(0,0,0,.35),0 10px 28px -12px rgba(131,108,243,.7);
+  transition:transform .2s cubic-bezier(.2,.7,.2,1),box-shadow .25s ease,background .25s ease,border-color .25s ease,color .2s ease;filter:none}
+.btn::before,.btn::after{content:none;display:none}
+.btn .arr{display:none}
+.btn:hover{transform:translateY(-1px);filter:none;background:linear-gradient(180deg,#9a86f9 0%,#7c63f1 55%,#6b4fe8 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 0 0 1px rgba(255,255,255,.1),0 2px 4px rgba(0,0,0,.35),0 16px 36px -12px rgba(131,108,243,.85)}
+.btn:active{transform:translateY(0) scale(.985);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 1px 2px rgba(0,0,0,.35),0 6px 18px -10px rgba(131,108,243,.6)}
+.btn:focus-visible{filter:none;transform:none;outline:2px solid var(--vl);outline-offset:3px}
+.btn-lg{padding:16px 30px;font-size:16px;border-radius:12px}
+.btn-ghost{color:var(--ink);background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.16);padding:12px 23px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.btn-ghost.btn-lg{padding:15px 29px}
+.btn-ghost:hover{background:rgba(131,108,243,.1);border-color:rgba(182,154,247,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 10px 28px -14px rgba(131,108,243,.6)}
+.btn-ghost:active{box-shadow:none}
+[data-theme=light] .btn{background:linear-gradient(180deg,#7d63f2 0%,#6448e4 55%,#5639d6 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.26),inset 0 0 0 1px rgba(40,20,120,.12),0 1px 2px rgba(40,20,120,.18),0 10px 24px -12px rgba(94,64,224,.55)}
+[data-theme=light] .btn:hover{background:linear-gradient(180deg,#8a72f5 0%,#6d52ea 55%,#5d40dc 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 0 1px rgba(40,20,120,.12),0 2px 4px rgba(40,20,120,.18),0 16px 32px -12px rgba(94,64,224,.6)}
+[data-theme=light] .btn-ghost{color:var(--ink);background:#fff;border-color:rgba(23,18,31,.14);box-shadow:0 1px 2px rgba(23,18,31,.06)}
+[data-theme=light] .btn-ghost:hover{background:#fff;border-color:rgba(110,82,230,.5);box-shadow:0 1px 2px rgba(23,18,31,.06),0 10px 24px -14px rgba(94,64,224,.45)}
+.nav-end .btn{padding:9px 16px;font-size:14px;letter-spacing:0;border-radius:9px}
+@media (max-width:620px){.btn{font-size:15px}.btn-lg{padding:15px 24px}}
+@media (prefers-reduced-motion:reduce){.btn,.btn:hover,.btn:active{transform:none}}
 /* ===== Pages: where you are, the next product, and the arrival ===== */
 .nav-links > a[aria-current="page"],.nav-prod-btn.is-here{color:var(--ink)}
 .nav-links > a[aria-current="page"]{position:relative}
@@ -1167,3 +1211,56 @@ html.portaling body>:not(.portal):not(.warp),html.portaling body>:not(.portal):n
 .tp-link:hover i{transform:translateX(4px)}
 .dp-band-sec{padding-top:0;padding-bottom:0}
 @media (max-width:900px){.tp-grid{grid-template-columns:1fr}.tp h2,.tp .kick{text-align:center}}
+/* ===== Premium pass (Dec 12): first screen, product row, card screens, Standard opening, spacing, motion ===== */
+/* 1. The first screen: a horizontal lockup, so the headline, buttons and My Day show without scrolling */
+.hero{padding:clamp(28px,4vw,48px) 0 28px}
+.hero-lock{display:flex;align-items:center;justify-content:center;gap:clamp(8px,1.4vw,20px)}
+.hero .hero-lock .hero-mark .mark{width:clamp(70px,10vw,138px);height:auto}
+.hero .hero-lock .hero-word{font-size:clamp(21px,3.4vw,44px);margin:0;padding-left:.125em;max-width:none;white-space:nowrap}
+.hero .kick{margin-top:14px}
+.hero h1{font-size:clamp(32px,4.6vw,58px);margin-top:12px;max-width:20ch}
+.hero .lede{margin-top:16px}
+.hero .cta-row{margin-top:24px}
+.hero .shot{margin-top:40px}
+/* 2. The five products, as a row of their logos */
+.prod-row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:18px 44px;margin-top:56px;padding:26px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.prod-row a{display:flex;align-items:center;text-decoration:none;color:inherit;opacity:.82;transition:opacity .25s ease,transform .25s ease}
+.prod-row a:hover,.prod-row a:focus-visible{opacity:1;transform:translateY(-2px)}
+.prod-row .row-logo{height:52px}
+.prod-row .logo-standard .std-lock{margin-left:0}
+.prod-row .logo-standard img{width:150px;height:auto}
+.prod-row .logo-omnical{display:flex;align-items:center;gap:8px}
+.prod-row .logo-omnical .omni-mark{width:34px;height:auto}
+.prod-row .logo-omnical .omni-word{width:132px;height:auto}
+.prod-row .logo-asset{gap:4px}
+.prod-row .logo-asset img.hexmark{width:62px;height:62px;margin:-12px -8px -12px -12px}
+.prod-row .logo-asset .asset-word{font-size:17px}
+.prod-row .logo-asset .asset-word small{font-size:7px;margin-top:4px}
+.prod-row .logo-ms img{height:32px;width:auto}
+@media (max-width:700px){.prod-row{gap:20px 28px;margin-top:40px}.prod-row a{opacity:1}}
+/* 4. Product cards: real screens on the cards that have them, paragraphs out */
+.product-grid{align-items:start}
+.product.has-shot{padding-bottom:0;overflow:hidden}
+.product .card-shot{display:block;margin:10px -28px 0 0;border-top:1px solid var(--line-2);border-left:1px solid var(--line-2);border-top-left-radius:10px;overflow:hidden;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.product .card-shot img{display:block;width:100%;height:auto;aspect-ratio:16/8.4;object-fit:cover;object-position:0 0}
+.product.has-shot:hover .card-shot{transform:translateY(-4px)}
+.product .more{margin-top:4px}
+.product:not(.has-shot) .more{margin-top:auto}
+@media (max-width:420px){.product .card-shot{margin-right:-20px}}
+/* 3. Standard by MetraSlate page: a screen beside the opening */
+.std-hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(28px,4vw,56px);align-items:center}
+.std-hero .shot{margin:0}
+.std-hero .sub{max-width:46ch}
+.std-ed-lead{margin-top:40px;max-width:72ch}
+@media (max-width:900px){.std-hero{grid-template-columns:1fr}.std-hero .shot{margin-top:8px}}
+/* 5. Spacing: the gaps on the home page closed, the survey card sized to its words */
+.pg-home .tp{padding:clamp(44px,5vw,72px) 0 clamp(24px,3vw,36px)}
+.pg-home #products{padding-top:clamp(44px,5vw,72px)}
+.tp-grid{grid-template-columns:1fr 1fr;align-items:stretch}
+.tp-survey .btn{margin-top:12px}
+.tp-survey{justify-content:center}
+@media (max-width:900px){.tp-grid{grid-template-columns:1fr}}
+/* 6. Motion: reveals quicker and lighter, solid by the time they are in view */
+.rv{transform:translateY(12px);transition:opacity .45s cubic-bezier(.2,.7,.2,1),transform .5s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
+.shot.rv{transform:translateY(16px) scale(.99)}
+.rv.in,.shot.rv.in{opacity:1;transform:none}

@@ -26,9 +26,9 @@
     try { if (sessionStorage.getItem('ms-warp') === '1' && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('warp-in') } catch (e) {}
   })();
 </script>
-<link rel="stylesheet" href="site.css?v=00f561a45f">
+<link rel="stylesheet" href="site.css?v=97ee5ed66f">
 <script defer src="beacon.js?v=df6c41348d"></script>
-<script defer src="site.js?v=8a4adbc3c1"></script>
+<script defer src="site.js?v=b611d31a08"></script>
 <script defer src="fx.js?v=0f6fd34714"></script>
 </head>
 <body>
@@ -85,6 +85,17 @@
       <figure class="shot"><div class="frame"><img class="only-dark" src="media/omnical-cmc.webp?v=2" loading="lazy" decoding="async" alt="A CMC budget for DC voltage with its contributors. Sample data." style="aspect-ratio:1904/895"><img class="only-light" src="media/omnical-cmc-light.webp?v=2" loading="lazy" decoding="async" alt="A CMC budget for DC voltage with its contributors. Sample data." style="aspect-ratio:1904/895"></div><figcaption>CMC Budget. Sample data.</figcaption></figure>
       <figure class="shot"><div class="frame"><img class="only-dark" src="media/omnical-thread.webp?v=2" loading="lazy" decoding="async" alt="A thread plug measured over three wires with its pitch diameter calculated. Sample data." style="aspect-ratio:1904/895"><img class="only-light" src="media/omnical-thread-light.webp?v=2" loading="lazy" decoding="async" alt="A thread plug measured over three wires with its pitch diameter calculated. Sample data." style="aspect-ratio:1904/895"></div><figcaption>Threads. Sample data.</figcaption></figure>
     </div>
+    <div class="calc-cat">
+      <div class="calc-head"><p class="kick">The calculator catalog</p><h3>Twenty-one engineering calculators, <em>one searchable catalog.</em></h3><p class="sub">Every calculator below ships in OmniCal Suite by MetraSlate and in Standard by MetraSlate. Each one shows its inputs, its method and every step to the result.</p></div>
+      <div class="calc-grid">
+        <div class="calc-g"><p class="calc-gl">Uncertainty and decision risk</p><ul><li><b>Live Calculator</b><span>One test point, start to finish: TUR, expanded uncertainty, the acceptance limits and the pass or fail verdict.</span></li><li><b>CMC Uncertainty Budget</b><span>Root-sum-square combination, Welch-Satterthwaite effective degrees of freedom and the CMC equation, laid out like the A2LA budget workbook.</span></li><li><b>Decision Risk</b><span>Probability of false accept and false reject for a measurement against its tolerance, per JCGM 106 and ILAC-G8.</span></li></ul></div>
+        <div class="calc-g"><p class="calc-gl">Temperature and humidity</p><ul><li><b>Temperature Converter</b><span>PRTs by Callendar-Van Dusen, SPRTs on ITS-90 and eight thermocouple types, from temperature to resistance or millivolts and back.</span></li><li><b>Dew Point and Absolute Humidity</b><span>Dew point or frost point, absolute humidity and vapor pressures from temperature and relative humidity.</span></li></ul></div>
+        <div class="calc-g"><p class="calc-gl">Pressure, force, torque and mass</p><ul><li><b>Pressure Unit Converter</b><span>Enter a pressure once and read it in ten units at the same time.</span></li><li><b>Torque Arm and Dead Weight</b><span>Calibration torque from a dead-weight and arm setup, with the arm’s own moment, lateral angle and local gravity.</span></li><li><b>Bolt Torque and Tension</b><span>Applied torque to clamp force and back, with K-factor presets for common finishes and lubrication.</span></li><li><b>Air Buoyancy Correction</b><span>Apparent mass corrected for air buoyancy, with air density by the CIPM-2007 equation from temperature, pressure and humidity.</span></li></ul></div>
+        <div class="calc-g"><p class="calc-gl">Electrical and signal</p><ul><li><b>dB Conversions</b><span>Power to dBm, voltage to dBV and dBµV, and voltage and power ratios.</span></li><li><b>Loop Scaling</b><span>A 4–20 mA or voltage transmitter signal to engineering units in any discipline, both directions, with square-root extraction.</span></li><li><b>Unit Converter</b><span>Any value, difference or uncertainty, converted between units across every discipline.</span></li></ul></div>
+        <div class="calc-g"><p class="calc-gl">Dimensional</p><ul><li><b>Plug and Ring Gauge Tolerance</b><span>Gagemaker’s tolerance for cylindrical plug and ring gauges per ASME B89.1.5, classes XXX through ZZ.</span></li><li><b>Surface Roughness</b><span>Ra, Rq, Rz, Rt, Rmax, Rp and Rv from a measured profile, per ISO 4287 and ASME B46.1.</span></li></ul></div>
+        <div class="calc-g calc-threads"><p class="calc-gl">Threads</p><p class="calc-tl">Thread specifications for seven families: limits, allowances, helix angle and pitch diameter, with the gauge dimensions to check them.</p><ul><li><b>Unified inch</b><span>UN and UNJ, ASME B1.1, with GO and NOT GO gauges per B1.2 and B1.16</span></li><li><b>Metric</b><span>ISO 261 and ISO 965-1, with ISO 1502 gauges</span></li><li><b>NPT and NPTF</b><span>ASME B1.20.1 and B1.20.3</span></li><li><b>BSPP</b><span>ISO 228-1</span></li><li><b>BSPT</b><span>ISO 7-1</span></li><li><b>ACME and Stub ACME</b><span>ASME B1.5 and B1.8</span></li><li><b>Buttress</b><span>ASME B1.9</span></li></ul></div>
+      </div>
+    </div>
     <div class="band"><span class="t">No unverified numbers.</span><p>A value the software cannot substantiate displays as Not Yet Verified, never as a number.</p></div>
     <a class="btn btn-primary btn-lg" href="#waitlist" data-product="OmniCal Suite">Join the OmniCal Suite by MetraSlate waitlist <span class="arr" aria-hidden="true">↗</span></a>
   </div>
@@ -94,7 +105,6 @@
         <span class="logo-asset product-logo"><img class="hexmark only-dark" src="brand/asset-mark.svg" alt="" width="300" height="300"><img class="hexmark only-light" src="brand/asset-mark-light.svg" alt="" width="300" height="300"><span class="asset-word">ASSET<small>BY METRASLATE</small></span></span>
         <p class="tag">Asset and calibration management software</p>
         <h3>Control of every calibrated asset you own.</h3>
-        <p>Inventory, location, calibration status, due dates and the certificate of record. Deployed at the scope each organization requires, from asset management alone to the whole company.</p>
         <span class="more">Asset by MetraSlate →</span>
       </a></div></div></section>
 
