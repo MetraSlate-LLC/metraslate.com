@@ -94,11 +94,11 @@
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } })
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 })
+    }, { rootMargin: '0px 0px 6% 0px', threshold: 0 })
     document.querySelectorAll(sel).forEach(function (el) {
       if (el.getBoundingClientRect().top < window.innerHeight) return
       var sibs = Array.prototype.filter.call(el.parentNode.children, function (c) { return c.matches(sel) })
-      el.style.setProperty('--d', (Math.max(0, sibs.indexOf(el)) % 6) * 0.08 + 's')
+      el.style.setProperty('--d', (Math.max(0, sibs.indexOf(el)) % 6) * 0.05 + 's')
       el.classList.add('rv'); io.observe(el)
     })
   }

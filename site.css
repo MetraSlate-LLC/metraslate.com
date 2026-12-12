@@ -1211,3 +1211,61 @@ html.portaling body>:not(.portal):not(.warp),html.portaling body>:not(.portal):n
 .tp-link:hover i{transform:translateX(4px)}
 .dp-band-sec{padding-top:0;padding-bottom:0}
 @media (max-width:900px){.tp-grid{grid-template-columns:1fr}.tp h2,.tp .kick{text-align:center}}
+/* ===== Premium pass (Dec 12): first screen, product row, card screens, Standard opening, spacing, motion ===== */
+/* 1. The first screen: a horizontal lockup, so the headline, buttons and My Day show without scrolling */
+.hero{padding:clamp(28px,4vw,48px) 0 28px}
+.hero-lock{display:flex;align-items:center;justify-content:center;gap:clamp(8px,1.4vw,20px)}
+.hero .hero-lock .hero-mark .mark{width:clamp(70px,10vw,138px);height:auto}
+.hero .hero-lock .hero-word{font-size:clamp(21px,3.4vw,44px);margin:0;padding-left:.125em;max-width:none;white-space:nowrap}
+.hero .kick{margin-top:14px}
+.hero h1{font-size:clamp(32px,4.6vw,58px);margin-top:12px;max-width:20ch}
+.hero .lede{margin-top:16px}
+.hero .cta-row{margin-top:24px}
+.hero .shot{margin-top:40px}
+/* 2. The five products, as a row of their logos */
+.prod-row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:18px 44px;margin-top:56px;padding:26px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.prod-row a{display:flex;align-items:center;text-decoration:none;color:inherit;opacity:.82;transition:opacity .25s ease,transform .25s ease}
+.prod-row a:hover,.prod-row a:focus-visible{opacity:1;transform:translateY(-2px)}
+.prod-row .row-logo{height:52px}
+.prod-row .logo-standard .std-lock{margin-left:0}
+.prod-row .logo-standard img{width:184px;height:auto}
+.prod-row .logo-omnical{display:flex;align-items:center;gap:8px}
+.prod-row .logo-omnical .omni-mark{width:34px;height:auto}
+.prod-row .logo-omnical .omni-word{width:132px;height:auto}
+.prod-row .logo-asset{gap:4px}
+.prod-row .logo-asset img.hexmark{width:62px;height:62px;margin:-12px -8px -12px -12px}
+.prod-row .logo-asset .asset-word{font-size:17px}
+.prod-row .logo-asset .asset-word small{font-size:7px;margin-top:4px}
+.prod-row .logo-ms img{height:32px;width:auto}
+@media (max-width:700px){.prod-row{gap:20px 28px;margin-top:40px}.prod-row a{opacity:1}}
+/* 4. Product cards: real screens on the cards that have them, paragraphs out */
+.product-grid{align-items:start}
+.product.has-shot{padding-bottom:0;overflow:hidden}
+.product .card-shot{display:block;margin:10px -28px 0 0;border-top:1px solid var(--line-2);border-left:1px solid var(--line-2);border-top-left-radius:10px;overflow:hidden;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.product .card-shot img{display:block;width:100%;height:auto;aspect-ratio:16/8.4;object-fit:cover;object-position:0 0}
+.product.has-shot:hover .card-shot{transform:translateY(-4px)}
+.product .more{margin-top:4px}
+.product:not(.has-shot) .more{margin-top:auto}
+@media (max-width:420px){.product .card-shot{margin-right:-20px}}
+/* 3. Standard by MetraSlate page: a screen beside the opening */
+.std-hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(28px,4vw,56px);align-items:center}
+.std-hero .shot{margin:0}
+.std-hero .sub{max-width:46ch}
+.std-ed-lead{margin-top:40px;max-width:72ch}
+@media (max-width:900px){.std-hero{grid-template-columns:1fr}.std-hero .shot{margin-top:8px}}
+/* 5. Spacing: the gaps on the home page closed, the survey card sized to its words */
+.pg-home .tp{padding:clamp(44px,5vw,72px) 0 clamp(24px,3vw,36px)}
+.pg-home #products{padding-top:clamp(44px,5vw,72px)}
+.tp-grid{grid-template-columns:1fr 1fr;align-items:stretch}
+.tp-survey .btn{margin-top:12px}
+.tp-survey{justify-content:center}
+@media (max-width:900px){.tp-grid{grid-template-columns:1fr}}
+/* 6. Motion: reveals quicker and lighter, solid by the time they are in view */
+.rv{transform:translateY(12px);transition:opacity .45s cubic-bezier(.2,.7,.2,1),transform .5s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
+.shot.rv{transform:translateY(16px) scale(.99)}
+.rv.in,.shot.rv.in{opacity:1;transform:none}
+/* review fixes */
+.product-grid{align-items:stretch}
+.product.has-shot .card-shot{margin-top:auto}
+.product.has-shot .more{margin-bottom:10px}
+@media (max-width:480px){.hero .kick{letter-spacing:.14em;font-size:10px}.prod-row .logo-standard img{width:160px}}
