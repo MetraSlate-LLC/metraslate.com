@@ -1325,3 +1325,16 @@ dialog.live-zoom .live-stage iframe{position:absolute;left:0;top:0;width:1904px;
 .sales-copy.bi-more h3+p{margin-bottom:18px}
 #intelligence,#settings{margin-top:72px}
 @media (max-width:640px){.bi-figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* the vision section (home) */
+#vision .vis-pair{align-items:stretch}
+#vision .vis-c{padding:26px}
+#vision .vis-c h3{font-family:"ArchExpB",sans-serif;font-size:clamp(21px,2.4vw,28px);line-height:1.18;margin:8px 0 12px}
+#vision .vis-c h3 em,#vision .vis-fly h3 em,#vision .vis-built h3 em,.omni-more h3 em{font-style:normal;color:var(--vl)}
+#vision .vis-c p:not(.kick){color:var(--body);margin-top:12px}
+#vision .vis-fly,#vision .vis-built{margin-top:64px}
+#vision .vis-fly h3,#vision .vis-built h3{font-family:"ArchExpB",sans-serif;font-size:clamp(24px,3vw,34px);line-height:1.15;margin:8px 0 0;max-width:30ch}
+#vision .vis-flow{margin-top:28px}
+#vision .vis-built .trust-grid{margin-top:28px}
+.omni-more{margin-top:56px}
+.omni-grid{margin-top:24px}
+@media (max-width:720px){#vision .vis-pair{grid-template-columns:1fr}}
