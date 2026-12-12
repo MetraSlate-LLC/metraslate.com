@@ -1243,6 +1243,12 @@ summary:focus-visible,.more-close:focus-visible{outline:2px solid var(--v);outli
   .more-body{padding:4px 16px 22px}
 }
 @media (prefers-reduced-motion:reduce){.more-chev{transition:none}}
+
+/* one page per product: the waitlist opens from the menu button, the home platform cards are plain */
+#waitlist{display:none}
+.plat-grid .plat-c{cursor:default}
+.more-grid.more-one{grid-template-columns:minmax(0,1fr)}
+.cap-list{padding:4px 0}
 /* ===== Premium pass (Dec 12): first screen, product row, card screens, Standard opening, spacing, motion ===== */
 /* 1. The first screen: a horizontal lockup, so the headline, buttons and My Day show without scrolling */
 .hero{padding:clamp(28px,4vw,48px) 0 28px}
