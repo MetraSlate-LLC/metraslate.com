@@ -1,0 +1,699 @@
+<!doctype html>
+<html lang="en" data-mode="dark">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<title>Settings</title>
+<link rel="stylesheet" href="fonts/inter.css">
+<style>
+@font-face{font-family:"Archivo";src:url("fonts/archivo-var.woff2") format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:block}
+:root{--rail:72px;--accent:#836cf3;--acc-a:#5f9bf7;--acc-b:#c66cf2;
+  --r-card:6px;--r-lead:6px;--r-ctl:4px;--r-track:5px;--r-ico:4px;--r-rail:4px;--r-kbd:3px;--r-reg:6px;--bar:4px}
+
+html[data-mode=dark],[data-mode=dark]{
+  --ground:#050507;
+  --s1:#19181f;--s2:#0e0d12;
+  --track:#111016;
+  --edge:rgba(255,255,255,.05);--edge-hi:rgba(255,255,255,.11);
+  --line:rgba(255,255,255,.06);
+  --text:#f5f4fa;--text-2:#b3b1c1;--text-3:#9896aa;
+  --solid:#ffffff;--on-solid:#0b0a10;
+  --glass:rgba(255,255,255,.07);--glass-edge:rgba(255,255,255,.09);
+  --late:#ff6f61;--care:#f4b649;--care-dot:#f4b649;--good:#3fdc9a;
+  --new:#4aa3df;--nurture:#6f8ff5;
+  --shadow:0 30px 60px -30px rgba(0,0,0,.95);
+  --dock:0 -30px 60px -30px rgba(0,0,0,.9);--aura:.9;--lit:1;
+  --rule:rgba(255,255,255,.2);
+  --billed:#6f6d80;
+}
+html[data-mode=light],[data-mode=light]{
+  --ground:#f0eff6;
+  --s1:#ffffff;--s2:#fbfaff;
+  --track:#e7e5ef;
+  --edge:rgba(24,18,60,.045);--edge-hi:rgba(255,255,255,1);
+  --line:rgba(24,18,60,.07);
+  --text:#15141b;--text-2:#4f4d61;--text-3:#605e73;
+  --solid:#15141b;--on-solid:#ffffff;
+  --glass:rgba(24,18,60,.05);--glass-edge:rgba(24,18,60,.08);
+  --late:#c5362c;--care:#93630a;--care-dot:#f0a31a;--good:#0f7d51;
+  --new:#0369a1;--nurture:#1d4ed8;
+  --shadow:0 1px 2px rgba(30,24,70,.05),0 24px 46px -24px rgba(30,24,70,.24);
+  --dock:0 -22px 46px -28px rgba(30,24,70,.28);--aura:.62;--lit:.55;
+  --rule:rgba(24,18,60,.22);
+  --billed:#77758a;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1904px;height:895px;overflow:hidden}
+body{position:relative;background:var(--ground);color:var(--text);font:400 13px/1.3 Inter,Archivo,system-ui,sans-serif;-webkit-font-smoothing:antialiased;font-feature-settings:"tnum","cv11"}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;text-align:left}
+a{color:inherit;text-decoration:none}
+.i{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- the frame, as approved ---------- */
+.track{display:flex;align-items:center;gap:2px;padding:4px;border-radius:var(--r-track);background:var(--track);box-shadow:inset 0 0 0 1px var(--edge),inset 0 1px 0 var(--edge)}
+.tab{display:flex;align-items:center;height:30px;padding:0 11px;border-radius:2px;font-size:12.5px;color:var(--text-2);white-space:nowrap}
+.tab.on{background:var(--solid);color:var(--on-solid);font-weight:500}
+.nav{position:absolute;left:calc(40px + var(--rail));right:20px;top:0;height:58px;display:flex;align-items:center}
+.pages{display:flex;gap:24px;height:100%}
+.pages a{position:relative;display:flex;align-items:center;font-size:13px;color:var(--text-2);white-space:nowrap}
+.pages a.on{color:var(--text);font-weight:500}
+.pages a.on::after,.rail a.on::before{content:"";position:absolute;border-radius:2px;background:var(--accent);box-shadow:0 0 10px color-mix(in srgb,var(--accent) calc(var(--lit)*100%),transparent)}
+.pages a.on::after{left:0;bottom:4px;width:18px;height:2px}
+.crumbs{gap:10px;align-items:center}
+.crumbs .i{width:13px;height:13px;color:var(--text-3)}
+.crumbs a.here{color:var(--text);font-weight:500}
+.nav .grow{flex:1}
+.util{display:flex;align-items:center;gap:22px;font-size:12.5px;color:var(--text)}
+.util button{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.util .i{color:var(--text-2)}
+.util .demo{gap:7px;color:var(--text-2)}
+.util .demo b{font-weight:500;color:var(--text)}
+.kbd{font-size:11px;color:var(--text-3);padding:2px 6px;border-radius:var(--r-kbd);background:var(--glass)}
+.when{display:flex;align-items:center;gap:8px;color:var(--text-2);white-space:nowrap}
+.icons{display:flex}
+.icons button{width:30px;height:30px;display:grid;place-items:center;color:var(--text-2)}
+.rail{position:absolute;left:0;top:0;bottom:0;width:72px;display:flex;flex-direction:column;align-items:center;gap:13px;padding-top:14px;box-shadow:inset -1px 0 0 var(--line)}
+.rail a{position:relative;width:72px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:10px;line-height:11px;text-align:center;color:var(--text-2)}
+.rail a b{width:38px;height:38px;border-radius:var(--r-rail);display:grid;place-items:center;background:var(--glass);box-shadow:inset 0 1px 0 var(--edge-hi),inset 0 0 0 1px var(--edge)}
+.rail a b .i{width:17px;height:17px}
+.rail a.on{color:var(--text);font-weight:500}
+.rail a.on b{background:color-mix(in srgb,var(--accent) 18%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 75%,transparent),0 0 20px -4px color-mix(in srgb,var(--accent) 85%,transparent)}
+.rail a.on::before{left:0;top:10px;width:2px;height:18px}
+
+/* ---------- the head: which lead, where it stands, and its two endings ---------- */
+.head{position:absolute;left:calc(40px + var(--rail));right:40px;top:78px;height:44px;display:flex;align-items:center}
+.hello{font-family:Archivo,sans-serif;font-weight:300;font-size:40px;line-height:44px;letter-spacing:-.015em;white-space:nowrap}
+.hello span{color:var(--text-3);margin-left:8px}
+.status{display:inline-flex;align-items:center;gap:8px;height:30px;margin:4px 0 0 22px;padding:0 9px 0 11px;border-radius:var(--r-ctl);font-size:12.5px;font-weight:500;white-space:nowrap;background:var(--glass);box-shadow:inset 0 0 0 1px var(--glass-edge)}
+.status .state{color:var(--text);font-weight:500}
+.doors{margin-left:auto;display:flex;align-items:center;gap:8px;margin-top:4px}
+.hfacts{position:absolute;left:calc(40px + var(--rail));top:132px;height:20px;display:flex;align-items:center;gap:26px;font-size:13px;white-space:nowrap}
+.hfacts div{display:flex;align-items:center;gap:8px}
+.hfacts small{font-size:12.5px;color:var(--text-3)}
+.hfacts .chev{width:12px;height:12px;color:var(--text-3)}
+.rtabs{position:absolute;left:calc(40px + var(--rail));right:40px;top:160px;height:36px;gap:30px}
+
+/* ---------- marks ---------- */
+.state{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--text-2);white-space:nowrap}
+.state i,.dot{width:7px;height:7px;border-radius:50%;flex:none;background:var(--c,var(--text-3));box-shadow:0 0 10px color-mix(in srgb,var(--c,transparent) calc(var(--lit)*100%),transparent)}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:32px;padding:0 13px;border-radius:var(--r-ctl);font-size:12.5px;font-weight:500;white-space:nowrap;background:var(--glass);box-shadow:inset 0 0 0 1px var(--glass-edge);color:var(--text)}
+.pill .i{width:13px;height:13px;color:var(--text-2)}
+.pill.solid{min-width:112px;background:var(--solid);color:var(--on-solid);box-shadow:0 10px 30px -10px color-mix(in srgb,var(--accent) 70%,transparent)}
+.pill.plain{min-width:112px}
+.round{width:34px;height:34px;border-radius:var(--r-ico);display:grid;place-items:center;flex:none;background:var(--glass);box-shadow:inset 0 0 0 1px var(--glass-edge);color:var(--text-2)}
+.good{--c:var(--good)}.care{--c:var(--care-dot)}.new{--c:var(--new)}.nurture{--c:var(--nurture)}
+
+/* ---------- stage ---------- */
+.stage{position:absolute;left:calc(40px + var(--rail));right:40px;top:212px;height:370px;display:grid;grid-template-columns:360px 1fr;column-gap:40px;z-index:2}
+
+/* the lead: the funnel's open statuses to move through, the three figures that hang on it, and what it may be worth */
+.lead{position:relative;height:370px;display:flex;flex-direction:column}
+.lead > *{position:relative;z-index:1}
+.lead .glow{position:absolute;z-index:0;left:-20px;right:-20px;bottom:0;height:200px;border-radius:0 0 var(--r-lead) var(--r-lead);overflow:hidden;background:linear-gradient(90deg,var(--acc-a),var(--accent) 48%,var(--acc-b))}
+.lead .glow .cover{position:absolute;left:0;right:0;top:0;bottom:var(--bar);border-radius:0 0 var(--r-lead) var(--r-lead);overflow:hidden;background:var(--ground)}
+.lead .glow .fade{position:absolute;inset:0;-webkit-mask-image:linear-gradient(to top,#000 12%,rgba(0,0,0,.55) 45%,transparent 92%);mask-image:linear-gradient(to top,#000 12%,rgba(0,0,0,.55) 45%,transparent 92%)}
+.lead .glow .aura{position:absolute;left:-6%;right:-6%;bottom:-96px;height:150px;background:linear-gradient(90deg,var(--acc-a),var(--accent) 48%,var(--acc-b));filter:blur(36px);opacity:var(--aura)}
+.lead .glow .aura.far{bottom:-120px;height:250px;filter:blur(64px);opacity:calc(var(--aura)*.38)}
+.cap{display:flex;justify-content:space-between;align-items:center;height:22px;font-size:12.5px;color:var(--text-3);white-space:nowrap}
+.cap b{font-weight:400;color:var(--text-2)}
+.cap button{display:flex;align-items:center;gap:6px;color:var(--text);text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px}
+.cap button .i{width:13px;height:13px;color:var(--text-3)}
+.band{position:relative;height:52px;flex:none;margin-top:8px}
+.band svg{position:absolute;left:0;top:0;width:360px;height:26px;overflow:visible}
+.band .seg-done{stroke:var(--rule);stroke-width:1}
+.band .seg-live{stroke:var(--accent);stroke-width:2}
+.band .seg-live-g{stroke:var(--accent);stroke-width:8;opacity:.16}
+.band .seg-future{stroke:var(--rule);stroke-width:1;stroke-dasharray:4 4}
+.band .n-done{fill:var(--text-2)}
+.band .n-live{fill:var(--accent)}
+.band .n-live-g{fill:var(--accent);opacity:.18}
+.band .n-future{fill:var(--ground);stroke:var(--rule);stroke-width:1}
+.band .st{position:absolute;top:30px;font-size:12.5px;font-weight:400;color:var(--text-2);white-space:nowrap}
+.band .st.c{transform:translateX(-50%)}
+.band .st.r{right:0}
+.band .st.on{color:var(--accent);font-weight:500}
+.ladder{display:flex;flex-direction:column;margin-top:8px}
+.ladder div{display:flex;justify-content:space-between;align-items:center;height:30px;font-size:13px;color:var(--text-2);border-top:1px solid var(--line)}
+.ladder div b{font-weight:400;color:var(--text)}
+.ladder div b.due{color:var(--care)}
+.lead .in{margin-top:auto;padding-bottom:34px}
+.lead-fig{display:block;font-family:Archivo,sans-serif;font-weight:200;font-size:72px;line-height:68px;letter-spacing:-.035em;margin-left:-4px;white-space:nowrap}
+.lead-name{margin-top:10px;font-family:Archivo,sans-serif;font-weight:300;font-size:25px;line-height:30px;letter-spacing:-.005em}
+
+/* ---------- cards ---------- */
+.cards{display:grid;grid-template-rows:150px 204px;row-gap:16px;height:370px}
+.crow{display:grid;column-gap:16px;min-height:0}
+.crow.one{grid-template-columns:1fr 380px}
+.crow.two{grid-template-columns:1fr}
+.card{position:relative;display:flex;flex-direction:column;min-height:0;border-radius:var(--r-card);padding:16px 22px;background:linear-gradient(165deg,var(--s1),var(--s2) 78%);box-shadow:inset 0 1px 0 var(--edge-hi),inset 0 0 0 1px var(--edge),var(--shadow);overflow:hidden}
+.card::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(260px 190px at 42px 40px,color-mix(in srgb,var(--c,var(--text-3)) calc(var(--lit)*11%),transparent),transparent 72%)}
+.card > *{position:relative}
+.card header{display:flex;align-items:center;gap:12px;height:38px;flex:none}
+.card h3{font-size:15px;font-weight:400;letter-spacing:-.005em;white-space:nowrap}
+.card header .end{margin-left:auto}
+.ico{width:38px;height:38px;border-radius:var(--r-ico);display:grid;place-items:center;flex:none;color:var(--c,var(--text-2));background:radial-gradient(circle at 35% 20%,color-mix(in srgb,var(--c,var(--text-3)) 22%,var(--glass)),var(--glass) 75%);box-shadow:inset 0 1px 0 var(--edge-hi),inset 0 0 0 1px var(--edge),0 0 22px -6px color-mix(in srgb,var(--c,transparent) calc(var(--lit)*90%),transparent)}
+.ico .i{width:17px;height:17px}
+.body{flex:1;min-height:0;margin-top:10px;border-top:1px solid var(--line)}
+.prose{font-size:13.5px;line-height:21px;color:var(--text-2);padding-top:12px}
+
+/* the person the rep works with and how to reach them, the trade they are in, where they came from: each once */
+.fields{display:grid;grid-template-columns:1.1fr 1.9fr 1.1fr 1.1fr 1fr;column-gap:24px;padding-top:12px}
+.fields div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.fields small{display:flex;align-items:center;gap:6px;font-size:12px;line-height:16px;color:var(--text-3)}
+.fields span{font-size:13.5px;line-height:20px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fields span.sub{color:var(--text-2)}
+
+/* the timeline: each touch on one line, newest first, with the rep's own touch logged from its head */
+.hint{font-size:12.5px;color:var(--text-3);white-space:nowrap}
+.touch{display:flex;align-items:center;gap:8px;margin-left:auto}
+.sel{display:flex;align-items:center;justify-content:space-between;gap:10px;width:130px;height:32px;padding:0 10px 0 12px;border-radius:var(--r-ctl);background:var(--glass);box-shadow:inset 0 0 0 1px var(--glass-edge);font-size:12.5px;color:var(--text)}
+.sel .i{width:13px;height:13px;color:var(--text-3)}
+.field{display:flex;align-items:center;width:440px;height:32px;padding:0 12px;border-radius:var(--r-ctl);background:var(--glass);box-shadow:inset 0 0 0 1px var(--glass-edge);font-size:12.5px;color:var(--text-3)}
+.pill.off{min-width:72px;color:var(--text-3)}
+.arow{display:grid;grid-column:1/-1;grid-template-columns:subgrid;column-gap:28px;align-items:center;height:30px;font-size:13.5px;color:var(--text-2);border-bottom:1px solid var(--line)}
+.arow > *{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.arow .k{color:var(--text);font-weight:500}
+.arow > :not(:nth-child(3)){text-align:center;justify-self:center;font-variant-numeric:tabular-nums}
+/* the rows share one set of tracks, so the entry column is one width down the list */
+.alist{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) max-content minmax(0,1fr);column-gap:28px;align-content:start;padding-top:4px}
+
+/* ---------- register (the shell's) ---------- */
+.reg{position:absolute;left:var(--rail);right:0;bottom:0;height:296px;overflow:hidden;z-index:1;border-radius:var(--r-reg) var(--r-reg) 0 0;background:linear-gradient(178deg,var(--s1),var(--s2) 80%);box-shadow:inset 0 1px 0 var(--edge-hi),0 -1px 0 var(--edge),var(--dock)}
+.reg::before{content:"";position:absolute;left:0;top:0;width:760px;height:150px;pointer-events:none;background:radial-gradient(ellipse 278px 120px at 220px 0,color-mix(in srgb,var(--accent) calc(var(--lit)*24%),transparent),transparent 72%)}
+.reg::after{content:"";position:absolute;left:20px;top:0;width:400px;height:1.5px;pointer-events:none;background:linear-gradient(90deg,transparent,var(--acc-a) 14%,var(--accent) 50%,var(--acc-b) 84%,transparent)}
+.reg > *{position:relative}
+.tools{display:flex;align-items:center;height:38px;padding:0 30px;gap:2px;border-bottom:1px solid var(--line)}
+.tools a{display:flex;align-items:center;gap:7px;height:28px;padding:0 10px;border-radius:var(--r-ctl);font-size:12.5px;color:var(--text-2)}
+.tools .i{width:14px;height:14px}
+.tools .grow{flex:1}
+.tools button{width:28px;height:28px;display:grid;place-items:center;color:var(--text-2)}
+.bar{display:flex;align-items:center;gap:8px;height:54px;padding:0 37px}
+.bar .track{background:var(--glass);padding:3px}
+.bar .tab{height:28px;padding:0 10px}
+.scope{display:flex;align-items:center;gap:8px;height:30px;padding:0 12px;border-radius:var(--r-ctl);font-size:12.5px;font-weight:500;color:var(--text);white-space:nowrap;background:color-mix(in srgb,var(--accent) 14%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 70%,transparent),0 0 18px -5px color-mix(in srgb,var(--accent) 85%,transparent)}
+.scope .dot{background:var(--accent);box-shadow:0 0 10px var(--accent)}
+.count{display:flex;align-items:baseline;gap:6px;font-size:12.5px;color:var(--text-2);margin-left:6px;white-space:nowrap}
+.count b{font-family:Archivo,sans-serif;font-weight:300;font-size:20px;color:var(--text)}
+.bar .grow{flex:1}
+.search{display:flex;align-items:center;gap:9px;width:400px;height:34px;padding:0 3px 0 13px;border-radius:var(--r-ctl);background:var(--glass);box-shadow:inset 0 0 0 1px var(--glass-edge);font-size:12.5px;color:var(--text-3)}
+.search span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.search button{height:28px;padding:0 13px;border-radius:2px;background:var(--glass);box-shadow:inset 0 0 0 1px var(--glass-edge);font-size:12.5px;font-weight:500;color:var(--text)}
+.cols{display:grid;grid-template-columns:120px 300px 200px 180px 170px 170px 1fr;column-gap:40px;align-items:center;padding:0 40px}
+.cols > *{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cols .r{text-align:right}
+.thead{height:30px;font-size:11.5px;color:var(--text-3);border-top:1px solid var(--line)}
+.row{height:38px;font-size:13px;color:var(--text-2);border-top:1px solid var(--line)}
+.row .t{color:var(--text)}
+.row .num{color:var(--text);font-weight:500}
+.row .none{color:var(--text-3)}
+.row .state{font-size:13px}
+.row.on{background:color-mix(in srgb,var(--accent) 10%,transparent);box-shadow:inset 2px 0 0 var(--accent)}
+
+/* ---------- added for these two pages: count cards whose figure fills them (customer-equipment way A, approved) ---------- */
+.round.door{width:30px;height:30px;margin-left:auto}
+.round.door .i{width:13px;height:13px}
+.card header .state{font-size:15px;color:var(--text);gap:10px}
+.cfig{display:block;margin-top:auto;font-family:Archivo,sans-serif;font-weight:200;letter-spacing:-.035em;white-space:nowrap;color:var(--text)}
+.cfig[data-zero=true]{color:var(--text-3)}
+.cfig.warn{color:var(--care)}
+.cfoot{display:flex;justify-content:space-between;align-items:baseline;height:22px;margin-top:6px;font-size:12.5px;color:var(--text-3);white-space:nowrap}
+.cfoot b{font-weight:400;font-size:13.5px;color:var(--text)}
+.share{position:absolute;left:0;bottom:0;height:3px;background:var(--c);box-shadow:0 0 10px color-mix(in srgb,var(--c) calc(var(--lit)*80%),transparent)}
+.accent{--c:var(--accent)}.quiet{--c:var(--text-3)}.late{--c:var(--late)}
+.head .hello span{margin-left:12px}
+
+.stage{top:146px;height:436px}
+.lead{height:436px}
+.ladder{margin-top:0}
+.lead .in{padding-bottom:30px}
+.lead-fig{font-size:176px;line-height:150px;margin-left:-8px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:16px;height:436px}
+.grid3 .card{padding:14px 22px 18px}
+.grid3 .cfig{font-size:104px;line-height:92px;margin-left:-4px}
+.cols{grid-template-columns:120px 300px 200px 180px 170px 170px 1fr}
+
+html[data-mode=dark],[data-mode=dark]{--veil:rgba(3,3,5,.74);--win-edge:rgba(255,255,255,.1);
+  --win-shadow:0 0 0 1px rgba(0,0,0,.7),0 60px 120px -30px rgba(0,0,0,1)}
+html[data-mode=light],[data-mode=light]{--veil:rgba(228,226,238,.72);--win-edge:rgba(24,18,60,.09);
+  --win-shadow:0 1px 2px rgba(30,24,70,.06),0 50px 100px -30px rgba(30,24,70,.42)}
+
+
+/* ---------- shared by Settings, Preferences and the overlay sheet: approved tokens only ---------- */
+[data-mode]{color:var(--text)}
+.reg.shut{height:38px}
+.reg.shut .tools{border-bottom:0}
+.reg.shut::before{height:38px}
+.track.sm{padding:3px}
+.track.sm .tab{height:26px;padding:0 10px}
+.none{color:var(--text-3)}
+.state.accent{--c:var(--accent)}
+.state.late{--c:var(--late)}
+.ring{width:7px;height:7px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1.5px var(--text-3)}
+/* the window drawing's field, word for word: the name above, the box under it */
+.in{display:flex;flex-direction:column;gap:7px;min-width:0}
+.in > label{font-size:12.5px;color:var(--text-2);white-space:nowrap}
+.box{display:flex;align-items:center;justify-content:space-between;gap:12px;height:36px;padding:0 11px 0 13px;border-radius:var(--r-ctl);font-size:13px;color:var(--text);white-space:nowrap;background:var(--glass);box-shadow:inset 0 0 0 1px var(--glass-edge)}
+.box .i{width:14px;height:14px;color:var(--text-2)}
+.box .hint{color:var(--text-3)}
+.box.area{align-items:flex-start;padding:10px 13px;line-height:18px}
+.in.shut{opacity:.42}
+.in.shut .box{background:none}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.box > span:first-child{overflow:hidden;text-overflow:ellipsis}
+.box.open{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 70%,transparent),0 0 18px -5px color-mix(in srgb,var(--accent) 85%,transparent)}
+/* a setting on one line: its name on the left, its control on the right */
+.opt{display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:54px;border-top:1px solid var(--line)}
+.opt > span{display:flex;flex-direction:column;gap:2px;min-width:0;font-size:13.5px;color:var(--text);white-space:nowrap}
+.opt > span small{font-size:12px;color:var(--text-3)}
+.opt .box{width:220px}
+.opt.shut{opacity:.42}
+.opt.shut .track{background:none}
+.pill.danger{background:var(--late);color:var(--on-solid);box-shadow:none}
+.pill.sm{height:28px;padding:0 11px}
+.tbl{display:grid;align-content:start}
+.tbl > div{display:grid;grid-template-columns:var(--cols);column-gap:28px;align-items:center}
+.tbl > div > *{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbl .r{text-align:right}
+.tbl .row.on{background:color-mix(in srgb,var(--accent) 10%,transparent);box-shadow:inset 2px 0 0 var(--accent)}
+.tbl .thead{border-top:0}
+.card .body.flat{border-top:0;margin-top:2px}
+
+
+/* ---------- Settings ---------- */
+.smenu{position:absolute;left:calc(40px + var(--rail));top:68px;width:224px;display:flex;flex-direction:column}
+.smenu h4{display:flex;align-items:flex-end;height:31px;padding:0 12px 6px;font-size:12px;font-weight:400;color:var(--text-3);white-space:nowrap}
+.smenu h4:first-child{height:24px}
+.smenu a{position:relative;display:flex;align-items:center;gap:8px;height:24px;padding:0 12px;border-radius:var(--r-ctl);font-size:13px;color:var(--text-2);white-space:nowrap;cursor:pointer}
+.smenu a.on{background:var(--glass);color:var(--text);font-weight:500}
+.smenu a.on::before{content:"";position:absolute;left:0;top:5px;width:2px;height:14px;border-radius:2px;background:var(--accent);box-shadow:0 0 10px color-mix(in srgb,var(--accent) calc(var(--lit)*100%),transparent)}
+.smenu a .i{width:12px;height:12px;margin-left:auto;color:var(--text-3)}
+.spage{position:absolute;left:calc(40px + var(--rail) + 224px + 40px);right:40px;top:0;bottom:38px}
+.view{display:none}
+html[data-view=people] .v-people,html[data-view=roles] .v-roles,html[data-view=job-cost] .v-job-cost,html[data-view=numbering] .v-numbering{display:block}
+.shead{position:absolute;left:0;right:0;top:78px;height:44px;display:flex;align-items:center}
+.shead .doors{gap:8px}
+.find{display:flex;align-items:center;gap:9px;width:280px;height:34px;padding:0 13px;border-radius:var(--r-ctl);background:var(--glass);box-shadow:inset 0 0 0 1px var(--glass-edge);font-size:12.5px;color:var(--text-3);white-space:nowrap}
+.find .i{width:14px;height:14px}
+.sbody{position:absolute;left:0;right:0;top:146px;bottom:20px;display:flex;flex-direction:column;gap:16px}
+.sbar{display:flex;align-items:center;gap:8px;height:38px;flex:none}
+.sbar .grow{flex:1}
+.sbar .search{width:340px}
+.split{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px}
+.split.wide{grid-template-columns:minmax(0,1fr) 420px}
+.col{display:flex;flex-direction:column;gap:16px;min-height:0}
+.col > .card{flex:1}
+.col > .card.fit{flex:none}
+.card .end .pill{height:30px}
+
+/* people */
+.t-people{--cols:190px minmax(0,1.4fr) 110px 130px 92px minmax(0,1fr)}
+.who{display:flex;align-items:center;gap:10px}
+.av{width:24px;height:24px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:10.5px;font-weight:500;color:var(--text-2);background:var(--glass);box-shadow:inset 0 0 0 1px var(--glass-edge)}
+.seatfig{font-size:120px;line-height:100px;margin-left:-6px}
+.ladder.in-card{margin-top:10px}
+
+/* roles: the matrix of what each role may see */
+.mx{--cols:210px 280px repeat(7,minmax(0,1fr));display:grid;align-content:start;margin-top:6px}
+.mx > div{display:grid;grid-template-columns:var(--cols);column-gap:14px;align-items:center}
+.mx .mh{height:48px;font-size:11.5px;line-height:14px;color:var(--text-3)}
+.mx .mh b{display:block;font-weight:500;font-size:12.5px;line-height:15px;color:var(--text);white-space:normal}
+.mx .mh > *:nth-child(n+3),.mx .mr > *:nth-child(n+3),.mx .grp > *:nth-child(n+3){justify-self:center;text-align:center}
+.mx .grp{height:34px;border-top:1px solid var(--line);font-size:12.5px;color:var(--text-2)}
+.mx .grp .k{display:flex;align-items:center;gap:8px;color:var(--text);font-weight:500;white-space:nowrap}
+.mx .grp .k .i{width:13px;height:13px;color:var(--text-3)}
+.mx .grp .k small{font-size:12px;font-weight:400;color:var(--text-3)}
+.mx .mr{height:32px;border-top:1px solid var(--line);font-size:13px;color:var(--text-2)}
+.mx .mr > *{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mx .mr .k{display:flex;align-items:center;gap:8px;color:var(--text)}
+.mx .mr .need{font-size:12px;line-height:14px;white-space:normal;color:var(--text-2)}
+.mx .mr .state{font-size:12.5px;color:var(--text)}
+.mx .cost{background:color-mix(in srgb,var(--accent) 5%,transparent)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tags span{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:var(--r-ctl);font-size:12px;color:var(--text);background:var(--glass);box-shadow:inset 0 0 0 1px var(--glass-edge)}
+.byname{display:flex;flex-direction:column;padding-top:12px;margin-top:6px;border-top:1px solid var(--line)}
+.byname .who b{font-weight:500;font-size:13.5px}
+.byname .who small{margin-left:auto;font-size:12.5px;color:var(--text-3)}
+
+/* job cost */
+.t-rates{--cols:minmax(0,1fr) 120px 150px minmax(0,1fr)}
+.t-hist{--cols:120px minmax(0,1fr) 110px minmax(0,1fr) 130px}
+.opt .box.num{width:120px}
+
+/* numbering */
+.t-seq{--cols:150px 200px 170px 170px 100px minmax(0,1fr)}
+.grid3f{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 16px;padding-top:14px}
+.ffoot{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:14px;border-top:1px solid var(--line)}
+.ffoot .grow{flex:1}
+.ffoot .pill{height:34px}
+.mono{font-feature-settings:"tnum"}
+
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+<symbol id="phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.790 19.790 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+<symbol id="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="chevr" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="chevs" viewBox="0 0 24 24"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+<symbol id="bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.930-1.41 1.41"/></symbol>
+<symbol id="sliders" viewBox="0 0 24 24"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></symbol>
+<symbol id="gear" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.730l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="monitor" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></symbol>
+<symbol id="logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></symbol>
+<symbol id="max" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></symbol>
+<symbol id="mail" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></symbol>
+<symbol id="chat" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+<symbol id="note" viewBox="0 0 24 24"><path d="M16 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8Z"/><path d="M15 3v4a2 2 0 0 0 2 2h4"/></symbol>
+<symbol id="calc" viewBox="0 0 24 24"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></symbol>
+<symbol id="columns" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="M15 3v18"/></symbol>
+<symbol id="go" viewBox="0 0 24 24"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></symbol>
+<symbol id="list" viewBox="0 0 24 24"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></symbol>
+<symbol id="card" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+<symbol id="terms" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+<symbol id="user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+<symbol id="sales" viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></symbol>
+<symbol id="flask" viewBox="0 0 24 24"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"/><path d="M8.5 2h7"/><path d="M7 16h10"/></symbol>
+<symbol id="dash" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></symbol>
+<symbol id="shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="zap" viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></symbol>
+<symbol id="truck" viewBox="0 0 24 24"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></symbol>
+<symbol id="archive" viewBox="0 0 24 24"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></symbol>
+<symbol id="chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></symbol>
+<symbol id="building" viewBox="0 0 24 24"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/></symbol>
+<symbol id="file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+<symbol id="route" viewBox="0 0 24 24"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+<symbol id="calendar" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></symbol>
+<symbol id="chevl" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+<symbol id="filter" viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></symbol>
+<symbol id="users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+<symbol id="hash" viewBox="0 0 24 24"><line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/><line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/></symbol>
+<symbol id="dollar" viewBox="0 0 24 24"><line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></symbol>
+<symbol id="eye" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="drop" viewBox="0 0 24 24"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></symbol>
+<symbol id="home" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></symbol>
+<symbol id="pen" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+<symbol id="more" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></symbol>
+<symbol id="history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol>
+</svg>
+
+<nav class="rail">
+  <a><b><svg class="i"><use href="#user"/></svg></b>My Profile</a>
+  <a><b><svg class="i"><use href="#sales"/></svg></b>Sales</a>
+  <a><b><svg class="i"><use href="#flask"/></svg></b>Lab Floor</a>
+  <a><b><svg class="i"><use href="#dash"/></svg></b>Dashboards</a>
+  <a><b><svg class="i"><use href="#shield"/></svg></b>Quality<br>Management</a>
+  <a><b><svg class="i"><use href="#zap"/></svg></b>Automation</a>
+  <a><b><svg class="i"><use href="#truck"/></svg></b>Logistics</a>
+  <a><b><svg class="i"><use href="#archive"/></svg></b>Records</a>
+  <a><b><svg class="i"><use href="#chart"/></svg></b>Analytics</a>
+  <a><b><svg class="i"><use href="#building"/></svg></b>Company<br>Show</a>
+</nav>
+<header class="nav">
+  <nav class="pages crumbs" aria-label="Way Back"><a>Settings</a><svg class="i"><use href="#chevr"/></svg><a class="here" id="crumb">People</a></nav>
+  <span class="grow"></span>
+  <div class="util">
+    <button><svg class="i"><use href="#search"/></svg>Go To<span class="kbd">Ctrl K</span></button>
+    <button><svg class="i"><use href="#phone"/></svg>Phone</button>
+    <button class="demo">Demo<span>&middot;</span><b>Viewing As</b></button>
+    <button>All Labs<svg class="i"><use href="#chevs"/></svg></button>
+    <span class="when"><svg class="i"><use href="#clock"/></svg>Sat 10:12 AM &middot; Off Shift</span>
+    <span class="icons">
+      <button aria-label="Notifications"><svg class="i"><use href="#bell"/></svg></button>
+      <button aria-label="Appearance" id="modeBtn"><svg class="i"><use href="#sun"/></svg></button>
+      <button aria-label="Preferences"><svg class="i"><use href="#sliders"/></svg></button>
+      <button aria-label="Settings"><svg class="i"><use href="#gear"/></svg></button>
+      <button aria-label="Display"><svg class="i"><use href="#monitor"/></svg></button>
+      <button aria-label="Sign Out"><svg class="i"><use href="#logout"/></svg></button>
+    </span>
+  </div>
+</header>
+<nav class="smenu" aria-label="Settings">
+  <h4>Company</h4>
+  <a data-sec="company-profile">Company Profile</a>
+  <a data-sec="lab-locations">Lab Locations</a>
+  <a data-sec="modules">Applications & Modules</a>
+  <a data-sec="billing-plan">Billing & Plan</a>
+  <h4>People & Access</h4>
+  <a data-sec="people">People</a>
+  <a data-sec="roles">Roles & Permissions</a>
+  <a data-sec="policies">Policies</a>
+  <h4>Lab Work</h4>
+  <a data-sec="calibration-defaults">Calibration Defaults</a>
+  <a data-sec="exclusion-reasons">Exclusion Reasons</a>
+  <a data-sec="workflow-automation">Automation Settings</a>
+  <h4>Sales & Money</h4>
+  <a data-sec="sales-pipeline">Sales Pipeline</a>
+  <a data-sec="lead-intake">Lead Intake</a>
+  <a data-sec="estimates-invoices">Estimates & Invoices</a>
+  <a data-sec="job-cost">Job Cost<svg class="i"><use href="#lock"/></svg></a>
+  <h4>Records & Data</h4>
+  <a data-sec="register">Register</a>
+  <a data-sec="master-registry">Master Registry</a>
+  <a data-sec="numbering">Numbering & Sequences</a>
+  <a data-sec="data-import">Data Import</a>
+  <a data-sec="migration">Migration</a>
+  <h4>Connections</h4>
+  <a data-sec="mail">Mail</a>
+  <a data-sec="phone">Phone</a>
+  <a data-sec="accounting-sync">QuickBooks & Xero</a>
+  <a data-sec="integrations">Integrations</a>
+</nav>
+<main class="spage">
+<div class="view v-people">
+  <section class="shead">
+    <h1 class="hello">People</h1><span class="status"><span class="state">Company Default</span></span>
+    <div class="doors"><span class="find"><svg class="i"><use href="#search"/></svg>Find A Setting</span><button class="pill solid"><svg class="i"><use href="#plus"/></svg>Invite Member</button></div>
+  </section>
+  <div class="sbody">
+    <div class="sbar">
+      <nav class="track"><a class="tab on">Members</a><a class="tab">Employment</a><a class="tab">Seats</a><a class="tab">Identity &amp; SSO</a></nav>
+      <span class="grow"></span>
+      <div class="search"><svg class="i"><use href="#search"/></svg><span>Name, Email, Lab, Role&hellip;</span><button>Search</button></div>
+      <button class="round" aria-label="Filters"><svg class="i"><use href="#filter"/></svg></button>
+    </div>
+    <div class="split">
+      <article class="card" aria-label="Members">
+        <div class="tbl t-people">
+          <div class="thead"><span>Name</span><span>Work Email</span><span>Lab</span><span>Role</span><span>Access</span><span class="r">Last Active</span></div>
+          <div class="row"><span class="who t"><i class="av">MH</i>Morgan Hale</span><span>morgan.hale@harborpoint.example</span><span>Corporate</span><span class="none">—</span><span class="state good t"><i></i>Admin</span><span class="r">Today 10:08 AM</span></div>
+<div class="row"><span class="who t"><i class="av">RM</i>Ravi Menon</span><span>ravi.menon@harborpoint.example</span><span>Corporate</span><span class="none">—</span><span class="state good t"><i></i>Admin</span><span class="r">Yesterday</span></div>
+<div class="row"><span class="who t"><i class="av">PR</i>Priya Raman</span><span>priya.raman@harborpoint.example</span><span>Corporate</span><span class="t">Executive</span><span class="state good t"><i></i>Member</span><span class="r">Dec 10</span></div>
+<div class="row"><span class="who t"><i class="av">CH</i>Chen Hadley</span><span>chen.hadley@harborpoint.example</span><span>Norfolk Lab</span><span class="t">Manager</span><span class="state good t"><i></i>Member</span><span class="r">Today 9:51 AM</span></div>
+<div class="row"><span class="who t"><i class="av">EM</i>Erin Matsuda</span><span>erin.matsuda@harborpoint.example</span><span>Richmond Lab</span><span class="t">Manager</span><span class="state good t"><i></i>Member</span><span class="r">Today 8:30 AM</span></div>
+<div class="row"><span class="who t"><i class="av">MD</i>Marcus Delgado</span><span>marcus.delgado@harborpoint.example</span><span>Norfolk Lab</span><span class="t">Quality Manager</span><span class="state good t"><i></i>Member</span><span class="r">Yesterday</span></div>
+<div class="row"><span class="who t"><i class="av">NT</i>Nia Thompson</span><span>nia.thompson@harborpoint.example</span><span>Richmond Lab</span><span class="t">Quality Manager</span><span class="state good t"><i></i>Member</span><span class="r">Dec 11</span></div>
+<div class="row"><span class="who t"><i class="av">DO</i>Dana Okafor</span><span>dana.okafor@harborpoint.example</span><span>Norfolk Lab</span><span class="t">Customer Service</span><span class="state good t"><i></i>Member</span><span class="r">Today 9:12 AM</span></div>
+<div class="row"><span class="who t"><i class="av">WC</i>Wes Calloway</span><span>wes.calloway@harborpoint.example</span><span>Richmond Lab</span><span class="t">Customer Service</span><span class="state good t"><i></i>Member</span><span class="r">Dec 11</span></div>
+<div class="row"><span class="who t"><i class="av">LF</i>Luis Ferreira</span><span>luis.ferreira@harborpoint.example</span><span>Norfolk Lab</span><span class="t">Technician</span><span class="state good t"><i></i>Member</span><span class="r">Today 7:02 AM</span></div>
+<div class="row"><span class="who t"><i class="av">HB</i>Hannah Brooks</span><span>hannah.brooks@harborpoint.example</span><span>Norfolk Lab</span><span class="t">Technician</span><span class="state good t"><i></i>Member</span><span class="r">Yesterday</span></div>
+<div class="row"><span class="who t"><i class="av">TR</i>Tomás Reyes</span><span>tomas.reyes@harborpoint.example</span><span>Norfolk Lab</span><span class="t">Technician</span><span class="state good t"><i></i>Member</span><span class="r">Dec 11</span></div>
+<div class="row"><span class="who t"><i class="av">GL</i>Grace Liu</span><span>grace.liu@harborpoint.example</span><span>Richmond Lab</span><span class="t">Technician</span><span class="state good t"><i></i>Member</span><span class="r">Dec 10</span></div>
+<div class="row"><span class="who t"><i class="av">BK</i>Brent Kowalski</span><span>brent.kowalski@harborpoint.example</span><span>Richmond Lab</span><span class="t">Technician</span><span class="state care t"><i></i>Invited</span><span class="r">Invited Dec 11</span></div>
+
+        </div>
+      </article>
+      <div class="col">
+        <article class="card accent fit" style="height:300px">
+          <header><span class="state accent"><i></i>Lab Seats In Use</span><button class="round door" aria-label="Billing &amp; Plan"><svg class="i"><use href="#go"/></svg></button></header>
+          <span class="cfig seatfig">13</span>
+          <div class="cfoot">Seat Ceiling<b>20</b></div>
+          <i class="share" style="width:65%"></i>
+        </article>
+        <article class="card">
+          <header><span class="ico"><svg class="i"><use href="#users"/></svg></span><h3>Membership</h3></header>
+          <div class="ladder in-card">
+            <div>Pending Seats<b>1</b></div>
+            <div>Waiting For A Seat<b>0</b></div>
+            <div>Portal Accounts<b>37</b></div>
+            <div>Time Off Awaiting A Decision<b class="due">2</b></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="view v-roles">
+  <section class="shead">
+    <h1 class="hello">Roles &amp; Permissions</h1><span class="status"><span class="state">Company Default</span></span>
+    <div class="doors"><span class="find"><svg class="i"><use href="#search"/></svg>Find A Setting</span><button class="pill plain"><svg class="i"><use href="#history"/></svg>Grant History</button><button class="pill solid"><svg class="i"><use href="#plus"/></svg>New Role</button></div>
+  </section>
+  <div class="sbody">
+    <div class="sbar">
+      <nav class="track"><a class="tab on">Roles</a><a class="tab">People</a><a class="tab">Record Access</a></nav>
+    </div>
+    <div class="split">
+      <article class="card" aria-label="Can Do">
+        <header><span class="ico"><svg class="i"><use href="#shield"/></svg></span><h3>Can Do</h3></header>
+        <div class="mx">
+          <div class="mh"><span>Shown</span><span>Needs</span><span><b>Admin</b>2 People</span><span><b>Executive</b>1 Person</span><span><b>Manager</b>2 People</span><span><b>Quality Manager</b>2 People</span><span><b>Customer Service</b>2 People</span><span><b>Technician</b>5 People</span><span><b>Granted By Name</b>1 Person</span></div>
+          <div class="grp cost"><span class="k"><svg class="i"><use href="#lock"/></svg>Cost And Pay<small>4 Codes</small></span><span></span><span class="none">—</span><span>5 Of 10</span><span class="none">—</span><span class="none">—</span><span class="none">—</span><span class="none">—</span><span>10 Of 10</span></div>
+          <div class="mr"><span class="k">Labor Cost On Jobs</span><span class="need">See What Work Costs</span><span><span class="none">—</span></span><span><span class="state good"><i></i>Held</span></span><span><span class="none">—</span></span><span><span class="none">—</span></span><span><span class="none">—</span></span><span><span class="none">—</span></span><span><span class="state good"><i></i>Held</span></span></div>
+<div class="mr"><span class="k">Margin On Jobs</span><span class="need">See What Work Costs</span><span><span class="none">—</span></span><span><span class="state good"><i></i>Held</span></span><span><span class="none">—</span></span><span><span class="none">—</span></span><span><span class="none">—</span></span><span><span class="none">—</span></span><span><span class="state good"><i></i>Held</span></span></div>
+<div class="mr"><span class="k">Standard Labor Rates</span><span class="need">See What Work Costs</span><span><span class="none">—</span></span><span><span class="state good"><i></i>Held</span></span><span><span class="none">—</span></span><span><span class="none">—</span></span><span><span class="none">—</span></span><span><span class="none">—</span></span><span><span class="state good"><i></i>Held</span></span></div>
+<div class="mr"><span class="k">Overhead</span><span class="need">See What Work Costs</span><span><span class="none">—</span></span><span><span class="state good"><i></i>Held</span></span><span><span class="none">—</span></span><span><span class="none">—</span></span><span><span class="none">—</span></span><span><span class="none">—</span></span><span><span class="state good"><i></i>Held</span></span></div>
+<div class="mr"><span class="k">Projections</span><span class="need">See What Work Costs</span><span><span class="none">—</span></span><span><span class="state good"><i></i>Held</span></span><span><span class="none">—</span></span><span><span class="none">—</span></span><span><span class="none">—</span></span><span><span class="none">—</span></span><span><span class="state good"><i></i>Held</span></span></div>
+<div class="mr"><span class="k">Pricing From Cost</span><span class="need">See What Work Costs + Set What The Lab Charges</span><span><span class="none">—</span></span><span><span class="none">—</span></span><span><span class="none">—</span></span><span><span class="none">—</span></span><span><span class="none">—</span></span><span><span class="none">—</span></span><span><span class="state good"><i></i>Held</span></span></div>
+<div class="mr"><span class="k">Set Labor Rates And Overhead</span><span class="need">Set What Work Is Costed At</span><span><span class="none">—</span></span><span><span class="none">—</span></span><span><span class="none">—</span></span><span><span class="none">—</span></span><span><span class="none">—</span></span><span><span class="none">—</span></span><span><span class="state good"><i></i>Held</span></span></div>
+<div class="mr"><span class="k">Actual Pay In Job Cost</span><span class="need">See What Work Costs + See What People Are Paid</span><span><span class="none">—</span></span><span><span class="none">—</span></span><span><span class="none">—</span></span><span><span class="none">—</span></span><span><span class="none">—</span></span><span><span class="none">—</span></span><span><span class="state good"><i></i>Held</span></span></div>
+<div class="mr"><span class="k">People's Pay</span><span class="need">See What People Are Paid</span><span><span class="none">—</span></span><span><span class="none">—</span></span><span><span class="none">—</span></span><span><span class="none">—</span></span><span><span class="none">—</span></span><span><span class="none">—</span></span><span><span class="state good"><i></i>Held</span></span></div>
+<div class="mr"><span class="k">Set People's Pay</span><span class="need">Set What People Are Paid</span><span><span class="none">—</span></span><span><span class="none">—</span></span><span><span class="none">—</span></span><span><span class="none">—</span></span><span><span class="none">—</span></span><span><span class="none">—</span></span><span><span class="state good"><i></i>Held</span></span></div>
+
+          <div class="grp"><span class="k"><svg class="i"><use href="#chevr"/></svg>Work<small>9 Codes</small></span><span></span><span class="">All</span><span class="none">—</span><span class="">9 Of 9</span><span class="">8 Of 9</span><span class="">1 Of 9</span><span class="">2 Of 9</span><span class="none">—</span></div>
+<div class="grp"><span class="k"><svg class="i"><use href="#chevr"/></svg>Money<small>8 Codes</small></span><span></span><span class="">All</span><span class="none">—</span><span class="">8 Of 8</span><span class="none">—</span><span class="">3 Of 8</span><span class="none">—</span><span class="none">—</span></div>
+<div class="grp"><span class="k"><svg class="i"><use href="#chevr"/></svg>Customers<small>2 Codes</small></span><span></span><span class="">All</span><span class="none">—</span><span class="">2 Of 2</span><span class="none">—</span><span class="">2 Of 2</span><span class="none">—</span><span class="none">—</span></div>
+<div class="grp"><span class="k"><svg class="i"><use href="#chevr"/></svg>People And Settings<small>5 Codes</small></span><span></span><span class="">All</span><span class="none">—</span><span class="">3 Of 5</span><span class="none">—</span><span class="none">—</span><span class="none">—</span><span class="none">—</span></div>
+
+        </div>
+      </article>
+      <div class="col">
+        <article class="card">
+          <header><span class="ico"><svg class="i"><use href="#lock"/></svg></span><h3>Cost And Pay</h3></header>
+          <div class="ladder in-card">
+            <div>Admins By Default<b>Not Granted</b></div>
+            <div>Held Through Roles<b>Executive</b></div>
+            <div>Granted By Name<b>1 Person</b></div>
+            <div>Revoking Exceptions<b>0</b></div>
+            <div>Employees See Own Pay<b>Off</b></div>
+            <div>Log Every View Of Pay<b>On</b></div>
+            <div>Log Every View Of Cost<b>On</b></div>
+            <div>Labor Figure In Job Cost<b>Both</b></div>
+          </div>
+          <div class="byname">
+            <div class="who"><i class="av">MH</i><b>Morgan Hale</b><small>Admin</small></div>
+            <div class="tags"><span>See What Work Costs</span><span>Set What Work Is Costed At</span><span>See What People Are Paid</span><span>Set What People Are Paid</span></div>
+          </div>
+          <div class="ffoot"><span class="grow"></span><button class="pill plain">Grant By Name</button></div>
+        </article>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="view v-job-cost">
+  <section class="shead">
+    <h1 class="hello">Job Cost</h1><span class="status"><span class="state">Company Default</span></span>
+    <div class="doors"><span class="find"><svg class="i"><use href="#search"/></svg>Find A Setting</span><button class="pill solid"><svg class="i"><use href="#plus"/></svg>Enter Rate</button></div>
+  </section>
+  <div class="sbody">
+    <div class="split wide">
+      <div class="col">
+        <article class="card">
+          <header><span class="ico"><svg class="i"><use href="#dollar"/></svg></span><h3>Rates In Force</h3><span class="end hint">Per Role</span></header>
+          <div class="body"><div class="tbl t-rates" style="padding-top:4px">
+            <div class="thead"><span>Applies To</span><span class="r">Per Hour</span><span>In Force Since</span><span>Entered By</span></div>
+            <div class="row"><span class="t">Technician</span><span class="r num">$54.00</span><span>Jan 1, 2026</span><span>Morgan Hale</span></div><div class="row"><span class="t">Quality Manager</span><span class="r num">$71.00</span><span>Jan 1, 2026</span><span>Morgan Hale</span></div><div class="row"><span class="t">Customer Service</span><span class="r num">$46.00</span><span>Jan 1, 2026</span><span>Morgan Hale</span></div><div class="row"><span class="t">Manager</span><span class="r num">$82.00</span><span>Jul 1, 2026</span><span>Morgan Hale</span></div>
+          </div></div>
+        </article>
+        <article class="card">
+          <header><span class="ico"><svg class="i"><use href="#history"/></svg></span><h3>Rate History</h3></header>
+          <div class="body"><div class="tbl t-hist" style="padding-top:4px">
+            <div class="thead"><span>Took Effect</span><span>Applies To</span><span class="r">Per Hour</span><span>Entered By</span><span>Entered</span></div>
+            <div class="row"><span>Jul 1, 2026</span><span class="t">Manager</span><span class="r num">$82.00</span><span>Morgan Hale</span><span>Jun 24, 2026</span></div><div class="row"><span>Jan 1, 2026</span><span class="t">Technician</span><span class="r num">$54.00</span><span>Morgan Hale</span><span>Dec 18, 2025</span></div><div class="row"><span>Jan 1, 2026</span><span class="t">Quality Manager</span><span class="r num">$71.00</span><span>Morgan Hale</span><span>Dec 18, 2025</span></div><div class="row"><span>Jan 1, 2026</span><span class="t">Customer Service</span><span class="r num">$46.00</span><span>Morgan Hale</span><span>Dec 18, 2025</span></div><div class="row"><span>Jan 1, 2026</span><span class="t">Manager</span><span class="r num">$79.50</span><span>Morgan Hale</span><span>Dec 18, 2025</span></div>
+          </div></div>
+        </article>
+      </div>
+      <div class="col">
+        <article class="card">
+          <header><span class="ico"><svg class="i"><use href="#calc"/></svg></span><h3>Labor Cost Rules</h3></header>
+          <div style="margin-top:10px">
+            <div class="opt"><span>Labor Figure In Job Cost</span><nav class="track sm"><a class="tab on">Both</a><a class="tab">Standard</a><a class="tab">Actual</a></nav></div>
+            <div class="opt"><span>Standard Rate Set Per</span><nav class="track sm"><a class="tab">Company</a><a class="tab on">Role</a><a class="tab">Lab</a></nav></div>
+            <div class="opt"><span>Employer Cost On Top Of Pay</span><span class="box num"><span>18.5</span><span class="hint">%</span></span></div>
+            <div class="opt"><span>Hours In A Salaried Year</span><span class="box num"><span>2080</span><span class="hint">Hours</span></span></div>
+            <div class="opt shut"><span>Cost Overtime At A Premium</span><nav class="track sm"><a class="tab on">Off</a><a class="tab">On</a></nav></div>
+          </div>
+        </article>
+        <article class="card fit">
+          <header><span class="ico"><svg class="i"><use href="#eye"/></svg></span><h3>Who Can See</h3></header>
+          <div class="ladder in-card">
+            <div>Sees Cost<b>Executive &middot; 1 By Name</b></div>
+            <div>Sets Rates And Rules<b>1 By Name</b></div>
+            <div>Admins Without A Grant<b>Refused</b></div>
+            <div>Every View Logged<b>On</b></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="view v-numbering">
+  <section class="shead">
+    <h1 class="hello">Numbering &amp; Sequences</h1><span class="status"><span class="state">Company Default</span></span>
+    <div class="doors"><span class="find"><svg class="i"><use href="#search"/></svg>Find A Setting</span></div>
+  </section>
+  <div class="sbody">
+    <article class="card fit" style="flex:none">
+      <header><span class="ico"><svg class="i"><use href="#hash"/></svg></span><h3>Sequences</h3></header>
+      <div class="body"><div class="tbl t-seq" style="padding-top:4px">
+        <div class="thead"><span>Sequence</span><span>Format</span><span>Next Number</span><span>Last Issued</span><span>Resets</span><span>Source</span></div>
+        <div class="row"><span class="t">Work Order</span><span>WO-{YYYY}-{NNNN}</span><span class="num">WO-2026-0418</span><span>WO-2026-0417</span><span>Yearly</span><span class="none">—</span></div><div class="row"><span class="t">Quote</span><span>Q-{YYYY}-{NNNN}</span><span class="num">Q-2026-0196</span><span>Q-2026-0195</span><span>Yearly</span><span class="none">—</span></div><div class="row on"><span class="t">Invoice</span><span>INV-{YYYY}-{NNNN}</span><span class="num">INV-2026-0352</span><span>INV-2026-0351</span><span>Yearly</span><span class="">Previous System</span></div><div class="row"><span class="t">Certificate</span><span>CAL-{YYYY}-{NNNNN}</span><span class="num">CAL-2026-01873</span><span>CAL-2026-01872</span><span>Yearly</span><span class="none">—</span></div><div class="row"><span class="t">Lead</span><span>L-{YYYY}-{NNNN}</span><span class="num">L-2026-0031</span><span>L-2026-0030</span><span>Yearly</span><span class="none">—</span></div>
+      </div></div>
+    </article>
+    <div class="split wide">
+      <article class="card" style="display:flex;flex-direction:column">
+        <header><span class="ico"><svg class="i"><use href="#note"/></svg></span><h3>Invoice</h3></header>
+        <div class="body" style="display:flex;flex-direction:column">
+          <div class="grid3f">
+            <div class="in"><label>Format</label><span class="box"><span>INV-{YYYY}-{NNNN}</span></span></div>
+            <div class="in"><label>Continue From</label><span class="box"><span>INV-2026-0351</span></span></div>
+            <div class="in shut"><label>Next Number</label><span class="box"><span>INV-2026-0352</span></span></div>
+          </div>
+          <div class="opt" style="margin-top:16px"><span>Resets</span><nav class="track sm"><a class="tab">Never</a><a class="tab on">Yearly</a></nav></div>
+          <div class="opt"><span>Continue From Previous System</span><nav class="track sm"><a class="tab">Off</a><a class="tab on">On</a></nav></div>
+          <div class="ffoot"><button class="pill plain">Reset</button><span class="grow"></span><button class="pill plain">Discard</button><button class="pill solid">Save</button></div>
+        </div>
+      </article>
+      <article class="card">
+        <header><span class="ico"><svg class="i"><use href="#calendar"/></svg></span><h3>Dates On Documents</h3></header>
+        <div style="margin-top:10px">
+          <div class="opt"><span>Date Format</span><nav class="track sm"><a class="tab on">01/31/2026</a><a class="tab">31/01/2026</a><a class="tab">2026-01-31</a></nav></div>
+        </div>
+      </article>
+    </div>
+  </div>
+</div>
+</main>
+<section class="reg shut" aria-label="Register">
+  <div class="tools">
+    <a><svg class="i"><use href="#mail"/></svg>Mail</a><a><svg class="i"><use href="#chat"/></svg>Chat</a><a><svg class="i"><use href="#note"/></svg>Notes</a><a><svg class="i"><use href="#calc"/></svg>Calculator</a><a><svg class="i"><use href="#clock"/></svg>Time</a><a><svg class="i"><use href="#phone"/></svg>Phone</a>
+    <span class="grow"></span>
+    <button aria-label="Expand"><svg class="i"><use href="#max"/></svg></button><button aria-label="Open"><svg class="i" style="transform:rotate(180deg)"><use href="#chev"/></svg></button>
+  </div>
+</section>
+
+<script>
+(function(){
+  var q=new URLSearchParams(location.search),root=document.documentElement;
+  root.dataset.mode=q.get('mode')==='light'?'light':'dark';
+  var mb=document.getElementById('modeBtn');if(mb)mb.onclick=function(){root.dataset.mode=root.dataset.mode==='light'?'dark':'light'};
+
+  // One accent, drawn as light: the bar and glow run through its two hue neighbours, steering clear of the red that means late.
+  var acc=(q.get('accent')||'836cf3').replace('#','');
+  if(!/^[0-9a-f]{6}$/i.test(acc))acc='836cf3';
+  var r=parseInt(acc.slice(0,2),16)/255,g=parseInt(acc.slice(2,4),16)/255,b=parseInt(acc.slice(4,6),16)/255;
+  var mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn,h=0,s=0;
+  if(d){s=d/(1-Math.abs(2*l-1));h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h*=60}
+  var red=function(x){x=((x%360)+360)%360;return x>335||x<20};
+  var sh=[-36,42];
+  if(red(h+sh[0])||red(h+sh[1]))sh=(red(h+22)||red(h+44))?[-22,-44]:[22,44];
+  var hsl=function(dh,dl){return 'hsl('+(((h+dh)%360)+360)%360+' '+Math.round(s*100)+'% '+Math.round(Math.min(l*100+dl,72))+'%)'};
+  root.style.setProperty('--accent','#'+acc);
+  root.style.setProperty('--acc-a',hsl(sh[0],4));
+  root.style.setProperty('--acc-b',hsl(sh[1],2));
+  var v=q.get('view')||'people',ok={people:'People',roles:'Roles & Permissions','job-cost':'Job Cost',numbering:'Numbering & Sequences'};
+  if(!ok[v])v='people';root.dataset.view=v;document.getElementById('crumb').textContent=ok[v];
+  var a=document.querySelectorAll('.smenu a');for(var k=0;k<a.length;k++){if(a[k].dataset.sec===v)a[k].className='on';
+    (function(el){el.onclick=function(){if(ok[el.dataset.sec]){var u=new URLSearchParams(location.search);u.set('view',el.dataset.sec);location.search=u}}})(a[k])}
+})();
+</script>
+</body>
+</html>
