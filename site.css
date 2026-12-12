@@ -1332,7 +1332,7 @@ dialog.live-zoom .live-stage iframe{position:absolute;left:0;top:0;width:1904px;
 #vision .vis-c h3 em,#vision .vis-fly h3 em,#vision .vis-built h3 em,.omni-more h3 em{font-style:normal;color:var(--vl)}
 #vision .vis-c p:not(.kick){color:var(--body);margin-top:12px}
 #vision .vis-fly,#vision .vis-built{margin-top:64px}
-#vision .vis-fly h3,#vision .vis-built h3{font-family:"ArchExpB",sans-serif;font-size:clamp(24px,3vw,34px);line-height:1.15;margin:8px 0 0;max-width:30ch}
+#vision .vis-fly>h3,#vision .vis-built>h3{font-family:"ArchExpB",sans-serif;font-size:clamp(24px,3vw,34px);line-height:1.15;margin:8px 0 0;max-width:30ch}
 #vision .vis-flow{margin-top:28px}
 #vision .vis-built .trust-grid{margin-top:28px}
 .omni-more{margin-top:56px}
