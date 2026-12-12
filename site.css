@@ -1315,7 +1315,7 @@ html.portaling body>:not(.portal):not(.warp),html.portaling body>:not(.portal):n
 .shot .frame.live-frame:focus-visible{outline:2px solid var(--vl);outline-offset:3px}
 .live-box{position:relative;width:100%;aspect-ratio:1904/895;overflow:hidden;background:var(--panel)}
 .live-box iframe{position:absolute;left:0;top:0;width:1904px;height:895px;border:0;transform-origin:0 0;pointer-events:none;background:transparent}
-dialog.live-zoom{cursor:default}
+dialog.live-zoom{cursor:default;overflow:hidden}
 dialog.live-zoom .live-stage{position:relative;overflow:hidden;border-radius:12px;box-shadow:0 40px 140px -30px rgba(131,108,243,.7),0 0 0 1px rgba(182,154,247,.35);flex:none}
 dialog.live-zoom .live-stage iframe{position:absolute;left:0;top:0;width:1904px;height:895px;border:0;transform-origin:0 0;background:#0b0a10}
 .bi-figs{list-style:none;padding:0;margin:18px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}

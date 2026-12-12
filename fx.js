@@ -434,7 +434,8 @@
     var big = dlg.querySelector('iframe'), stage = dlg.querySelector('.live-stage'), cap = dlg.querySelector('.zoom-cap'), from = null
     big.addEventListener('load', function () { setMode(big) })
     function fitBig() {
-      var s = Math.min((window.innerWidth * 0.94) / W, (window.innerHeight * 0.84) / H)
+      var cs = getComputedStyle(dlg), padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight)
+      var s = Math.min(Math.min(window.innerWidth * 0.94, window.innerWidth - padX) / W, (window.innerHeight * 0.84) / H)
       stage.style.width = (W * s) + 'px'; stage.style.height = (H * s) + 'px'; big.style.transform = 'scale(' + s + ')'
     }
     function openIt(fr) {
@@ -443,7 +444,7 @@
       big.setAttribute('data-screen', f.getAttribute('data-screen')); big.setAttribute('data-q', f.getAttribute('data-q') || '')
       big.src = url(big)
       var fc = fr.parentNode.querySelector('figcaption'); cap.textContent = fc ? fc.textContent : (fr.getAttribute('data-alt') || '')
-      fitBig(); dlg.showModal()
+      dlg.showModal(); fitBig()
     }
     window.addEventListener('resize', function () { if (dlg.open) fitBig() })
     dlg.querySelector('.portal-close').addEventListener('click', function () { dlg.close() })
