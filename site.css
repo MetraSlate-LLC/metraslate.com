@@ -1764,6 +1764,7 @@ dialog.zoom.lb{touch-action:none}
 .pcs .pc .pc-line{margin-left:auto;margin-right:auto;text-align:center}
 .pcs .pc .pc-shot{width:100%}
 .pcs .pc .pc-go,.pcs .pc:not(.pc-lead) .pc-go{align-self:center;justify-self:center;justify-content:center;text-align:center;gap:.6em}
-.pcs .pc:not(.pc-lead) .pc-go{align-self:stretch}
+.pcs .pc:not(.pc-lead) .pc-go{align-self:center;min-height:0}
+.pcs .pc .pc-logo > span{justify-content:center;margin-left:auto;margin-right:auto}
 html{scroll-padding-top:88px}
 main [id]{scroll-margin-top:88px}
