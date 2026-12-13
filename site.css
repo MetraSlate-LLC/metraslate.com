@@ -1857,3 +1857,11 @@ main [id]{scroll-margin-top:88px}
   .open .feat-tabs .rtabs[role=tablist]{flex-wrap:wrap;justify-content:center;overflow:visible;margin-right:0;padding-right:0}
 }
 .open .os#take-part .kick,.open .os#take-part h2,.open .os#platform .kick,.open .os#platform h2,.open .os#products .kick,.open .os#products h2{text-align:center;margin-left:auto;margin-right:auto}
+/* Hero copy centered on every product page, captions centered everywhere */
+.open .ph-copy{text-align:center}
+.open .ph-copy > *{margin-left:auto;margin-right:auto}
+.open .ph-copy .section-logo{display:flex;justify-content:center}
+.open .ph-copy .cta-row{justify-content:center}
+.open .ph-copy h2,.open .ph-copy .sub,.open .ph-copy p{margin-left:auto;margin-right:auto}
+.open figcaption{text-align:center}
+.open .os-block > .shot{max-width:1160px;margin:40px auto 0}
