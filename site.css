@@ -1721,3 +1721,12 @@ html.has-portal .home-wl{display:none}
   #platform .bento .bt .bt-go{margin:-10px 24px 24px}
   #platform .bento .bt .bt-int{margin-left:24px;margin-right:24px}
 }
+@media (min-width:761px) and (max-width:1099px){
+  #platform .bento .bt-fin{grid-column:span 1;justify-content:center}
+}
+#take-part .tp-survey{display:flex;flex-direction:column;gap:10px}
+@media (max-width:1099px){#take-part .tp-wl .btn,#take-part .tp-survey .btn{margin-top:8px}}
+.more-grid{align-items:stretch}
+details.more:not([open]){display:flex;flex-direction:column}
+details.more:not([open]) > summary{flex:1}
+details.more:not([open]) > summary .more-btn{margin-top:auto}
