@@ -1170,6 +1170,15 @@ html.portaling body>:not(.portal):not(.warp),html.portaling body>:not(.portal):n
 .nav-end .btn{padding:9px 16px;font-size:14px;letter-spacing:0;border-radius:9px}
 @media (max-width:620px){.btn{font-size:15px}.btn-lg{padding:15px 24px}}
 @media (prefers-reduced-motion:reduce){.btn,.btn:hover,.btn:active{transform:none}}
+
+/* Dec 13: honeycomb parallax on the compositor (no stutter on fast scroll). fx.js sets the iteration count to the page's drift in rows. */
+@keyframes hc-par{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,-116px,0)}}
+.hc-bg canvas.par{bottom:auto;animation:hc-par 1s linear both;animation-timeline:scroll(root block);will-change:transform}
+.hc-bg{overflow:hidden}
+.hc-bg.gl::after{display:block;z-index:1;background:radial-gradient(111.1% 83.3% at 50% 30%, rgba(0,0,0,0.0) 18.0%, rgba(0,0,0,0.053) 26.2%, rgba(0,0,0,0.189) 34.4%, rgba(0,0,0,0.37) 42.6%, rgba(0,0,0,0.557) 50.8%, rgba(0,0,0,0.72) 59.0%, rgba(0,0,0,0.841) 67.2%, rgba(0,0,0,0.915) 75.4%, rgba(0,0,0,0.95) 83.6%, rgba(0,0,0,0.959) 91.8%, rgba(0,0,0,0.96) 100.0%, rgba(0,0,0,.96) 100%);transition:opacity .44s cubic-bezier(.2,.7,.2,1)}
+[data-theme=light] .hc-bg.gl::after{background:radial-gradient(111.1% 83.3% at 50% 30%, rgba(246,246,248,0.0) 18.0%, rgba(246,246,248,0.053) 26.2%, rgba(246,246,248,0.189) 34.4%, rgba(246,246,248,0.37) 42.6%, rgba(246,246,248,0.557) 50.8%, rgba(246,246,248,0.72) 59.0%, rgba(246,246,248,0.841) 67.2%, rgba(246,246,248,0.915) 75.4%, rgba(246,246,248,0.95) 83.6%, rgba(246,246,248,0.959) 91.8%, rgba(246,246,248,0.96) 100.0%, rgba(246,246,248,.96) 100%)}
+.hc-bg.gl.portal::after{opacity:.35}
+@media (prefers-reduced-motion:reduce){.hc-bg canvas.par{animation:none}}
 /* ===== Pages: where you are, the next product, and the arrival ===== */
 .nav-links > a[aria-current="page"],.nav-prod-btn.is-here{color:var(--ink)}
 .nav-links > a[aria-current="page"]{position:relative}

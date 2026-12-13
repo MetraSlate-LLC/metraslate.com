@@ -115,7 +115,7 @@
     var VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'
     var FS = [
       'precision highp float;',
-      'uniform vec2 uRes;uniform float uT,uDpr,uScroll,uLight,uPortal,uRipT;uniform vec2 uMouse,uPO,uRipO;',
+      'uniform vec2 uRes;uniform float uT,uDpr,uScroll,uBase,uLight,uPortal,uRipT;uniform vec2 uMouse,uPO,uRipO;',
       'float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}',
       // flat-top hex cell: returns local coords (gv) and cell id; inradius 0.5
       'vec4 hexc(vec2 uv){uv=uv.yx;vec2 r=vec2(1.,1.7320508),h=r*.5;vec2 a=mod(uv,r)-h,b=mod(uv-h,r)-h;vec2 g=dot(a,a)<dot(b,b)?a:b;return vec4(g.yx,(uv-g).yx);}',
@@ -125,10 +125,10 @@
       ' float S=116.*uDpr;',                                   // cell height in device px
       ' float e=uPortal*uPortal*(3.-2.*uPortal);',
       ' vec2 q=uPO+(f-uPO)/(1.+e*5.);',                      // portal: fly into the cells
-      ' q.y+=uScroll*.35*uDpr;',                             // parallax: grid drifts slower than the page
+      ' q.y+=uBase;',                                         // whole rows of parallax; the compositor slides the canvas for the rest
       ' vec4 H=hexc(q/S);vec2 g=H.xy,id=H.zw;',
       ' float dp=(.5-hexd(g))*S;',                           // distance to the cell edge, device px
-      ' vec2 cpx=id*S-vec2(0.,uScroll*.35*uDpr);',          // cell centre on screen (pre-portal)
+      ' vec2 cpx=id*S-vec2(0.,uBase);',                      // cell centre in canvas px (pre-portal)
       ' float hs=h21(floor(id/vec2(.8660254,.5)+.5)*vec2(.13,.07));',
       ' float th=atan(g.y,g.x);',
       ' float sh=.65*cos(2.*th+.6+hs*2.)+.35*cos(6.*th);',   // brushed metal
@@ -156,10 +156,7 @@
       ' cl=mix(cl,VL,core*(.22+.4*min(lift,2.)));',
       ' cl=mix(cl,VL,glow*lift*.16+sp*.05+L*.05+wv*.02+rp*.08+pr*.1);',
       ' vec3 c=mix(cd,cl,uLight);',
-      // fade toward the page colour at the edges
-      ' vec2 u=f/uRes;float v=smoothstep(1.,.18,length((u-vec2(.5,.3))*vec2(.9,1.2)));',
-      ' vec3 bg=mix(vec3(0.),vec3(.965,.965,.973),uLight);',
-      ' c=mix(bg,c,clamp(mix(.04,1.,v*v)+pr*.6,0.,1.));',
+      // the fade toward the page colour at the edges is a fixed CSS layer over the canvas (.hc-bg.gl::after), so it never slides with the grid
       ' gl_FragColor=vec4(c,1.);',
       '}'
     ].join('\n')
@@ -169,31 +166,42 @@
     var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b)
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
     var loc = gl.getAttribLocation(pg, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
-    var U = {}; ['uRes', 'uT', 'uDpr', 'uScroll', 'uLight', 'uPortal', 'uRipT', 'uMouse', 'uPO', 'uRipO'].forEach(function (n) { U[n] = gl.getUniformLocation(pg, n) })
+    var U = {}; ['uRes', 'uT', 'uDpr', 'uScroll', 'uBase', 'uLight', 'uPortal', 'uRipT', 'uMouse', 'uPO', 'uRipO'].forEach(function (n) { U[n] = gl.getUniformLocation(pg, n) })
     cv.setAttribute('aria-hidden', 'true'); hc.appendChild(cv); hc.classList.add('gl')
+    // Parallax runs on the compositor: a scroll-linked CSS animation slides the canvas up by whole grid rows (P px, the grid's
+    // vertical period), and the shader shifts by whole rows only, so nothing about the motion waits on JavaScript or a redraw.
+    var P = 116, PAR = 0.35
+    var para = !still && window.CSS && CSS.supports && CSS.supports('animation-timeline', 'scroll()')
     var dpr = 1, W = 0, Hh = 0
-    function size() {
-      dpr = Math.min(window.devicePixelRatio || 1, innerWidth < 700 ? 2 : 1.5)
-      W = Math.round(innerWidth * dpr); Hh = Math.round(innerHeight * dpr)
-      cv.width = W; cv.height = Hh; gl.viewport(0, 0, W, Hh)
+    function reach() { // how many rows the grid drifts over the whole page
+      var max = Math.max(0, document.documentElement.scrollHeight - innerHeight)
+      cv.style.animationIterationCount = String(Math.max(0.001, max * PAR / P))
     }
+    function size() {
+      dpr = Math.min(window.devicePixelRatio || 1, innerWidth < 700 ? 1.5 : 1.25)
+      var h = innerHeight + (para ? P : 0)
+      W = Math.round(innerWidth * dpr); Hh = Math.round(h * dpr)
+      cv.width = W; cv.height = Hh; cv.style.height = h + 'px'; gl.viewport(0, 0, W, Hh)
+      if (para) reach()
+    }
+    if (para) { cv.classList.add('par'); new ResizeObserver(reach).observe(document.body) }
     size()
     var mx = -9999, my = -9999, tmx = -9999, tmy = -9999, light = root.dataset.theme === 'light' ? 1 : 0
     var portal = 0, pTarget = 0, pFrom = 0, pT0 = 0, po = [0, 0], ripT = 0, ripO = [0, 0], t0 = performance.now(), running = true, raf = 0
-    window.addEventListener('pointermove', function (e) { tmx = e.clientX * dpr; tmy = e.clientY * dpr; if (mx < -9000) { mx = tmx; my = tmy } }, { passive: true })
+    window.addEventListener('pointermove', function (e) { tmx = e.clientX * dpr; tmy = e.clientY; if (mx < -9000) { mx = tmx; my = tmy } }, { passive: true })
     document.addEventListener('pointerleave', function () { tmx = tmy = -9999 })
-    // a light also drifts over the cells as you scroll on a phone
-    var lastY = scrollY
     function frame(now) {
       raf = 0
       var t = still ? 4 : (now - t0) / 1000
       var lt = root.dataset.theme === 'light' ? 1 : 0; light += (lt - light) * 0.15
-      if (tmx < -9000) { mx += (-9999 - mx) * 0.05 } else { mx += (tmx - mx) * 0.12; my += (tmy - my) * 0.12 }
+      var off = para ? scrollY * PAR : 0, base = Math.floor(off / P) * P, frac = off - base
+      var ty = tmy < -9000 ? tmy : (tmy + frac) * dpr // pointer in canvas px: the canvas sits frac px above the viewport top
+      if (tmx < -9000) { mx += (-9999 - mx) * 0.05 } else { mx += (tmx - mx) * 0.12; my += (ty - my) * 0.12 }
       // a timed ease in and out, so the cells settle on time instead of creeping back for a second
       if (portal !== pTarget) { var k = still ? 1 : Math.min(1, (now - pT0) / 440); k = 1 - Math.pow(1 - k, 3); portal = k >= 1 ? pTarget : pFrom + (pTarget - pFrom) * k }
       if (ripT > 0) { ripT += 1 / 60 / 1.4; if (ripT >= 1) ripT = 0 }
       gl.uniform2f(U.uRes, W, Hh); gl.uniform1f(U.uT, t); gl.uniform1f(U.uDpr, dpr)
-      gl.uniform1f(U.uScroll, still ? 0 : scrollY); gl.uniform1f(U.uLight, light)
+      gl.uniform1f(U.uScroll, still ? 0 : scrollY); gl.uniform1f(U.uBase, base * dpr); gl.uniform1f(U.uLight, light)
       gl.uniform1f(U.uPortal, portal); gl.uniform1f(U.uRipT, ripT)
       gl.uniform2f(U.uMouse, mx, my); gl.uniform2f(U.uPO, po[0], po[1]); gl.uniform2f(U.uRipO, ripO[0], ripO[1])
       gl.drawArrays(gl.TRIANGLES, 0, 3)
@@ -201,11 +209,10 @@
     }
     function kick() { if (!raf && running) raf = requestAnimationFrame(frame) }
     window.addEventListener('resize', function () { size(); kick() })
-    window.addEventListener('scroll', function () { if (still) return; lastY = scrollY }, { passive: true })
     document.addEventListener('visibilitychange', function () { running = !document.hidden; if (running) kick() })
     new MutationObserver(kick).observe(root, { attributes: true, attributeFilter: ['data-theme'] })
     FX.ripple = function (x, y) { if (still) return; ripO = [x * dpr, y * dpr]; ripT = 0.0001; kick() }
-    FX.portal = function (on, x, y) { if (x != null) po = [x * dpr, y * dpr]; var t = on ? 1 : 0; if (t !== pTarget) { pFrom = portal; pTarget = t; pT0 = performance.now() } kick() }
+    FX.portal = function (on, x, y) { hc.classList.toggle('portal', !!on); if (x != null) po = [x * dpr, y * dpr]; var t = on ? 1 : 0; if (t !== pTarget) { pFrom = portal; pTarget = t; pT0 = performance.now() } kick() }
     kick()
   })()
 
