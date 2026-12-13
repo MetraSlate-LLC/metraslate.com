@@ -1681,7 +1681,7 @@ html.has-portal .home-wl{display:none}
 #platform .bento .bt-shot{margin:0 24px 24px;border:1px solid var(--line-2);border-radius:12px;aspect-ratio:auto;min-height:0;align-self:start}
 #platform .bento .bt-shot::after{display:none}
 #platform .bento .bt-shot img{height:auto;object-fit:contain;display:block}
-@media (min-width:761px){#platform .bento .bt-w:not(.bt-fin) .bt-shot{margin:28px 28px 28px 0;aspect-ratio:auto;min-height:0;align-self:center}}
+@media (min-width:1100px){#platform .bento .bt-w:not(.bt-fin) .bt-shot{margin:28px 28px 28px 0;aspect-ratio:auto;min-height:0;align-self:center}}
 @media (max-width:760px){#platform .bento .bt-shot{margin:0 18px 18px}}
 
 /* Dec 13: Take part lines up on the same left edge and inner padding as the platform cards above it */
@@ -1704,3 +1704,20 @@ html.has-portal .home-wl{display:none}
 
 /* Dec 13: MetraSocial on a phone hides the desktop picture, so its empty slot takes no room above the next line */
 @media (max-width:860px){#metrasocial .ph-vis{display:none}#metrasocial .ph-more{margin-top:28px}}
+
+/* Dec 13: home product cards. Each wordmark scales to its own card, so no product name is cut off at tablet width,
+   and the card buttons share one width and height when the name wraps */
+.pc{container-type:inline-size}
+.pc .logo-ml .asset-word{font-size:clamp(13px,calc((100cqi - 104px) / 12.6),30px)}
+.pc .logo-ms .asset-word{font-size:clamp(13px,calc((100cqi - 120px) / 10.4),30px)}
+.pc .logo-ml img.hexmark{width:clamp(78px,24cqi,116px);height:auto;aspect-ratio:1;margin:-18px -14px -18px -18px}
+.pc .logo-ms img,.pc .logo-ms .ms-mark{height:clamp(40px,13cqi,58px)}
+@media (min-width:760px) and (max-width:1099px){
+  .pc:not(.pc-lead) .pc-go{align-self:stretch;justify-content:space-between;min-height:62px;text-align:left}
+}
+/* Dec 13: tablet width. Platform tiles keep one left edge for title, text, link and picture */
+@media (min-width:761px) and (max-width:1099px){
+  #platform .bento .bt-shot{margin:0 24px 24px}
+  #platform .bento .bt .bt-go{margin:-10px 24px 24px}
+  #platform .bento .bt .bt-int{margin-left:24px;margin-right:24px}
+}
