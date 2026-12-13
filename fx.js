@@ -2,6 +2,99 @@
 // the scroll-driven screen story and zoomable screenshots.
 (function () {
   var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  /* ---------- Full-size viewer: every screen opens here; pinch, drag, double-tap or scroll to zoom inside it, never the page ---------- */
+  var ZOOM = (function () {
+    if (!window.HTMLDialogElement) return null
+    var coarse = matchMedia('(pointer:coarse)').matches
+    var dlg = document.createElement('dialog'); dlg.className = 'zoom lb'
+    dlg.innerHTML = '<button class="portal-close" type="button" aria-label="Close the full-size screen"><span aria-hidden="true">×</span></button>' +
+      '<div class="lb-view"><div class="lb-stage"></div></div><p class="zoom-cap"></p><p class="lb-hint">' + (coarse ? 'Pinch or double-tap to zoom' : 'Scroll or double-click to zoom') + '</p>'
+    document.body.appendChild(dlg)
+    var view = dlg.querySelector('.lb-view'), stage = dlg.querySelector('.lb-stage'), cap = dlg.querySelector('.zoom-cap')
+    var W = 1600, H = 900, fit = 1, z = 1, tx = 0, ty = 0, from = null, pts = {}, g = null, lastTap = 0, tapT = 0, MAX = 6
+    function n() { return Object.keys(pts).length }
+    function list() { return Object.keys(pts).map(function (k) { return pts[k] }) }
+    function clamp() {
+      z = Math.max(1, Math.min(MAX, z))
+      var mx = Math.max(0, (W * fit * z - view.clientWidth) / 2), my = Math.max(0, (H * fit * z - view.clientHeight) / 2)
+      tx = Math.max(-mx, Math.min(mx, tx)); ty = Math.max(-my, Math.min(my, ty))
+    }
+    function apply() {
+      stage.style.transform = 'translate(-50%,-50%) translate(' + tx + 'px,' + ty + 'px) scale(' + (fit * z) + ')'
+      dlg.classList.toggle('zoomed', z > 1.01)
+    }
+    function layout() { fit = Math.min(view.clientWidth / W, view.clientHeight / H) || 1; clamp(); apply() }
+    function zoomAt(z2, cx, cy) {
+      z2 = Math.max(1, Math.min(MAX, z2))
+      var r = view.getBoundingClientRect(), px = cx - (r.left + r.width / 2), py = cy - (r.top + r.height / 2), k = z2 / z
+      tx = px - (px - tx) * k; ty = py - (py - ty) * k; z = z2; clamp(); apply()
+    }
+    function reset() { z = 1; tx = 0; ty = 0; apply() }
+    function onImage(x, y) { var r = stage.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom }
+    function begin() {
+      var a = list()
+      if (a.length >= 2) g = { pinch: true, d: Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) || 1, mx: (a[0].x + a[1].x) / 2, my: (a[0].y + a[1].y) / 2, z: z, tx: tx, ty: ty, moved: true }
+      else if (a.length === 1) g = { x: a[0].x, y: a[0].y, tx: tx, ty: ty, moved: g ? g.moved : false }
+    }
+    view.addEventListener('pointerdown', function (e) {
+      if (e.button > 0) return
+      try { view.setPointerCapture(e.pointerId) } catch (x) {}
+      if (!n()) g = null
+      pts[e.pointerId] = { x: e.clientX, y: e.clientY }; begin()
+    })
+    view.addEventListener('pointermove', function (e) {
+      if (!pts[e.pointerId] || !g) return
+      pts[e.pointerId] = { x: e.clientX, y: e.clientY }
+      var a = list()
+      if (g.pinch && a.length >= 2) {
+        var d = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y), mx = (a[0].x + a[1].x) / 2, my = (a[0].y + a[1].y) / 2
+        z = g.z; tx = g.tx; ty = g.ty; zoomAt(g.z * d / g.d, g.mx, g.my)
+        tx += mx - g.mx; ty += my - g.my; clamp(); apply()
+      } else if (!g.pinch) {
+        var dx = e.clientX - g.x, dy = e.clientY - g.y
+        if (Math.abs(dx) + Math.abs(dy) > 8) g.moved = true
+        if (z > 1.01) { tx = g.tx + dx; ty = g.ty + dy; clamp(); apply() }
+      }
+    })
+    function up(e) {
+      if (!pts[e.pointerId]) return
+      delete pts[e.pointerId]
+      if (n()) { var was = g; begin(); if (g) g.moved = true; return }
+      var tap = g && !g.pinch && !g.moved; g = null
+      if (!tap || e.type === 'pointercancel') return
+      var x = e.clientX, y = e.clientY, now = Date.now()
+      if (now - lastTap < 320) { lastTap = 0; clearTimeout(tapT); if (z > 1.01) reset(); else zoomAt(2.5, x, y); return }
+      lastTap = now
+      if (!onImage(x, y) && z <= 1.01) tapT = setTimeout(close, 320)
+    }
+    view.addEventListener('pointerup', up); view.addEventListener('pointercancel', up)
+    view.addEventListener('wheel', function (e) { e.preventDefault(); zoomAt(z * Math.exp(-e.deltaY * 0.0018), e.clientX, e.clientY) }, { passive: false })
+    view.addEventListener('dblclick', function (e) { e.preventDefault() })
+    function close() { if (dlg.open) dlg.close() }
+    dlg.querySelector('.portal-close').addEventListener('click', close)
+    dlg.addEventListener('click', function (e) { if (e.target === dlg || e.target === cap) close() })
+    dlg.addEventListener('cancel', function (e) { e.preventDefault(); close() })
+    dlg.addEventListener('close', function () { stage.innerHTML = ''; pts = {}; g = null; if (from) from.focus({ preventScroll: true }) })
+    window.addEventListener('resize', function () { if (dlg.open) layout() })
+    return {
+      open: function (o) {
+        from = o.from || null; W = o.w || 1600; H = o.h || 900
+        stage.style.width = W + 'px'; stage.style.height = H + 'px'
+        stage.innerHTML = ''
+        if (o.frame) { var f = document.createElement('iframe'); f.title = o.alt || ''; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true'); f.src = o.frame; stage.appendChild(f) }
+        else {
+          var im = document.createElement('img'); im.alt = o.alt || ''; im.draggable = false
+          im.onload = function () { if (im.naturalWidth && (Math.abs(im.naturalWidth / im.naturalHeight - W / H) > .01)) { W = im.naturalWidth; H = im.naturalHeight; stage.style.width = W + 'px'; stage.style.height = H + 'px'; layout() } }
+          im.src = o.src; stage.appendChild(im)
+        }
+        cap.textContent = o.cap || ''
+        z = 1; tx = 0; ty = 0
+        dlg.showModal(); layout()
+        if (!still) dlg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' })
+      }
+    }
+  })()
   var root = document.documentElement
   var FX = window.MSFX = { ripple: function () {}, portal: function () {} }
 
@@ -340,37 +433,26 @@
         fr.addEventListener('pointerleave', function () { fr.style.setProperty('--rx', '0deg'); fr.style.setProperty('--ry', '0deg') })
       }
     })
-    if (!window.HTMLDialogElement) return
-    var box = document.createElement('dialog'); box.className = 'zoom'
-    box.innerHTML = '<button class="portal-close" type="button" aria-label="Close the full-size screen"><span aria-hidden="true">×</span></button><img alt=""><p class="zoom-cap"></p>'
-    document.body.appendChild(box)
-    var big = box.querySelector('img'), cap = box.querySelector('.zoom-cap'), from = null
     function visibleImg(fr) { var ims = fr.querySelectorAll('img'); for (var i = 0; i < ims.length; i++) if (ims[i].offsetParent !== null) return ims[i]; return ims[0] }
     document.querySelectorAll('.shot .frame:not(.live-frame)').forEach(function (fr) {
       if (!fr.closest('.story-stage')) { fr.setAttribute('tabindex', '0'); fr.setAttribute('role', 'button') }
-      var im0 = visibleImg(fr); fr.setAttribute('aria-label', 'Open full size: ' + (im0 ? im0.alt : 'screen'))
+      var im0 = visibleImg(fr), lf = fr.querySelector('.li-box iframe')
+      fr.setAttribute('aria-label', 'Open full size: ' + (im0 ? im0.alt : lf ? lf.title : 'screen'))
+      fr.style.cursor = 'zoom-in'
       function openIt() {
-        var im = visibleImg(fr); if (!im) return
-        from = fr
-        big.src = (im.currentSrc || im.src).replace(/-900\.webp$/, '-1600.webp'); big.alt = im.alt
-        var fc = fr.parentNode.querySelector('figcaption'); cap.textContent = fc ? fc.textContent : im.alt
-        box.showModal()
-        if (!still) {
-          var a = im.getBoundingClientRect()
-          requestAnimationFrame(function () {
-            var b = big.getBoundingClientRect(); if (!b.width) return
-            var sx = a.width / b.width, dx = a.left - b.left, dy = a.top - b.top
-            big.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + sx + ')' }, { transform: 'none' }], { duration: 480, easing: 'cubic-bezier(.2,.7,.2,1)' })
-            box.animate([{ backgroundColor: 'rgba(0,0,0,0)' }, { backgroundColor: 'rgba(0,0,0,.82)' }], { duration: 360, fill: 'both' })
-          })
+        if (!ZOOM) return
+        var fc = fr.parentNode.querySelector('figcaption'), box = fr.querySelector('.li-box')
+        if (box && lf) {
+          ZOOM.open({ frame: lf.getAttribute('data-src') + '?mode=' + (document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark'),
+            w: +box.getAttribute('data-w') || 1600, h: +box.getAttribute('data-h') || 900, alt: lf.title, cap: fc ? fc.textContent : lf.title, from: fr })
+          return
         }
+        var im = visibleImg(fr); if (!im) return
+        ZOOM.open({ src: (im.currentSrc || im.src).replace(/-900\.webp$/, '-1600.webp'), w: im.naturalWidth || 1600, h: im.naturalHeight || 900, alt: im.alt, cap: fc ? fc.textContent : im.alt, from: fr, fromImg: im })
       }
       fr.addEventListener('click', openIt)
       fr.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openIt() } })
     })
-    function closeIt() { box.close(); if (from) from.focus({ preventScroll: true }) }
-    box.addEventListener('click', closeIt)
-    box.addEventListener('cancel', function (e) { e.preventDefault(); closeIt() })
   })()
 
   /* ---------- 6. Counters count up, logos assemble as they arrive ---------- */
@@ -431,6 +513,7 @@
       from = fr
       var fc = fr.parentNode.querySelector('figcaption'); cap.textContent = fc ? fc.textContent : (fr.getAttribute('data-alt') || '')
       dlg.classList.toggle('still', touch)
+      if (touch && ZOOM) { ZOOM.open({ src: fr.getAttribute('data-poster') + '-' + theme() + '.webp?v=1', w: W, h: H, alt: fr.getAttribute('data-alt') || '', cap: cap.textContent, from: fr }); return }
       if (touch) { poster.alt = fr.getAttribute('data-alt') || ''; poster.src = fr.getAttribute('data-poster') + '-' + theme() + '.webp?v=1'; dlg.showModal() }
       else { big.title = fr.getAttribute('data-alt') || ''; big.src = url(fr); dlg.showModal(); fitBig() }
     }

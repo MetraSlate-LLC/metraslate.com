@@ -1737,3 +1737,13 @@ details.more:not([open]) > summary .more-btn{margin-top:auto}
 .mla-src{bottom:auto;top:12px;left:12px;right:auto}
 @media (min-width:761px){.more-grid > details.more:not([open]):last-child:nth-child(odd){grid-column:1/-1}}
 @media (max-width:900px){.band:not(.band-cta){gap:10px}.band:not(.band-cta) > p{flex:none}}
+/* Full-size viewer: zoom happens inside it, never on the page */
+dialog.zoom.lb{cursor:default;overscroll-behavior:contain;padding:clamp(60px,8vh,76px) clamp(8px,3vw,40px) 14px;gap:10px;justify-content:flex-start}
+dialog.lb .lb-view{position:relative;flex:1 1 auto;width:100%;min-height:0;overflow:hidden;touch-action:none;cursor:zoom-in;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+dialog.lb.zoomed .lb-view{cursor:grab}
+dialog.lb.zoomed .lb-view:active{cursor:grabbing}
+dialog.lb .lb-stage{position:absolute;left:50%;top:50%;transform-origin:50% 50%;overflow:hidden;background:var(--bg);box-shadow:0 0 0 2px rgba(182,154,247,.4);will-change:transform}
+dialog.lb .lb-stage img,dialog.lb .lb-stage iframe{display:block;width:100%;height:100%;max-width:none;max-height:none;border:0;border-radius:0;box-shadow:none;pointer-events:none}
+dialog.lb .zoom-cap{margin:0;flex:none}
+dialog.lb .lb-hint{margin:0;flex:none;font-size:12px;color:#8f8a99}
+dialog.lb.zoomed .lb-hint{visibility:hidden}
