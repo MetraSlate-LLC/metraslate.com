@@ -1768,3 +1768,85 @@ dialog.zoom.lb{touch-action:none}
 .pcs .pc .pc-logo > span{justify-content:center;margin-left:auto;margin-right:auto}
 html{scroll-padding-top:88px}
 main [id]{scroll-margin-top:88px}
+
+/* ===== Dec 13 open layout: no boxed cards, everything centered on the honeycomb ===== */
+.open .os{padding:clamp(64px,9vw,120px) 0;position:relative}
+.open .os-wrap{text-align:center;max-width:1240px}
+.open .os .kick,.open .os-block .kick{display:block;text-align:center;margin:0 auto 14px}
+.open .os h2,.open .os-block h2{max-width:22ch;margin:0 auto;text-align:center;font-size:clamp(30px,4.6vw,52px);line-height:1.08}
+.open .os h2 em,.open .os-block h2 em{display:block}
+.open .os-lede{max-width:680px;margin:22px auto 0;color:var(--body);font-size:clamp(17px,1.6vw,19.5px);line-height:1.6;text-align:center}
+.open .os-shot{max-width:1160px;margin:40px auto 0}
+.open .os-shot figcaption{text-align:center;margin-top:12px;color:var(--mut);font-size:13.5px}
+.open .os-link{display:inline-flex;gap:.5em;align-items:center;margin-top:18px;color:var(--vl);font-weight:600;text-decoration:none}
+.open .os-link:hover{text-decoration:underline;text-underline-offset:4px}
+
+/* tabs that swap the screen */
+.open .os-tabs{margin-top:44px}
+.open .os-tabs .rtabs{justify-content:center;margin:0 auto 34px;max-width:980px}
+.open .os-panel{max-width:1160px;margin:0 auto}
+.open .os-panel > h3{font-size:clamp(22px,2.6vw,30px);line-height:1.2;max-width:26ch;margin:0 auto}
+.open .os-panel > p{max-width:680px;margin:14px auto 0;color:var(--body);font-size:17px;line-height:1.6}
+.open .os-tabs.js-tabs .os-panel[data-hidden]{display:none}
+.open .os-tabs.js-tabs .os-panel{animation:osIn .45s cubic-bezier(.2,.7,.2,1)}
+@keyframes osIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.open .os-tabs.js-tabs .os-panel{animation:none}}
+@media (max-width:560px){
+  .open .os-tabs .rtabs{justify-content:flex-start;margin-left:-20px;margin-right:-20px;padding:0 20px 4px;scroll-snap-type:x proximity}
+  .open .os-tabs .rtabs button{scroll-snap-align:start}
+}
+
+/* Read more, opened inline */
+.open .rm{margin:26px auto 0;max-width:1000px}
+.open .rm > summary{list-style:none;display:inline-flex;align-items:center;gap:.5em;cursor:pointer;color:var(--vl);font-weight:600;font-size:16px;padding:10px 4px;border-radius:8px}
+.open .rm > summary::-webkit-details-marker{display:none}
+.open .rm > summary:focus-visible{outline:2px solid var(--v);outline-offset:3px}
+.open .rm:not([open]) .rm-c,.open .rm[open] .rm-o{display:none}
+.open .rm-chev{transition:transform .25s}
+.open .rm[open] .rm-chev{transform:rotate(180deg)}
+.open .rm-body{margin-top:18px;text-align:center}
+.open .rm-body > p{max-width:680px;margin:0 auto 16px;color:var(--body);line-height:1.6}
+.open .rm-list{list-style:none;padding:0;margin:0 auto;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 26px;max-width:760px}
+.open .rm-list li{color:var(--body)}
+.open .rm-list li::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--v);margin-right:10px;vertical-align:middle}
+.open .rm-shots{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:8px}
+.open .rm-shots .os-shot{margin-top:16px}
+.open .rm-h{margin:40px auto 12px;font-size:24px}
+@media (max-width:760px){.open .rm-shots{grid-template-columns:1fr}}
+
+/* home: the product lineup */
+.open .os-prod{margin:72px auto 0;max-width:1160px;display:flex;flex-direction:column;align-items:center}
+.open .os-prod > p{max-width:640px;margin:18px auto 0;color:var(--body);font-size:17px;line-height:1.6}
+.open .os-prod .os-shot{width:100%;margin-top:30px}
+.open .os-plogo{display:flex;justify-content:center;align-items:center;min-height:64px;text-decoration:none;color:inherit}
+.open .os-plogo > span{margin:0 auto}
+.open .os-plogo .logo-standard img{width:300px;margin:0}
+.open .os-two{display:grid;grid-template-columns:1fr 1fr;gap:64px;margin:0 auto;max-width:1160px}
+.open .os-two .os-prod{margin-top:96px}
+@media (max-width:900px){.open .os-two{grid-template-columns:1fr;gap:0}.open .os-two .os-prod{margin-top:72px}}
+@media (max-width:560px){.open .os-plogo .logo-standard img{width:240px}}
+
+/* calls to action, open */
+.open .os-cta{justify-content:center;margin-top:30px}
+.open .os-small{margin:22px auto 0;color:var(--mut);font-size:15px}
+.open .os-small a{color:var(--vl)}
+
+/* product pages: open blocks in place of the card grid */
+.open .os-block{max-width:1160px;margin:clamp(72px,9vw,120px) auto 0;text-align:center}
+.open .os-block .rm-body .tool-grid,.open .os-block .rm-body .pair,.open .os-block .rm-body .calc-cat{text-align:left}
+.open .os-app .os-shot{max-width:1240px}
+
+/* the same open treatment for what is left of the boxes */
+.open .band{flex-direction:column;align-items:center;text-align:center;border:0;background:none;padding:clamp(48px,7vw,80px) 0 0;margin:0 auto;gap:14px;max-width:760px}
+.open .band .t{font-size:clamp(24px,3vw,34px);white-space:normal}
+.open .band p{font-size:17px}
+.open .band > div{display:flex;flex-direction:column;align-items:center;gap:10px}
+.open .dp-band-btns{justify-content:center}
+.open .omni-steps > *,.open .trust-grid > .c,.open .pub-grid > *,.open .mini-grid > *,.open .tool-grid > .c{background:none;border:0;box-shadow:none;text-align:center}
+.open .mini-grid > * .frame,.open .tool-grid > .c .frame{text-align:left}
+
+/* Asset's tabbed rows: copy over a big screen */
+.open .feat-tabs .fr{display:block;text-align:center;max-width:1160px;margin:0 auto}
+.open .feat-tabs .fr .fr-copy{max-width:700px;margin:0 auto 32px}
+.open .feat-tabs .fr .fr-copy h3 em{display:block}
+.open .feat-tabs .rtabs{justify-content:center}
