@@ -1750,3 +1750,9 @@ dialog.lb.zoomed .lb-hint{visibility:hidden}
 dialog.zoom.lb{background:rgba(6,5,10,.96);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 :root[data-theme=light] dialog.zoom.lb{background:rgba(6,5,10,.94)}
 dialog.zoom.lb{touch-action:none}
+@media (min-width:601px) and (max-width:900px){
+.ph-copy:has(> .kick + .section-logo){text-align:center}
+.ph-copy:has(> .kick + .section-logo) > h2,.ph-copy:has(> .kick + .section-logo) > .sub{margin-left:auto;margin-right:auto}
+.ph-copy:has(> .kick + .section-logo) > .cta-row{justify-content:center}
+.ph:has(.ph-copy > .kick + .section-logo) ~ .ph-more > .sub{text-align:center;margin-left:auto;margin-right:auto}
+}

@@ -24,7 +24,8 @@
 .dp-step{padding:24px;border-radius:14px;display:flex;flex-direction:column;gap:8px}
 .dp-step .n{font-family:"ArchExpS";font-size:30px;color:var(--v)}
 .dp-step p{margin:0;opacity:.85;line-height:1.5}
-@media (max-width:900px){.dp-cards,.dp-cards-2,.dp-steps{grid-template-columns:1fr}.dp-ov-cta{flex-direction:column;align-items:stretch}.dp-ov-cta .btn{justify-content:center}.dp-more{display:flex;justify-content:center}}
+@media (max-width:900px){.dp-cards{grid-template-columns:1fr}.dp-cards-2,.dp-steps{grid-template-columns:repeat(2,1fr)}.dp-more{display:flex;justify-content:center}}
+@media (max-width:600px){.dp-cards-2,.dp-steps{grid-template-columns:1fr}.dp-ov-cta{flex-direction:column;align-items:stretch}.dp-ov-cta .btn{justify-content:center}}
 .dp-form select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 18px) 52%,calc(100% - 13px) 52%;background-size:5px 5px;background-repeat:no-repeat;padding-right:36px}
 @media (min-width:901px){.dp-form{position:sticky;top:110px}}
 @media (max-width:900px){.dp-logo{display:flex;justify-content:center}.dp-copy{text-align:center}}
