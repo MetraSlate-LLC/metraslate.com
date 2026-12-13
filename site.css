@@ -1695,3 +1695,12 @@ html.has-portal .home-wl{display:none}
 .more-body > :first-child{margin-top:18px!important;padding-top:0!important}
 .more-body > :first-child > .kick:first-child,
 .more-body > :first-child > :first-child > .kick:first-child{display:none}
+
+/* Dec 13: a product headline never sits flush on the line under it */
+.ph-copy h2 + p{margin-top:18px}
+
+/* Dec 13: inside an opened card on a phone, the request diagram drops its own frame so the boxes are not nested three deep */
+@media (max-width:760px){.more-body .ml-map{padding:0;border:0;background:none;margin-top:0}}
+
+/* Dec 13: MetraSocial on a phone hides the desktop picture, so its empty slot takes no room above the next line */
+@media (max-width:860px){#metrasocial .ph-vis{display:none}#metrasocial .ph-more{margin-top:28px}}
