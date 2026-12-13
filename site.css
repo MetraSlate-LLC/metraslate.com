@@ -1850,3 +1850,10 @@ main [id]{scroll-margin-top:88px}
 .open .feat-tabs .fr .fr-copy{max-width:700px;margin:0 auto 32px}
 .open .feat-tabs .fr .fr-copy h3 em{display:block}
 .open .feat-tabs .rtabs{justify-content:center}
+/* tabs wrap onto centered rows on a phone, so every choice is visible */
+@media (max-width:560px){
+  .open .os-tabs .rtabs[role=tablist]{flex-wrap:wrap;justify-content:center;overflow:visible;margin:0 auto 28px;padding:0;gap:8px}
+  .open .os-tabs .rtabs[role=tablist] button{font-size:.88rem;padding:8px 14px}
+  .open .feat-tabs .rtabs[role=tablist]{flex-wrap:wrap;justify-content:center;overflow:visible;margin-right:0;padding-right:0}
+}
+.open .os#take-part .kick,.open .os#take-part h2,.open .os#platform .kick,.open .os#platform h2,.open .os#products .kick,.open .os#products h2{text-align:center;margin-left:auto;margin-right:auto}
