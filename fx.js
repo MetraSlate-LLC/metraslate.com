@@ -454,8 +454,14 @@
             w: +box.getAttribute('data-w') || 1600, h: +box.getAttribute('data-h') || 900, alt: lf.title, cap: fc ? fc.textContent : lf.title, from: fr })
           return
         }
+        function biggest(im) {
+          var cur = im.currentSrc || im.src, base = cur.split('/').pop().replace(/-\d+\.webp$/, ''), best = cur, bw = 0
+          var sets = [im].concat([].slice.call(im.parentNode.querySelectorAll('source')))
+          sets.forEach(function (el) { (el.srcset || '').split(',').forEach(function (c) { var m = c.trim().split(/\s+/), w = parseInt(m[1], 10) || 0; if (m[0] && m[0].indexOf(base) > -1 && w > bw) { bw = w; best = new URL(m[0], location.href).href } }) })
+          return best
+        }
         var im = visibleImg(fr); if (!im) return
-        ZOOM.open({ src: (im.currentSrc || im.src).replace(/-900\.webp$/, '-1600.webp'), w: im.naturalWidth || 1600, h: im.naturalHeight || 900, alt: im.alt, cap: fc ? fc.textContent : im.alt, from: fr, fromImg: im })
+        ZOOM.open({ src: biggest(im), w: im.naturalWidth || 1600, h: im.naturalHeight || 900, alt: im.alt, cap: fc ? fc.textContent : im.alt, from: fr, fromImg: im })
       }
       fr.addEventListener('click', openIt)
       fr.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openIt() } })
