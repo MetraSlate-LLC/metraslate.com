@@ -149,7 +149,7 @@
   var areas = [].slice.call(sec.querySelectorAll('.cap-area'))
   var narrow = window.matchMedia('(max-width:700px)').matches || document.body.classList.contains('cap-clean')
   if (narrow) areas.forEach(function (d) { d.open = false })
-  function syncFold() { var any = areas.some(function (d) { return !d.hidden && d.open && !d.closest('[hidden]') }); fold.textContent = any ? 'Collapse all' : 'Open all' }
+  function syncFold() { if (!fold) return; var any = areas.some(function (d) { return !d.hidden && d.open && !d.closest('[hidden]') }); fold.textContent = any ? 'Collapse all' : 'Open all' }
   function select(k, focus) {
     tabs.forEach(function (t) { var on = t.dataset.cap === k; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; if (on && focus) t.focus() })
     panels.forEach(function (p) { p.hidden = p.dataset.cap !== k })
@@ -163,7 +163,7 @@
     })
   })
   sec.querySelectorAll('.cap-go').forEach(function (b) { b.addEventListener('click', function () { select(b.dataset.go, true); sec.scrollIntoView({ behavior: 'smooth', block: 'start' }) }) })
-  fold.addEventListener('click', function () {
+  if (fold) fold.addEventListener('click', function () {
     var open = fold.textContent === 'Open all'
     areas.forEach(function (d) { if (!d.closest('[hidden]')) d.open = open })
     syncFold()
@@ -212,13 +212,14 @@
       else if (none) none.remove()
     })
     var total = Object.keys(per).reduce(function (a, k) { return a + per[k] }, 0)
-    hits.textContent = on ? (only && !words.length ? only.t + ': ' + total : total + (total === 1 ? ' match' : ' matches')) : ''
+    if (hits) hits.textContent = on ? (only && !words.length ? only.t + ': ' + total : total + (total === 1 ? ' match' : ' matches')) : ''
     // land on a tab that has matches when the open one has none
     var cur = tabs.filter(function (t) { return t.getAttribute('aria-selected') === 'true' })[0].dataset.cap
     if (on && !per[cur]) { var k2 = ['standard', 'asset', 'omnical'].filter(function (k) { return per[k] })[0]; if (k2) select(k2) }
     if (narrow && !on) areas.forEach(function (d) { d.open = false })
     syncFold()
   }
+  if (!q) { select('standard'); return }
   var ph = q.placeholder
   q.addEventListener('input', function () { only = null; q.placeholder = ph; clearTimeout(timer); timer = setTimeout(run, 90) })
   // platform cards open their part of the list
@@ -317,12 +318,12 @@
 })()
 
 /* has-portal: the waitlist form opens in the pop-up portal, so its section shows one button */
-(function(){
+;(function(){
   try{ if (typeof HTMLDialogElement === 'function' && document.getElementById('demo-form')) document.documentElement.classList.add('has-portal'); }catch(e){}
 })();
 
 /* links like standard.html#business-intelligence open that See more card */
-(function(){
+;(function(){
   function openFromHash(){
     var id = decodeURIComponent((location.hash || '').slice(1));
     if (!id) return;
@@ -339,7 +340,7 @@
 })();
 
 /* tabs on product pages; without script every panel shows */
-(function(){
+;(function(){
   document.querySelectorAll('.feat-tabs').forEach(function(box){
     var tabs = Array.prototype.slice.call(box.querySelectorAll('.rtabs [role=tab]'));
     var panels = Array.prototype.slice.call(box.querySelectorAll('[role=tabpanel]'));

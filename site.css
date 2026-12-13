@@ -1584,7 +1584,6 @@ main.rd .section-panel > .wrap > .more-grid,main.rd > section:first-of-type > .w
 .pc:hover::before,.pc:focus-visible::before{opacity:1}
 .pc-logo{display:block;position:relative}
 .pc-logo > span, .pc-logo img{max-width:100%}
-.pc-logo img{height:52px;width:auto;display:block}
 .pc-line{position:relative;color:var(--body);font-size:1rem;line-height:1.55;max-width:56ch}
 .pc-shot{position:relative;display:block;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--bg);
   box-shadow:0 20px 60px -30px color-mix(in srgb,var(--v) 70%,transparent)}
@@ -1605,14 +1604,12 @@ main.rd .section-panel > .wrap > .more-grid,main.rd > section:first-of-type > .w
   .pc-lead .pc-logo,.pc-lead .pc-line,.pc-lead .pc-go{grid-column:1}
   .pc-lead .pc-shot{grid-column:2;grid-row:1 / span 3}
   .pc-lead .pc-line{font-size:1.1rem}
-  .pc-lead .pc-logo img{height:68px}
   .pc:not(.pc-lead):not(.pc-new){grid-column:span 3}
   .pc-new{grid-column:span 3}
 }
 /* phones: logo, one line, one screen, one button per product */
 @media (max-width:759px){
   .pc{padding:18px;gap:12px}
-  .pc-logo img{height:44px}
   .pc-line{font-size:.95rem}
 }
 
@@ -1663,3 +1660,19 @@ details.more.flash{animation:moreflash 1.6s ease-out 1}
 html.has-portal .home-wl{display:none}
 .founder-more{margin:14px 0;background:transparent}
 .founder-more summary{padding:12px 0}
+
+.pc-logo{min-height:60px;display:flex;align-items:center}
+.pc-logo .row-logo{max-width:100%}
+.pc-logo .logo-standard img{width:260px;margin-left:-10px}
+@media (max-width:560px){.pc-logo .logo-standard img{width:220px}}
+/* platform tile links sit on the same left edge as the tile text */
+#platform .bento .bt .bt-go{order:2;margin:-14px 24px 24px;align-self:flex-start}
+#platform .bento .bt .bt-int{margin-left:24px;margin-right:24px}
+@media (min-width:1100px){
+  #platform .bento .bt-w:not(.bt-fin){grid-template-rows:auto auto 1fr}
+  #platform .bento .bt-w:not(.bt-fin) .bt-go{grid-column:1;grid-row:3}
+  #platform .bento .bt-w:not(.bt-fin) .bt-shot{grid-row:1 / span 3}
+}
+@media (max-width:1099px){#platform .bento .bt .bt-go{margin:-10px 18px 18px}#platform .bento .bt .bt-int{margin-left:18px;margin-right:18px}}
+/* phones: less empty space between sections */
+@media (max-width:759px){main .section{padding:56px 0}.pcs .pc-grid{margin-top:20px}}
