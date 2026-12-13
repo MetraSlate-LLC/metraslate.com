@@ -71,6 +71,7 @@
     view.addEventListener('pointerup', up); view.addEventListener('pointercancel', up)
     view.addEventListener('wheel', function (e) { e.preventDefault(); zoomAt(z * Math.exp(-e.deltaY * 0.0018), e.clientX, e.clientY) }, { passive: false })
     view.addEventListener('dblclick', function (e) { e.preventDefault() })
+    ;['gesturestart', 'gesturechange'].forEach(function (t) { dlg.addEventListener(t, function (e) { e.preventDefault() }) })
     function close() { if (dlg.open) dlg.close() }
     dlg.querySelector('.portal-close').addEventListener('click', close)
     dlg.addEventListener('click', function (e) { if (e.target === dlg || e.target === cap) close() })
