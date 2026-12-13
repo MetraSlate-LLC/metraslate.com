@@ -1747,3 +1747,5 @@ dialog.lb .lb-stage img,dialog.lb .lb-stage iframe{display:block;width:100%;heig
 dialog.lb .zoom-cap{margin:0;flex:none}
 dialog.lb .lb-hint{margin:0;flex:none;font-size:12px;color:#8f8a99}
 dialog.lb.zoomed .lb-hint{visibility:hidden}
+dialog.zoom.lb{background:rgba(6,5,10,.96);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+:root[data-theme=light] dialog.zoom.lb{background:rgba(6,5,10,.94)}

@@ -9,7 +9,7 @@
     var coarse = matchMedia('(pointer:coarse)').matches
     var dlg = document.createElement('dialog'); dlg.className = 'zoom lb'
     dlg.innerHTML = '<button class="portal-close" type="button" aria-label="Close the full-size screen"><span aria-hidden="true">×</span></button>' +
-      '<div class="lb-view"><div class="lb-stage"></div></div><p class="zoom-cap"></p><p class="lb-hint">' + (coarse ? 'Pinch or double-tap to zoom' : 'Scroll or double-click to zoom') + '</p>'
+      '<div class="lb-view" role="img"><div class="lb-stage"></div></div><p class="zoom-cap"></p><p class="lb-hint">' + (coarse ? 'Pinch or double-tap to zoom' : 'Scroll or double-click to zoom') + '</p>'
     document.body.appendChild(dlg)
     var view = dlg.querySelector('.lb-view'), stage = dlg.querySelector('.lb-stage'), cap = dlg.querySelector('.zoom-cap')
     var W = 1600, H = 900, fit = 1, z = 1, tx = 0, ty = 0, from = null, pts = {}, g = null, lastTap = 0, tapT = 0, MAX = 6
@@ -75,6 +75,12 @@
     dlg.querySelector('.portal-close').addEventListener('click', close)
     dlg.addEventListener('click', function (e) { if (e.target === dlg || e.target === cap) close() })
     dlg.addEventListener('cancel', function (e) { e.preventDefault(); close() })
+    dlg.addEventListener('keydown', function (e) {
+      var r = view.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2
+      if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomAt(z * 1.4, cx, cy) }
+      else if (e.key === '-' || e.key === '_') { e.preventDefault(); zoomAt(z / 1.4, cx, cy) }
+      else if (e.key === '0') { e.preventDefault(); reset() }
+    })
     dlg.addEventListener('close', function () { stage.innerHTML = ''; pts = {}; g = null; if (from) from.focus({ preventScroll: true }) })
     window.addEventListener('resize', function () { if (dlg.open) layout() })
     return {
@@ -88,7 +94,7 @@
           im.onload = function () { if (im.naturalWidth && (Math.abs(im.naturalWidth / im.naturalHeight - W / H) > .01)) { W = im.naturalWidth; H = im.naturalHeight; stage.style.width = W + 'px'; stage.style.height = H + 'px'; layout() } }
           im.src = o.src; stage.appendChild(im)
         }
-        cap.textContent = o.cap || ''
+        cap.textContent = o.cap || ''; view.setAttribute('aria-label', 'Zoomable: ' + (o.alt || 'screen'))
         z = 1; tx = 0; ty = 0
         dlg.showModal(); layout()
         if (!still) dlg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' })
