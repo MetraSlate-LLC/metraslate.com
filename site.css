@@ -1690,3 +1690,8 @@ html.has-portal .home-wl{display:none}
   #take-part .tp-card{padding:22px 18px}
   #take-part .tp-card .btn{margin-top:18px;align-self:flex-start}
 }
+
+/* Dec 13: an opened See more card starts right under its title bar, and does not repeat the label the bar already shows */
+.more-body > :first-child{margin-top:18px!important;padding-top:0!important}
+.more-body > :first-child > .kick:first-child,
+.more-body > :first-child > :first-child > .kick:first-child{display:none}
