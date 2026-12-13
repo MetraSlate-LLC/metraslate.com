@@ -1172,13 +1172,31 @@ html.portaling body>:not(.portal):not(.warp),html.portaling body>:not(.portal):n
 @media (prefers-reduced-motion:reduce){.btn,.btn:hover,.btn:active{transform:none}}
 
 /* Dec 13: honeycomb parallax on the compositor (no stutter on fast scroll). fx.js sets the iteration count to the page's drift in rows. */
-@keyframes hc-par{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,-116px,0)}}
-.hc-bg canvas.par{bottom:auto;animation:hc-par 1s linear both;animation-timeline:scroll(root block);will-change:transform}
 .hc-bg{overflow:hidden}
-.hc-bg.gl::after{display:block;z-index:1;background:radial-gradient(111.1% 83.3% at 50% 30%, rgba(0,0,0,0.0) 18.0%, rgba(0,0,0,0.053) 26.2%, rgba(0,0,0,0.189) 34.4%, rgba(0,0,0,0.37) 42.6%, rgba(0,0,0,0.557) 50.8%, rgba(0,0,0,0.72) 59.0%, rgba(0,0,0,0.841) 67.2%, rgba(0,0,0,0.915) 75.4%, rgba(0,0,0,0.95) 83.6%, rgba(0,0,0,0.959) 91.8%, rgba(0,0,0,0.96) 100.0%, rgba(0,0,0,.96) 100%);transition:opacity .44s cubic-bezier(.2,.7,.2,1)}
-[data-theme=light] .hc-bg.gl::after{background:radial-gradient(111.1% 83.3% at 50% 30%, rgba(246,246,248,0.0) 18.0%, rgba(246,246,248,0.053) 26.2%, rgba(246,246,248,0.189) 34.4%, rgba(246,246,248,0.37) 42.6%, rgba(246,246,248,0.557) 50.8%, rgba(246,246,248,0.72) 59.0%, rgba(246,246,248,0.841) 67.2%, rgba(246,246,248,0.915) 75.4%, rgba(246,246,248,0.95) 83.6%, rgba(246,246,248,0.959) 91.8%, rgba(246,246,248,0.96) 100.0%, rgba(246,246,248,.96) 100%)}
-.hc-bg.gl.portal::after{opacity:.35}
-@media (prefers-reduced-motion:reduce){.hc-bg canvas.par{animation:none}}
+.hc-bg.tiles::after{display:block;z-index:2;background:radial-gradient(111.1% 83.3% at 50% 30%, rgba(0,0,0,0.0) 18.0%, rgba(0,0,0,0.053) 26.2%, rgba(0,0,0,0.189) 34.4%, rgba(0,0,0,0.37) 42.6%, rgba(0,0,0,0.557) 50.8%, rgba(0,0,0,0.72) 59.0%, rgba(0,0,0,0.841) 67.2%, rgba(0,0,0,0.915) 75.4%, rgba(0,0,0,0.95) 83.6%, rgba(0,0,0,0.959) 91.8%, rgba(0,0,0,0.96) 100.0%, rgba(0,0,0,.96) 100%);transition:opacity .44s cubic-bezier(.2,.7,.2,1)}
+[data-theme=light] .hc-bg.tiles::after{background:radial-gradient(111.1% 83.3% at 50% 30%, rgba(246,246,248,0.0) 18.0%, rgba(246,246,248,0.053) 26.2%, rgba(246,246,248,0.189) 34.4%, rgba(246,246,248,0.37) 42.6%, rgba(246,246,248,0.557) 50.8%, rgba(246,246,248,0.72) 59.0%, rgba(246,246,248,0.841) 67.2%, rgba(246,246,248,0.915) 75.4%, rgba(246,246,248,0.95) 83.6%, rgba(246,246,248,0.959) 91.8%, rgba(246,246,248,0.96) 100.0%, rgba(246,246,248,.96) 100%)}
+.hc-bg.tiles.portal::after{opacity:.35}
+
+/* Honeycomb: a still image on a fixed layer (rendered once from the old shader); motion is compositor-only opacity and transform */
+.hc-bg.tiles{top:0;bottom:auto;height:100vh;height:100lvh;overflow:hidden;isolation:isolate;transform:translateZ(0);background:var(--bg) url(art/hc-base-dark.webp) 0 0/2411px 232px repeat;transition:transform .44s cubic-bezier(.2,.7,.2,1)}
+[data-theme=light] .hc-bg.tiles{background-image:url(art/hc-base-light.webp)}
+.hc-bg.tiles::before{display:none}
+.hc-bg.tiles .hc-br,.hc-bg.tiles b>i{position:absolute;left:0;top:0;width:100vw;height:100vh;height:100lvh;background:url(art/hc-lit-dark.webp) 0 0/2411px 232px repeat;will-change:transform}
+.hc-bg.tiles>b{position:absolute;left:0;top:0;z-index:1;overflow:hidden;will-change:transform,opacity}
+.hc-bg.tiles .hc-br{z-index:1;opacity:0;will-change:opacity;animation:hc-br 3.5s ease-in-out infinite alternate}
+.hc-bg.tiles .hc-br,.hc-bg.tiles>b{mix-blend-mode:screen}
+@supports (mix-blend-mode:plus-lighter){.hc-bg.tiles .hc-br,.hc-bg.tiles>b{mix-blend-mode:plus-lighter}}
+[data-theme=light] .hc-bg.tiles .hc-br,[data-theme=light] .hc-bg.tiles b>i{background-image:url(art/hc-lit-light.webp)}
+[data-theme=light] .hc-bg.tiles .hc-br,[data-theme=light] .hc-bg.tiles>b{mix-blend-mode:normal}
+@keyframes hc-br{to{opacity:.18}}
+.hc-bg.tiles .hc-wv{width:100%;height:600px;opacity:.9;-webkit-mask-image:linear-gradient(transparent 0,rgba(0,0,0,.06) 50px,rgba(0,0,0,.17) 100px,rgba(0,0,0,.37) 150px,rgba(0,0,0,.64) 200px,rgba(0,0,0,.9) 250px,#000 300px,rgba(0,0,0,.9) 350px,rgba(0,0,0,.64) 400px,rgba(0,0,0,.37) 450px,rgba(0,0,0,.17) 500px,rgba(0,0,0,.06) 550px,transparent 600px);mask-image:linear-gradient(transparent 0,rgba(0,0,0,.06) 50px,rgba(0,0,0,.17) 100px,rgba(0,0,0,.37) 150px,rgba(0,0,0,.64) 200px,rgba(0,0,0,.9) 250px,#000 300px,rgba(0,0,0,.9) 350px,rgba(0,0,0,.64) 400px,rgba(0,0,0,.37) 450px,rgba(0,0,0,.17) 500px,rgba(0,0,0,.06) 550px,transparent 600px);animation:hc-wv 14s linear infinite}
+.hc-bg.tiles .hc-wv>i{animation:hc-wv-in 14s linear infinite}
+@keyframes hc-wv{from{transform:translate3d(0,calc(-15vh - 300px),0)}to{transform:translate3d(0,calc(245vh - 300px),0)}}
+@keyframes hc-wv-in{from{transform:translate3d(0,calc(15vh + 300px),0)}to{transform:translate3d(0,calc(-245vh + 300px),0)}}
+.hc-bg.tiles .hc-pt{width:840px;height:840px;opacity:0;transition:opacity .35s;-webkit-mask-image:radial-gradient(circle 420px at 50% 50%,#000 0,rgba(0,0,0,.87) 100px,rgba(0,0,0,.58) 200px,rgba(0,0,0,.29) 300px,rgba(0,0,0,.1) 380px,transparent 420px);mask-image:radial-gradient(circle 420px at 50% 50%,#000 0,rgba(0,0,0,.87) 100px,rgba(0,0,0,.58) 200px,rgba(0,0,0,.29) 300px,rgba(0,0,0,.1) 380px,transparent 420px)}
+.hc-bg.tiles .hc-pt.on{opacity:1}
+.hc-bg.tiles.portal{transform:scale(2.2) translateZ(0)}
+@media (prefers-reduced-motion:reduce){.hc-bg.tiles{transition:none}.hc-bg.tiles.portal{transform:translateZ(0)}}
 /* ===== Pages: where you are, the next product, and the arrival ===== */
 .nav-links > a[aria-current="page"],.nav-prod-btn.is-here{color:var(--ink)}
 .nav-links > a[aria-current="page"]{position:relative}
