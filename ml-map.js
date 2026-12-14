@@ -6,7 +6,9 @@
   var host = document.querySelector('.mla-map[data-map]');
   if (!host) return;
   var fig = host.closest('.mla');
-  var W = 975, H = 610, HOME = { lon: -76.2859, lat: 36.8508, name: 'Norfolk, Virginia' };
+  // The map art is 975 × 610; the view adds an ocean margin so the source note, legend and
+  // zoom buttons sit beside the labs instead of on top of them.
+  var W = 975, H = 610, X0 = -40, Y0 = -48, VW = W + 80, VH = H + 92, HOME = { lon: -76.2859, lat: 36.8508, name: 'Norfolk, Virginia' };
   var COMMERCIAL = { C1: 'Commercial work accepted', C2: 'Commercial work on conditions', C3: 'Not normally commercial' };
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -61,7 +63,7 @@
     list.forEach(function (p) { p.labs.sort(function (a, b) { return a.n.localeCompare(b.n); }); });
     var shown = list.reduce(function (n, p) { return n + p.labs.length; }, 0);
 
-    var svg = d3.select(host).append('svg').attr('viewBox', '0 0 ' + W + ' ' + H).attr('class', 'mla-svg')
+    var svg = d3.select(host).append('svg').attr('viewBox', X0 + ' ' + Y0 + ' ' + VW + ' ' + VH).attr('class', 'mla-svg')
       .attr('role', 'img').attr('aria-label', 'Map of ' + shown + ' accredited calibration labs in the United States');
     var g = svg.append('g');
     var path = d3.geoPath();
@@ -132,19 +134,19 @@
     }
 
     var MAXK = 160;
-    var zoom = d3.zoom().scaleExtent([1, MAXK]).translateExtent([[0, 0], [W, H]])
+    var zoom = d3.zoom().scaleExtent([1, MAXK]).translateExtent([[X0, Y0], [X0 + VW, Y0 + VH]])
       .on('zoom', function (e) { t = e.transform; g.attr('transform', t); place(); hide(true); });
     svg.call(zoom).on('dblclick.zoom', null);
 
-    function scaleF() { var w = host.clientWidth || W; f = Math.max(.9, Math.min(2.6, W / w)); }
+    function scaleF() { var w = host.clientWidth || VW; f = Math.max(.9, Math.min(2.6, VW / w)); }
     function zoomBy(k) { svg.transition().duration(reduce ? 0 : 450).call(zoom.scaleBy, k); }
     function fit(pts, pad) {
       if (!pts) { svg.transition().duration(reduce ? 0 : 650).call(zoom.transform, d3.zoomIdentity); return; }
       var x0 = d3.min(pts, function (p) { return p[0]; }), x1 = d3.max(pts, function (p) { return p[0]; });
       var y0 = d3.min(pts, function (p) { return p[1]; }), y1 = d3.max(pts, function (p) { return p[1]; });
       pad = pad || 40;
-      var k = Math.min(MAXK, .9 / Math.max((x1 - x0 + pad) / W, (y1 - y0 + pad) / H));
-      var tr = d3.zoomIdentity.translate(W / 2, H / 2).scale(k).translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
+      var k = Math.min(MAXK, .9 / Math.max((x1 - x0 + pad) / VW, (y1 - y0 + pad) / VH));
+      var tr = d3.zoomIdentity.translate(X0 + VW / 2, Y0 + VH / 2).scale(k).translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
       svg.transition().duration(reduce ? 0 : 650).call(zoom.transform, tr);
     }
     // Zoom to an area of several cities. The margin is in screen pixels, and each click at least
@@ -153,9 +155,9 @@
       var x0 = d3.min(places, function (p) { return p.x; }), x1 = d3.max(places, function (p) { return p.x; });
       var y0 = d3.min(places, function (p) { return p.y; }), y1 = d3.max(places, function (p) { return p.y; });
       var m = 60;
-      var k = Math.min((W - 2 * m) / Math.max(x1 - x0, 1e-6), (H - 2 * m) / Math.max(y1 - y0, 1e-6));
+      var k = Math.min((VW - 2 * m) / Math.max(x1 - x0, 1e-6), (VH - 2 * m) / Math.max(y1 - y0, 1e-6));
       k = Math.min(MAXK, Math.max(k, t.k * 2));
-      var tr = d3.zoomIdentity.translate(W / 2, H / 2).scale(k).translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
+      var tr = d3.zoomIdentity.translate(X0 + VW / 2, Y0 + VH / 2).scale(k).translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
       svg.transition().duration(reduce ? 0 : 650).call(zoom.transform, tr);
     }
     function fitRing(m) {
@@ -170,7 +172,7 @@
       var R = (t.k >= 12 ? 28 : 40) * f, out = [], vis = [];
       list.forEach(function (p) {
         var s = t.apply([p.x, p.y]);
-        if (s[0] < -R || s[1] < -R || s[0] > W + R || s[1] > H + R) return;
+        if (s[0] < X0 - R || s[1] < Y0 - R || s[0] > X0 + VW + R || s[1] > Y0 + VH + R) return;
         vis.push({ p: p, s: s });
       });
       vis.sort(function (a, b) { return b.p.labs.length - a.p.labs.length; });
