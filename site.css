@@ -1892,3 +1892,17 @@ main [id]{scroll-margin-top:88px}
 .open .ph-copy h2,.open .ph-copy .sub,.open .ph-copy p{margin-left:auto;margin-right:auto}
 .open figcaption{text-align:center}
 .open .os-block > .shot{max-width:1160px;margin:40px auto 0}
+
+/* Tabs: the screen sits right under the tabs and its explanation goes under the screen, so switching tabs never means scrolling past text to see the picture. */
+.open .os-tabs .os-panel{display:flex;flex-direction:column;align-items:stretch}
+.open .os-tabs .os-panel > .os-shot{order:-1;width:100%;max-width:1160px;margin:0 auto 28px}
+.open .feat-tabs .fr{display:flex;flex-direction:column;align-items:stretch}
+.open .feat-tabs .fr > .shot{order:1;width:100%}
+.open .feat-tabs .fr > .fr-copy{order:2;margin:28px auto 0}
+
+/* MetraSocial and Metrologistics heroes: the app screen is a full desktop layout, so it gets the full width under the copy instead of a squeezed side column. */
+@media (min-width:1100px){
+  .ph:has(.ph-vis > .mx),.ph:has(.ph-vis > .mla){grid-template-columns:1fr;gap:48px}
+  .ph-vis:has(> .mx),.ph-vis:has(> .mla){width:min(1200px,100%);margin:0 auto}
+  .ph-vis > .mx.ph-main,.ph-vis > .mla.ph-main{width:100%;max-width:none}
+}
