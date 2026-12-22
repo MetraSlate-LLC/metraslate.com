@@ -6,16 +6,16 @@
   choose('who', function (v) { box.classList.toggle('is-paid', v === 'paid') })
   choose('show', function (v) { box.classList.toggle('acc-only', v === 'accredited') })
   all('[data-ask]').forEach(function (b) { b.addEventListener('click', function () {
-    var on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); b.textContent = on ? 'Requested' : 'Request a quote'; mail.textContent = on ? 'This is a sample, so nothing was sent. The request would go to the lab by email.' : rule
+    var on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); b.textContent = on ? 'Requested' : 'Request a quote'; mail.textContent = on ? 'Sample only. Nothing was sent. The request would go to the laboratory by email.' : rule
   }) })
   all('[data-bid]').forEach(function (b) { var row; b.addEventListener('click', function () {
     var li = b.closest('li')
-    if (row) { row.remove(); row = null; b.textContent = 'Add to your bid' } else { row = document.createElement('span'); row.className = 'mt-in'; row.textContent = li.querySelector('b').textContent; row.appendChild(li.querySelector('.mt-tag').cloneNode(true)); list.appendChild(row); b.textContent = 'Remove from your bid' }
+    if (row) { row.remove(); row = null; b.textContent = 'Add to bid' } else { row = document.createElement('span'); row.className = 'mt-in'; row.textContent = li.querySelector('b').textContent; row.appendChild(li.querySelector('.mt-tag').cloneNode(true)); list.appendChild(row); b.textContent = 'Remove from bid' }
     empty.hidden = !!list.querySelector('.mt-in')
   }) })
   all('.mt-due li').forEach(function (li) {
     var s = li.querySelector('select'), b = li.querySelector('[data-pick]'), l = li.querySelector('.mt-sug')
-    function say(on) { li.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.textContent = on ? 'Chosen' : 'Choose this lab'; l.textContent = s.selectedIndex ? 'Your pick' : 'Suggested lab' }
+    function say(on) { li.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.textContent = on ? 'Selected' : 'Select'; l.textContent = s.selectedIndex ? 'Your selection' : 'Suggested laboratory' }
     s.addEventListener('change', function () { say(false) }); b.addEventListener('click', function () { say(!li.classList.contains('on')) }); say(false)
   })
 })()
