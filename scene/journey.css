@@ -23,8 +23,9 @@
 .jmark img{height:clamp(150px,28svh,280px);width:auto;aspect-ratio:244/190;margin:0 auto}
 /* still pictures, for reduced motion */
 .jstill img{display:block;width:min(100%,760px);height:auto;margin:0 auto 22px;border-radius:16px}
-html:not(.jlive) .jpin{padding:44px 0}html:not(.jlive) .jr .beat+.beat{margin-top:34px}html:not(.jlive) .jrail,html:not(.jlive) .jcue{display:none}
+html:not(.jlive) .jpin{padding:44px 0}html:not(.jlive) .jr .beat+.beat{margin-top:34px}html:not(.jlive) .jrail,html:not(.jlive) .jcue,html:not(.jlive) .jtap{display:none}
 .jlive .jstill{display:none}
+html:not(.jlive) .jlogo0{margin-bottom:26px}
 /* pinned */
 .jlive .jpin{height:calc((var(--len,1) + 1)*100vh);height:calc((var(--len,1) + 1)*100svh)}
 .jlive .jstage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
@@ -33,7 +34,7 @@ html:not(.jlive) .jpin{padding:44px 0}html:not(.jlive) .jr .beat+.beat{margin-to
 .jlive .jcopy::before{content:"";position:absolute;z-index:-1;inset:-90px 0 0;background:linear-gradient(transparent,var(--bg) 100px)}
 .jlive .jr .beat[data-in],.jlive .jr .beat[data-out]{position:absolute;left:20px;right:20px;top:0;transform:translateY(var(--up,0))}
 .jlive .jr .beat[data-in]{opacity:0;visibility:hidden}
-.jlive .jhero .jlogo0{position:absolute;z-index:2;left:0;right:0;top:78px}
+.jlive .jhero .jlogo0{position:absolute;z-index:3;pointer-events:none;left:0;right:0;top:78px}
 .jlive .jhero{margin-top:-65px}
 .jlive .jr .beat.full{position:absolute;top:auto;bottom:0}
 .jlive .jwide .jcopy.jend{top:0;display:grid;place-content:center}.jlive .jwide .jcopy.jend::before{display:none}
@@ -47,7 +48,7 @@ html:not(.jlive) .jpin{padding:44px 0}html:not(.jlive) .jr .beat+.beat{margin-to
   .jr p{font-size:19px}.jlive .jr .jlock{justify-content:flex-start}.jlock img{height:72px}.jlock.std img{height:138px;margin:-18px 0 -18px -8px}.jlock.omni img{width:330px}.jlock span{font-size:30px}
   .jpins span{font-size:16px;padding:6px 12px}
   .jlive .jhero .jlogo0{right:auto;left:max(40px,5vw);top:calc(50% - 250px);justify-items:start}.jlogo0 img{height:150px;margin-left:-14px}.jlogo0 .wordmark{font-size:48px}
-  .jlive .jhero .jcopy{align-content:start;padding-top:calc(50svh - 18px)}.jlive .jcue{justify-items:start;grid-auto-flow:column;align-items:center;gap:8px}
+  .jlive .jr .jhero .beat:first-child{top:calc(50% - 18px);transform:translateY(var(--up,0px))}.jlive .jcue{justify-items:start;grid-auto-flow:column;align-items:center;gap:8px}
   .jlive .jr .beat.full{left:0;width:100vw;right:auto;top:0;bottom:0;transform:none;align-items:center;justify-content:center;text-align:center}.jlive .jr .full .jlock{justify-content:center}.jlive .jr .full .jlock span{font-size:46px}
   .jrail{display:grid;gap:4px;position:fixed;right:20px;top:50%;transform:translateY(-50%);z-index:3}
   .jrail a{display:grid;place-items:center;width:28px;height:28px}.jrail svg{width:15px;height:15px;fill:var(--panel);stroke:var(--v);stroke-width:2;transition:transform .3s,fill .3s}.jrail a.on svg{fill:var(--v);transform:scale(1.35)}
@@ -56,6 +57,7 @@ html:not(.jlive) .jpin{padding:44px 0}html:not(.jlive) .jr .beat+.beat{margin-to
   .jlive .jr .beat.full{left:0;right:0;top:-46svh;bottom:0;justify-content:center;padding:0 20px}
   .jlive .jr .full .jlock span{font-size:clamp(26px,8vw,40px)}
 }
+@media(min-height:800px) and (max-width:899px){.jlive .jcopy{top:63%}}
 @media(max-height:780px) and (max-width:899px){.jlive .jcopy{top:55%}}
 @media(max-height:720px) and (max-width:899px){.jlive .jcopy{top:50%}.jr .beat{gap:8px}.jr h1,.jr h2{font-size:22px}.jr p{font-size:16px}.jlock.std img{height:72px}.jlock img{height:42px}.jlogo0 img{height:72px}}
 @media(prefers-reduced-motion:reduce){.jcue svg{animation:none}}

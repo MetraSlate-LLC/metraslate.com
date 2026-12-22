@@ -10,8 +10,10 @@
   var MS = window.MS, seg = MS.seg, lin = MS.lin, S3 = Math.sqrt(3), sin = Math.sin, cos = Math.cos, PI = Math.PI
   MS.screens = {
     equip: { alt: 'The equipment register in Asset by MetraSlate', dark: 'scene/screens/equip-dark.webp', light: 'scene/screens/equip-light.webp', w: 1500, h: 540, m: { dark: 'scene/screens/equip-m-dark.webp', light: 'scene/screens/equip-m-light.webp', w: 687, h: 288 } },
-    readings: { alt: 'A pressure gauge calibration in Standard by MetraSlate', dark: 'scene/screens/readings-dark.webp', light: 'scene/screens/readings-light.webp', w: 1229, h: 582, m: { dark: 'scene/screens/readings-m-dark.webp', light: 'scene/screens/readings-m-light.webp', w: 609, h: 370 } },
+    readings: { alt: 'A pressure gauge calibration in Standard by MetraSlate', dark: 'scene/screens/readings-dark.webp', light: 'scene/screens/readings-light.webp', w: 1229, h: 582, m: { dark: 'scene/screens/readings-m-dark.webp', light: 'scene/screens/readings-m-light.webp', w: 642, h: 370 } },
     budget: { alt: 'An uncertainty budget in OmniCal Suite by MetraSlate', dark: 'scene/screens/budget-dark.webp', light: 'scene/screens/budget-light.webp', w: 1500, h: 529, m: { dark: 'scene/screens/budget-m-dark.webp', light: 'scene/screens/budget-m-light.webp', w: 532, h: 362 } },
+    portal: { alt: 'The customer portal in Standard by MetraSlate', dark: 'scene/screens/portal-m-dark.webp', light: 'scene/screens/portal-m-light.webp', w: 651, h: 307 },
+    quote: { alt: 'A quote waiting for the customer to approve it, in the customer portal', dark: 'scene/screens/quote-m-dark.webp', light: 'scene/screens/quote-m-light.webp', w: 559, h: 339 },
     floor: { alt: 'The lab floor in Standard by MetraSlate', dark: 'scene/screens/floor-dark.webp', light: 'scene/screens/floor-light.webp', w: 1500, h: 622, m: { dark: 'scene/screens/floor-m-dark.webp', light: 'scene/screens/floor-m-light.webp', w: 718, h: 414 } }
   }
   var O, L, near = {}, labs = [], hash = function (i) { var h = sin(i * 12.9898) * 43758.5453; return h - Math.floor(h) }
@@ -19,7 +21,7 @@
     var P = function (i) { return [w.flat[2 * i], w.flat[2 * i + 1]] }; O = P(MS.us.show[0]); L = P(MS.us.show[1])
     ;[['O', O], ['L', L]].forEach(function (a) { var l = []; for (var i = 0; i < 10242; i++) { var x = w.flat[2 * i] - a[1][0], y = w.flat[2 * i + 1] - a[1][1], d = Math.hypot(x, y); if (d < 11) l.push({ i: i, x: x, y: y, d: d }) } near[a[0]] = l.sort(function (p, q) { return p.d - q.d }) })
     var show = MS.us.show.slice(1); labs = MS.us.labs.map(function (l) { var p = P(l[0]); return { i: l[0], n: l[1], x: p[0], y: p[1], d: Math.hypot(p[0] - O[0], p[1] - O[1]), fit: show.indexOf(l[0]) >= 0 } })
-    MS.places = { O: O, L: L, labs: labs, near: near, show: show.map(P) }; build()
+    MS.places = { O: O, L: L, labs: labs, near: near, show: show.map(P) }; build(); if (MS.Lab) { if (!w.lab) new MS.Lab(w, L); MS.Lab.story(w, w.lab.at) }
   }
   function cellAt(set, q, r) { var x = 1.5 * q, y = S3 * (r + q / 2); for (var k = 0; k < set.length; k++) if (Math.abs(set[k].x - x) < .01 && Math.abs(set[k].y - y) < .01) return set[k].i }
   function mix(a, b, e) { var o = {}, z = MS.zoomed(a.fit, b.fit, e); for (var k in a) o[k] = a[k] === b[k] ? a[k] : k === 'x' || k === 'y' ? MS.lerp(a[k], b[k], z) : k === 'fit' ? Math.exp(MS.lerp(Math.log(a[k]), Math.log(b[k]), e)) : MS.lerp(a[k], b[k], e); return o }
@@ -27,6 +29,7 @@
   function screen(w, id, t, a, b, k, o) { // a screen swings in at a, holds, and swings away at b
     var i = seg(t, a, a + .75), u = seg(t, b - .7, b), v = Object.assign({ o: Math.min(1, i * 1.6) * (1 - u) * k, z: .34 + (1 - i) * .5 + u * .6, ry: (1 - i) * -62 + u * 34 - 4 * cos((t - a) * .9), rx: 3 + (1 - i) * 10, x: (1 - i) * .25 - u * .3, y: .02, bend: .16 * (1 - i) + .05, shine: lin(t, a + .5, a + 2.1) }, o); w.panel(id, v)
   }
+  MS.swing = screen
   function label(w, text, x, y, z, o, cls) { if (o > .01) w.labels.push([text, x, y, z, o, cls || '']) }
   MS.stories = {}
   // draw one moment: scene a at second ta, or part way (e) from it to scene b at second tb. Labels go in the element box.
@@ -36,7 +39,7 @@
   }
   MS.label = function (w, box) {
     var have = box.children, n = w.labels.length; while (have.length < n) box.appendChild(document.createElement('span'))
-    for (var i = 0; i < have.length; i++) { var e = have[i], l = w.labels[i]; if (!l) { if (e.style.opacity !== '0') e.style.opacity = 0; continue } var p = w.where(l[1], l[2], l[3]); if (e.textContent !== l[0]) e.textContent = l[0]; if (e.className !== l[5]) e.className = l[5]; e.style.opacity = l[4].toFixed(3); var a = l[5].slice(-2); e.style.transform = 'translate(' + p.x.toFixed(1) + 'px,' + p.y.toFixed(1) + 'px) translate(' + (a === ' l' ? '-104%' : a === ' r' ? '4%' : '-50%') + ',-50%)' }
+    for (var i = 0; i < have.length; i++) { var e = have[i], l = w.labels[i]; if (!l) { if (e.style.opacity !== '0') e.style.opacity = 0; continue } var p = w.where(l[1], l[2], l[3]); if (e.textContent !== l[0]) { e.textContent = l[0]; e.hw = 0 } if (l[5] === 'step') { if (!e.hw) e.hw = e.offsetWidth / 2 + 8; p.x = Math.max(e.hw, Math.min(w.W - e.hw, p.x)) } if (e.className !== l[5]) e.className = l[5]; e.style.opacity = l[4].toFixed(3); var a = l[5].slice(-2); e.style.transform = 'translate(' + p.x.toFixed(1) + 'px,' + p.y.toFixed(1) + 'px) translate(' + (a === ' l' ? '-104%' : a === ' r' ? '4%' : '-50%') + ',-50%)' }
   }
   function build() {
     var S = MS.stories, ox = O[0], oy = O[1], lx = L[0], ly = L[1]

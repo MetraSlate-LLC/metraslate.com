@@ -140,7 +140,7 @@
     var T = window.THREE, me = this, G = this.g = new T.Group, body = this.gb = new T.Group; G.add(body); this.scene.add(G)
     var env = new T.Scene, bx = function (x, y, z, w, h, c, k) { var m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(k), side: T.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); env.add(m) }
     env.background = new T.Color(.035, .03, .06); bx(-4, 5, 6, 5, 5, '#ffffff', 7); bx(6, 1, 2, 3, 6, '#7a5cff', 9); bx(-6, -3, 1, 3, 5, '#9a62ff', 4); bx(2, -6, 4, 6, 2, '#dfe4ff', 2.5); bx(0, 7, -2, 8, 2, '#ffffff', 3); bx(0, 0, 9, 3, 1, '#ffffff', 1.5)
-    var pm = new T.PMREMGenerator(this.r), tex = pm.fromScene(env, .03).texture
+    var pm = new T.PMREMGenerator(this.r), tex = this.env = pm.fromScene(env, .03).texture
     function mat(c, metal, rough, e) { return new T.MeshStandardMaterial({ color: c, metalness: metal, roughness: rough, envMap: tex, envMapIntensity: e || 1 }) }
     var steel = mat('#b9b8c4', 1, .2, 1.15), dark = this.caseMat = mat('#14121c', .85, .36, 1), stem = mat('#c4c0cc', 1, .28, 1), white = this.needleMat = mat('#f6f4ff', 0, .35, 1), hub = mat('#7a62e8', .9, .25, 1.2)
     function lathe(p, m) { var g = new T.LatheGeometry(p.map(function (a) { return new T.Vector2(a[0], a[1]) }), 96); g.rotateX(Math.PI / 2); var o = new T.Mesh(g, m); m.side = T.DoubleSide; return o }
@@ -214,7 +214,7 @@
     this.ring.visible = s.ring > .01; if (this.ring.visible) { this.ring.position.set(s.rx || 0, s.ry || 0, (s.rz || 0) + .03); this.ru.p.value = s.due; this.ru.a.value = s.ring }
     this.airM.visible = s.air > .01; if (this.airM.visible) { this.airM.position.set(0, 0, -MS.R); this.airM.scale.setScalar(MS.R * 2 * 1.6 * 1.035); this.airM.quaternion.copy(cam.quaternion); this.au.a.value = s.air }
     this.lines.visible = s.arcs > .01; if (this.lines.visible) { this.lines.position.set(0, 0, -MS.R); this.lines.quaternion.setFromAxisAngle(u.uAxis.value, s.spin); this.lu.a.value = s.arcs; this.lu.t.value = t }
-    this.extrasDraw(s, t, per); this.r.render(this.scene, cam)
+    this.extrasDraw(s, t, per); if (this.lab) this.lab.draw(t); this.r.render(this.scene, cam)
   }
   /* ---------- What the public site adds to the shared scene ---------- */
   // the workings of a pressure gauge: pressure straightens the curved tube, its tip pulls the link, the link turns the toothed sector, the sector turns the pinion and the needle
@@ -295,7 +295,7 @@
   P.panel = function (id, v) {
     var T = window.THREE, c = MS.screens[id]; if (!c) return; var k = c.m && this.b[2] < 520 ? id + '-m' : id; if (k !== id) c = c.m
     var p = this.panels[k]
-    if (!p) { p = this.panels[k] = new T.Mesh(new T.PlaneGeometry(1, 1, 24, 1), new T.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, side: T.DoubleSide, uniforms: { m: { value: null }, o: { value: 0 }, a: { value: c.w / c.h }, l: { value: 0 }, g: { value: 0 }, bend: { value: 0 } }, vertexShader: 'varying vec2 v;uniform float bend;void main(){v=uv;vec3 p=position;p.z+=bend*(p.x*p.x-.08);gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}', fragmentShader: 'varying vec2 v;uniform sampler2D m;uniform float o,a,l,g;void main(){vec2 p=(v-.5)*vec2(a,1.),h=vec2(a,1.)*.5-.022;float d=length(max(abs(p)-h+.03,0.))-.03;float aa=fwidth(p.y)*1.4+1e-5;vec3 c=pow(texture2D(m,v).rgb,vec3(mix(.84,1.,l)));float s=v.x*.8+v.y*.6;c+=vec3(.8,.75,1.)*.16*exp(-pow((s-g)*7.,2.))*(1.-l);float in_=1.-smoothstep(-aa,aa,d);float rim=1.-smoothstep(.0035,.0035+aa,abs(d));vec3 v0=mix(vec3(.62,.52,1.),vec3(.43,.32,.90),l);float glow=exp(-max(d,0.)*mix(95.,120.,l))*(1.-in_)*mix(.8,.35,l);vec3 col=mix(mix(v0,c,in_),v0,rim);gl_FragColor=vec4(col,o*max(max(in_,rim),glow));}' })); p.userData.c = c; p.renderOrder = 6; p.frustumCulled = false; this.scene.add(p); this.load(p) }
+    if (!p) { p = this.panels[k] = new T.Mesh(new T.PlaneGeometry(1, 1, 24, 1), new T.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, side: T.DoubleSide, uniforms: { m: { value: null }, o: { value: 0 }, a: { value: c.w / c.h }, l: { value: 0 }, g: { value: 0 }, bend: { value: 0 }, q: { value: new T.Vector4(0, 0, 0, 0) } }, vertexShader: 'varying vec2 v;uniform float bend;void main(){v=uv;vec3 p=position;p.z+=bend*(p.x*p.x-.08);gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}', fragmentShader: 'varying vec2 v;uniform sampler2D m;uniform float o,a,l,g;uniform vec4 q;void main(){vec2 p=(v-.5)*vec2(a,1.),h=vec2(a,1.)*.5-.022;float d=length(max(abs(p)-h+.03,0.))-.03;float aa=fwidth(p.y)*1.4+1e-5;vec3 c=pow(texture2D(m,v).rgb,vec3(mix(.84,1.,l)));float s=v.x*.8+v.y*.6;c+=vec3(.8,.75,1.)*.16*exp(-pow((s-g)*7.,2.))*(1.-l);float in_=1.-smoothstep(-aa,aa,d);float rim=1.-smoothstep(.0035,.0035+aa,abs(d));vec3 v0=mix(vec3(.62,.52,1.),vec3(.43,.32,.90),l);float glow=exp(-max(d,0.)*mix(95.,120.,l))*(1.-in_)*mix(.8,.35,l);vec3 col=mix(mix(v0,c,in_),v0,rim);if(q.w>0.){vec2 z=p-(q.xy-.5)*vec2(a,1.);float n=length(z),t=clamp(q.z,0.,1.),b=clamp(-q.z,0.,1.);col=mix(col,vec3(.55,.42,1.),.55*q.w*(1.-smoothstep(.045-.02*(1.-b),.055-.02*(1.-b),n)));col=mix(col,vec3(.62,.5,1.),q.w*(1.-t)*exp(-pow((n-.03-t*.22)*70.,2.))*step(.001,t));}gl_FragColor=vec4(col,o*max(max(in_,rim),glow));}' })); p.userData.c = c; p.renderOrder = 6; p.frustumCulled = false; this.scene.add(p); this.load(p) }
     p.userData.v = v; p.userData.on = true
   }
   P.extrasDraw = function (s, t, per) {
@@ -314,7 +314,7 @@
       var c = d.c, a = c.w / c.h, w = Math.min(b[2] * (v.w || .94), b[3] * (v.h || .84) * a) * per * (v.s == null ? 1 : v.s), F = s.fit, near = 1 - (v.z || 0) * F / me.dist; w *= near
       p.position.set((v.x || 0) * F * near, (v.y || 0) * F * near, (v.z || 0) * F).applyQuaternion(cam.quaternion).add(me.tm || (me.tm = new T.Vector3)); p.position.set(p.position.x + s.x, p.position.y + s.y, p.position.z + s.z)
       p.quaternion.copy(cam.quaternion).multiply((me.tq || (me.tq = new T.Quaternion)).setFromEuler((me.te || (me.te = new T.Euler)).set((v.rx || 0) * Math.PI / 180, (v.ry || 0) * Math.PI / 180, (v.rz || 0) * Math.PI / 180)))
-      p.scale.set(w, w / a, w); var u = p.material.uniforms; u.o.value = v.o; u.l.value = me.light ? 1 : 0; u.g.value = v.shine == null ? -1 : v.shine * 2.2 - .4; u.bend.value = v.bend || 0; p.userData.px = [w / per, w / a / per]
+      p.scale.set(w, w / a, w); var u = p.material.uniforms; u.o.value = v.o; u.l.value = me.light ? 1 : 0; u.g.value = v.shine == null ? -1 : v.shine * 2.2 - .4; u.bend.value = v.bend || 0; if (v.tap) u.q.value.set(v.tap[0], v.tap[1], v.tap[2], v.tap[3]); else u.q.value.w = 0; p.userData.px = [w / per, w / a / per]
     })
     Object.keys(this.routes).forEach(function (k) { var m = me.routes[k]; m.visible = !!m.userData.on; m.userData.on = false })
   }
