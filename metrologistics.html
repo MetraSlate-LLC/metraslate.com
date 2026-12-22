@@ -32,7 +32,7 @@
 <script defer="" src="site.js?v=8550d2adcf"></script>
 <script defer="" src="add-lab.js?v=0a5e6f41c9"></script>
 <script defer="" src="ml-levels.js?v=5161e34c41"></script>
-<script defer="" src="ml-map.js?v=6ede1756c1"></script>
+<script defer="" src="ml-map.js?v=daac05c19d"></script>
 <script defer="" src="fx.js?v=c4a09fc7b3"></script>
 <script defer="" src="scene/journey.js?v=8e1a061f88"></script>
 </head>
@@ -63,8 +63,8 @@
 <div class="jr" data-journey="play">
 <section class="jpin jprod" data-from="6.8" data-story="metrologistics" data-to="20.4" id="j-metrologistics" style="--len:2.9"><div class="jstage"><div class="jstill"><img alt="A honeycomb map of the United States with the cities that have accredited calibration labs lit up" class="only-dark" decoding="async" height="600" loading="lazy" src="scene/stills/metrologistics-dark.webp" width="900"/><img alt="A honeycomb map of the United States with the cities that have accredited calibration labs lit up" class="only-light" decoding="async" height="600" loading="lazy" src="scene/stills/metrologistics-light.webp" width="900"/></div><div class="jcopy">
 <div data-hint="Tap a city" class="beat jtitle" data-out="7.5"><span class="jdev">In development</span><span class="logo-asset logo-ml section-logo"><img alt="" class="hexmark only-dark" height="300" src="brand/metrologistics-mark.svg" width="300"/><img alt="" class="hexmark only-light" height="300" src="brand/metrologistics-mark-light.svg" width="300"/><span class="asset-word">METROLOGISTICS<small>BY METRASLATE</small></span></span><h2>Find a lab for anything <em>you need calibrated.</em></h2><p class="sub">List what needs calibrating. You will see the labs that can do it, ranked by how well they have actually performed.</p><div class="cta-row"><a class="btn btn-primary btn-lg" data-product="Metrologistics" href="#waitlist">Join the waitlist <span aria-hidden="true" class="arr">↗</span></a><a class="btn btn-ghost btn-lg" href="#more">See what it does</a></div></div>
-<div class="beat" data-in="7.8" data-read="11" data-out="9.4"><span class="jdev">In development</span><h2>Every accredited calibration lab is welcome here</h2><p>We need approval from the accreditation bodies before we can add them all ourselves, and we are asking for it now. If your lab is missing, add it.</p><button class="btn btn-primary btn-lg" data-add-lab="" type="button">Add your lab</button></div>
-<div class="beat" data-in="9.9" data-out="13"><h2>It will check every point against what each lab is accredited for</h2><p>Labs that can’t do the job drop out, and the ones that can stay lit.</p></div>
+<div class="beat" data-in="7.8" data-read="11" data-out="9.4"><span class="jdev">In development</span><h2>Every accredited calibration lab is welcome here</h2><p>Some accreditation bodies require permission before we can list their labs, and we’ve asked. If your lab is missing, add it.</p><button class="btn btn-primary btn-lg" data-add-lab="" type="button">Add your lab</button></div>
+<div class="beat" data-in="9.9" data-out="13"><h2>It will check every point against what each lab is accredited for</h2><p>Labs that can’t do the job drop out, and the ones that can stay lit.</p><p class="jnote">800 labs from the A2LA and NVLAP public directories, read December 10, 2026.</p></div>
 <div class="beat" data-in="13.4" data-read="9" data-out="16.2"><h2>Labs on Standard by MetraSlate will show what else they can do</h2><p>A sample search: one point at 7,500 psi, outside both labs’ scopes.</p><ul class="jmatch"><li><b>Not on Standard by MetraSlate</b><span>Scope stops at 5,000 psi</span><em>No match</em></li><li class="on"><b>On Standard by MetraSlate</b><span>Its standards reach 10,000 psi</span><em>Not accredited, supported by the lab’s standards</em></li></ul></div>
 <div class="beat" data-in="16.8"><h2>Then you will pick the lab</h2><p>You will ask it for a quote and send the instrument.</p></div>
 </div></div></section>
@@ -88,7 +88,7 @@
 <div aria-label="Coverage" class="mla-seg" role="group"><button data-cov="0" type="button">Nationwide</button><button aria-pressed="true" class="on" data-cov="300" type="button">Regional · 300 mi</button><button data-cov="50" type="button">Immediate · 50 mi</button></div>
 <span aria-live="polite" class="mla-count mono">Accredited labs within 300 mi</span>
 </div>
-<div class="mla-fair"><p><b>Every accredited calibration lab is welcome here.</b> We need approval from the accreditation bodies before we can add them all ourselves, and we are asking for it now. If your lab is missing, add it.</p><button class="btn btn-primary" data-add-lab="" type="button">Add your lab</button></div>
+<div class="mla-fair"><p><b>Every accredited calibration lab is welcome here.</b> Some accreditation bodies require permission before we can list their labs, and we’ve asked. If your lab is missing, add it.</p><button class="btn btn-primary" data-add-lab="" type="button">Add your lab</button></div>
 <div class="mla-body">
 <div class="mla-filters">
 <p class="ml-h mono">Search by</p>
@@ -106,7 +106,7 @@
 </div>
 </div>
 </div>
-<figcaption>In development. Labs are shown at their city, as listed on December 10, 2026. Tap a lab for its scope. Search and rankings are demo data.</figcaption>
+<figcaption>Map: accredited labs from the A2LA and NVLAP public directories, read December 10, 2026, shown at their city. Tap a lab for its scope. Search and rankings are demo data.</figcaption>
 </figure></div></div>
 <div class="ph-more">
 <p class="sub">Each item is matched to labs accredited to calibrate it. Labs on Standard by MetraSlate also show what they can take on right now.</p>
