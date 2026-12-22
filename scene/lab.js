@@ -58,7 +58,7 @@
     x = 4.66; for (i = 0; i < 2; i++) { a(box(.09, 5.6, .16, .03), 'steel', x + (i ? .72 : -.72), 1.25, .5, 5.6, .8); for (j = 0; j < 4; j++) a(box(.09, .09, .5, .02), 'steel', x + (i ? .72 : -.72), -1.2 + j * 1.65, 0, 5.7, 0); a(box(.09, 4.2, .16, .03), 'steel', x + (i ? .72 : -.72), 6.15, .5, 6.1, .8); a(box(.09, .09, .5, .02), 'steel', x + (i ? .72 : -.72), 7.9, 0, 6.2, 0) } for (i = 0; i < 42; i++) a(cyl(.065, .065, 1.36, 14), i % 6 === 5 ? 'glow' : 'steel', x - .68, -1.42 + i * .232, .6, 5.75 + i * .025, .5, [0, PI / 2, 0], 1)
     a(box(.8, .7, .62, .03), 'card', 6.3, .9, 0, 6.5); a(box(.62, .6, .5, .03), 'card', 6.25, .92, .62, 6.7); a(box(.7, .8, .8, .03), 'card', 6.4, -.1, 0, 6.6)
     // the customer's own site, a little way off
-    x = -4.6; y = -5.3; a(box(2.0, .9, .08, .05), 'wood', x, y, .78, 7.2, .8);[[-.85, -.3], [.85, -.3], [-.85, .3], [.85, .3]].forEach(function (c) { a(box(.08, .08, .78, .02), 'steel', x + c[0], y + c[1], 0, 7.3, 0) }); a(box(1.0, .66, .04, .04), 'steel', x - .25, y - .05, .86, 7.45, .4)
+    x = -4.6; y = -5.3; a(box(2.0, .9, .08, .05), 'wood', x, y, .78, .1, .8);[[-.85, -.3], [.85, -.3], [-.85, .3], [.85, .3]].forEach(function (c) { a(box(.08, .08, .78, .02), 'steel', x + c[0], y + c[1], 0, .15, 0) }); a(box(1.0, .66, .04, .04), 'steel', x - .25, y - .05, .86, .4, .4)
   }
   // one mesh for all of it
   P.bake = function () {
@@ -116,7 +116,7 @@
     this.ic = document.createElement('canvas'); this.ic.width = 720; this.ic.height = 930; this.it = new T.CanvasTexture(this.ic); this.it.colorSpace = T.SRGBColorSpace; this.it.anisotropy = 8; M.inv = new T.Mesh(M.cert.geometry, new T.MeshBasicMaterial({ map: this.it, side: T.DoubleSide, transparent: true })); G.add(M.inv)
     // light: a cone under the lamp, a beam on the first gauge, and the request itself
     function beam(r0, r1, h, a) { var g = new T.CylinderGeometry(r0, r1, h, 48, 1, true); g.rotateX(PI / 2); g.translate(0, 0, h / 2); return new T.Mesh(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, uniforms: { a: { value: a }, c: { value: new T.Color('#8f78ff') } }, vertexShader: 'varying float z;varying vec3 n,e;void main(){z=position.z/' + h.toFixed(2) + ';vec4 m=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*vec3(position.xy,0.));e=normalize(-m.xyz);gl_Position=projectionMatrix*m;}', fragmentShader: 'varying float z;varying vec3 n,e;uniform float a;uniform vec3 c;void main(){float f=pow(abs(dot(n,e)),1.6);gl_FragColor=vec4(c*a*f*pow(clamp(z,0.,1.),1.3),1.);}' })) }
-    this.cone = beam(.9, 2.1, 2.5, .2); this.cone.scale.set(1, .5, 1); this.cone.position.set(.2, 1.75, .96); G.add(this.cone); M.beam = beam(.28, 1.0, 9, .8); M.beam.position.set(.25, 1.85, 1.0); G.add(M.beam)
+    this.cone = beam(.9, 2.1, 2.5, .2); this.cone.scale.set(1, .5, 1); this.cone.position.set(.2, 1.75, .96); G.add(this.cone); M.beam = beam(.28, 1.0, 9, .8); M.beam.position.set(-3.95, -5.35, .9); G.add(M.beam)
     M.hex = mesh(cyl(.2, .2, .07, 6), new T.MeshBasicMaterial({ color: '#cbbdff' })); M.hex2 = mesh(cyl(.2, .2, .07, 6), new T.MeshBasicMaterial({ color: '#cbbdff' }))
     // the sign on the wall
     this.signs = ['metraslate-mark.svg', 'metraslate-mark-light-wide.svg'].map(function (f) { var cv = document.createElement('canvas'); cv.width = 864; cv.height = 720; var t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; var im = new Image; im.onload = function () { cv.getContext('2d').drawImage(im, 0, 0, 864, 720); t.needsUpdate = true; if (me.w.onload) me.w.onload() }; im.src = (MS.base || '') + 'brand/' + f; return t }); M.sign = this.sign = new T.Mesh(new T.PlaneGeometry(2.5, 2.08), new T.MeshBasicMaterial({ map: this.signs[0], transparent: true, depthWrite: false })); this.sign.position.set(.2, 4.24, 2.42 + .22); this.sign.rotation.x = PI / 2; G.add(this.sign)
@@ -159,7 +159,7 @@
     pop(m.bell, 6.3); var kb = Math.min(e.k('bell'), p.ding == null ? 99 : p.ding); m.bell.rotation.set(sin(kb * 42) * .22 * Math.exp(-kb * 4), cos(kb * 37) * .18 * Math.exp(-kb * 4), 0); m.bell.scale.multiplyScalar(1 + .35 * Math.exp(-kb * 6))
     pop(m.duck, 8.2); var kq = Math.min(e.k('duck'), p.duck == null ? 99 : p.duck); m.duck.position.z = .97 + hop(kq, .7); m.duck.rotation.z = .05 + (kq < .5 ? kq / .5 * 2 * PI : 0) + sin(t * 1.3) * .06; m.duck.rotation.y = sin(kq * 18) * .3 * Math.exp(-kq * 3)
     pop(m.stool, 3.2); m.stool.rotation.z = 9 * (1 - Math.exp(-Math.min(9, e.k('stool')) * 1.1)); pop(m.press, 6.6); var ks = e.k('press'), st = Math.max(p.stamp || 0, ks < .7 ? sin(PI * ks / .7) : 0); m.press.position.z = 1.72 - .37 * st
-    pop(m.laptop, 7.6); this.screens.forEach(function (s) { if (s.o.parent === G) s.o.visible = B > s.o.t0; var c = s.o.material.color, q = seg(B, s.o.t0 + (s.o.parent === G ? 0 : 7.9), s.o.t0 + (s.o.parent === G ? .6 : 8.4)) * (1 - e.u.uOff.value * .0); c.setScalar(q) })
+    pop(m.laptop, .5); this.screens.forEach(function (s) { if (s.o.parent === G) s.o.visible = B > s.o.t0; var c = s.o.material.color, q = seg(B, s.o.t0 + (s.o.parent === G ? 0 : .8), s.o.t0 + (s.o.parent === G ? .6 : 1.3)) * (1 - e.u.uOff.value * .0); c.setScalar(q) })
     m.ref.visible = B > 3.3; this.number((p.ref || 0)); var kr = e.k('rack'), kf = e.k('ref'); if (kf < 1.4) this.number(Math.abs(sin(kf * 40)) * 300)
     m.leds.forEach(function (L, i) { var b = on(4.2 + i * .12, .4); L.material.opacity = (kr < 2.4 ? (sin(kr * 16 - i * 1.1) > 0 ? .95 : .1) : .34 + .22 * sin(t * (1.1 + i * .37) + i * 2)) * b })
     this.cone.visible = B > 3.4; this.cone.material.uniforms.a.value = (w.light ? .10 : .22) * on(3.5, .6) * (1 - this.u.uOff.value); m.beam.material.uniforms.a.value = (w.light ? .25 : .85) * (p.beam || 0); m.beam.visible = (p.beam || 0) > .01
@@ -176,13 +176,13 @@
   // ---- the 30 second story
   Lab.story = function (w, at) {
     var X = at[0], Y = at[1], F = w.lab.floor = []; for (var i = 0; i < 10242; i++) { var x = w.flat[2 * i] - X, y = w.flat[2 * i + 1] - Y; if (x > -7.4 && x < 7.4 && y > -3.2 && y < 5.4) F.push([i, Math.hypot(x - .25, y - 1.85), 0]); else if (Math.hypot(x + 4.6, y + 5.3) < 1.95) F.push([i, 0, 1]) }
-    var bx = X + .25, by = Y + 1.85, GZ = 1.98, desk = [-4.85, -5.05, 1.45], front = [-4.85, -1.05, 1.7]
+    var bx = X + .25, by = Y + 1.85, GZ = 1.98, sx = X - 3.95, sy = Y - 5.35, desk = [-4.85, -5.05, 1.45], front = [-4.85, -1.05, 1.7]
     var track = MS.track([
-      [0, { x: bx, y: by, z: 2.0, gx: bx, gy: by, gz: GZ + .55, gs: .44, fit: .92, fov: 34, tilt: 74, turn: -20, gtilt: 74, gturn: -20, psi: 0, idle: .25, fade: 7, dust: 1 }],
-      [2, { fit: 1.05, turn: 4, gturn: 0, gz: GZ, z: 1.9 }],
+      [0, { x: sx, y: sy, z: 1.72, gx: sx, gy: sy, gz: 2.2, gs: .44, fit: .92, fov: 34, tilt: 74, turn: -20, gtilt: 74, gturn: -20, psi: 0, idle: .25, fade: 7, dust: 1 }],
+      [2, { fit: 1.24, turn: 4, gturn: 0, gz: 1.7, z: 1.44 }],
       [4.4, { x: X, y: Y + 1.2, z: 1.1, fit: 5.000, fov: 40, tilt: 66, turn: -34, idle: .5 }],
-      [8, { x: X - .2, y: Y + .2, z: .9, fit: 6.600, tilt: 58, turn: 22 }],
-      [9, { x: X - .8, y: Y - .6, turn: 14, fit: 6.700 }],
+      [8, { x: X - 1.1, y: Y - .4, z: .9, fit: 7.300, tilt: 58, turn: 18 }],
+      [9, { x: X - 1.4, y: Y - .9, turn: 14, fit: 7.300 }],
       [10.4, { x: X - 4.75, y: Y - 5.1, z: 1.25, fit: 1.500, fov: 34, tilt: 70, turn: 8 }],
       [12.2, { turn: -4, fit: 1.550 }],
       [13.2, { x: X - 4.5, y: Y - 1.4, z: 1.35, fit: 2.100, tilt: 64, turn: 16 }],
@@ -202,15 +202,14 @@
     function arc(a, b, h, t) { return [MS.lerp(a[0], b[0], t), MS.lerp(a[1], b[1], t), MS.lerp(a[2], b[2], t) + 4 * h * t * (1 - t)] }
     function path(t) { // where the gauge is, relative to the room, and how big
       var bench = [.25, 1.85, GZ], site = [-3.95, -5.35, 1.66], out = [4.66, .2, 1.45]
-      if (t < 9) return bench.concat(.44); if (t < 10.2) { var e = seg(t, 9, 10.2); return arc(bench, site, 2.2, e).concat(.44 - .1 * e) }
-      if (t < 13.4) return site.concat(.34); if (t < 14.2) { e = seg(t, 13.4, 14.2); return arc(site, [-3.0, -5.3, .55], .8, e).concat(.34 * (1 - .75 * e)) }
+      if (t < 13.4) return [site[0], site[1], MS.lerp(1.72, site[2], seg(t, 2, 4)), MS.lerp(.44, .34, seg(t, 2, 4))]; var e; if (t < 14.2) { e = seg(t, 13.4, 14.2); return arc(site, [-3.0, -5.3, .55], .8, e).concat(.34 * (1 - .75 * e)) }
       if (t < 16.6) return [4.66, .2, 1.1, 0]; if (t < 17.8) { e = seg(t, 16.6, 17.8); return arc(out, bench, 1.5, e).concat(MS.lerp(.1, .44, Math.min(1, e * 2.2))) }
       if (t < 25.2) return bench.concat(.44); if (t < 26) { e = seg(t, 25.2, 26); return arc(bench, [4.66, .2, .9], 1.6, e).concat(.44 * (1 - .8 * Math.max(0, e * 2 - 1))) } return [4.66, .2, .9, 0]
     }
     MS.stories.lab = {
       dur: 30, at: function (t, now) {
         var s = track(t), g = path(t); s.ox = X; s.oy = Y; s.gx = X + g[0]; s.gy = Y + g[1]; s.gz = g[2] + (t < 2 ? .55 * (1 - seg(t, .6, 2)) : 0); s.gs = g[3] < .02 ? 0 : g[3]
-        if (t < 1.6) s.gturn += 360 * Math.pow(1 - seg(t, 0, 1.6), 2); if (t > 9 && t < 10.2) s.gturn += 360 * seg(t, 9, 10.2); if (t > 16.6 && t < 17.8) s.gturn -= 360 * seg(t, 16.6, 17.8); if (t > 25.2 && t < 26) s.gturn += 360 * seg(t, 25.2, 26)
+        if (t < 1.6) s.gturn += 360 * Math.pow(1 - seg(t, 0, 1.6), 2); if (t > 16.6 && t < 17.8) s.gturn -= 360 * seg(t, 16.6, 17.8); if (t > 25.2 && t < 26) s.gturn += 360 * seg(t, 25.2, 26)
         if (t > 2 && t < 17) { s.gturn += s.turn * .8; s.gtilt = MS.lerp(74, s.tilt, .8) }
         s.psi = 0; if (t >= 18.4 && t < 24) { var n = [50, 100, 151, 151], k = Math.min(3, Math.floor((t - 18.4) / .75)), a = k ? n[k - 1] : 0; s.psi = MS.lerp(a, n[k], seg((t - 18.4) / .75 - k, 0, .6)) } else if (t >= 24) s.psi = 151 * (1 - seg(t, 24, 25))
         if (t > 14.95 && t < 16) { s.hx = X + 4.66; s.hy = Y + .2; s.hr = (t - 15.9) * 9; s.ha = t > 15.9 ? .3 * (1 - (t - 15.9) * 9 / 1) : 0 }
@@ -219,7 +218,7 @@
       show: function (t, now, w, k) {
         var L = w.lab, p = { show: k > .02 }, B = t < 1 ? 0 : t < 8.6 ? (t - 1) * 1.18 + .0 : 9; L.clock = Math.max(.01, B) * (k < 1 ? k : 1); p.beam = (1 - seg(t, 2.4, 4)) * seg(t, .1, .8) * k
         // the floor lights up under the room as it grows
-        F.forEach(function (f) { var a = f[2] ? seg(B, 6.8, 7.8) : seg(B, .2 + f[1] * .62, .8 + f[1] * .62), pulse = Math.exp(-Math.pow(B - .8 - f[1] * .62, 2) * 3); w.put(f[0], (a * .34 + pulse * .8 * (f[2] ? 0 : 1)) * k, a * .10 * k) })
+        F.forEach(function (f) { var a = f[2] ? seg(B, .1, 1.1) : seg(B, .2 + f[1] * .62, .8 + f[1] * .62), pulse = Math.exp(-Math.pow(B - .8 - f[1] * .62, 2) * 3); w.put(f[0], (a * .34 + pulse * .8 * (f[2] ? 0 : 1)) * k, a * .10 * k) })
         // the request: from the customer's laptop to the front desk, then the approval the same way
         if (t > 12.1 && t < 13.1) p.hex = [arc(desk, front, .55, seg(t, 12.1, 13.1)).concat(1)]
         p.ding = t > 13 && t < 15 ? t - 13 : null; p.duck = t > 21.2 && t < 22.6 ? t - 21.2 : null
@@ -237,7 +236,7 @@
         if (t > 24.5 && t < 26) w.burst(X + 2.1, Y - 1.7, 1.2, lin(t, 24.5, 25.8), .7 * k); if (t > 16.5 && t < 18) w.burst(X + 4.66, Y + .2, 1.5, lin(t, 16.6, 17.9), .55 * k)
         var o = function (a, b) { return seg(t, a, a + .4) * (1 - seg(t, b, b + .4)) * k }
         ;[['Reference standards', -4.1, 3.4, 3.25, 5.0], ['Calibration bench', .2, 1.8, 2.75, 5.4], ['Shipping dock', 4.66, 3.4, 4.3, 6.4], ['Front desk', -4.5, -1.1, 2.35, 6.8], ['Review desk', 1.75, -1.5, 2.1, 7.1]].forEach(function (l) { w.labels.push([l[0], X + l[1], Y + l[2], l[3], o(l[4], 8.8), 'step']) })
-        w.labels.push(['Customer', X - 4.6, Y - 5.3, 2.0, o(8, 9.4), 'step'])
+        w.labels.push(['Customer', X - 4.6, Y - 5.3, 2.15, o(4.2, 9.4), 'step'])
 w.labels.push(['Request', X + MS.lerp(desk[0], front[0], seg(t, 12.1, 13.1)), Y + MS.lerp(desk[1], front[1], seg(t, 12.1, 13.1)), 1.95 + 4 * .55 * seg(t, 12.1, 13.1) * (1 - seg(t, 12.1, 13.1)), o(12.1, 13.0), 'step'])
         var press = function (a) { return t < a ? -seg(t, a - .9, a - .3) * (1 - seg(t, a - .15, a)) : lin(t, a, a + .7) }, dot = function (a) { return seg(t, a - .9, a - .5) * (1 - seg(t, a + .5, a + .8)) }
         MS.swing(w, 'portal', t, 10.3, 12.3, k, { h: .6, w: .86, tap: [.843, .87, press(11.5), dot(11.5)] }); MS.swing(w, 'quote', t, 13.2, 15.0, k, { h: .66, w: .8, tap: [.9, 0.139, press(14.3), dot(14.3)] }); MS.swing(w, 'readings', t, 19.9, 22.0, k, { y: -.30, h: .5 })

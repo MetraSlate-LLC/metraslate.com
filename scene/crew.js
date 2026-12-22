@@ -49,7 +49,7 @@
       if (id === 'technician') { [-1, 1].forEach(function (s) { add(new T.TorusGeometry(.062, .012, 10, 26), s * .075, .185, .03).rotation.x = PI / 2 }); add(limb([[-.02, .2, .03], [.02, .2, .03]], .01), 0, 0, 0); add(box(.02, .012, .5, 0), 0, -.236, .45, null, up) }
       if (id === 'reviewer') add(box(.3, .02, .38, .02), .0, .52, .98, me.mat('white'), up)
       if (id === 'billing') { var br = cyl(.205, .19, .06, 28); add(br, 0, 0, .1, me.gear) }
-      me.people[id] = { g: g, up: up, h: h, m: m, c: c, k: Math.random() * 6 }
+      me.people[id] = { g: g, up: up, h: h, m: m, c: c, k: Object.keys(me.people).length * 1.7 }
     })
     var B = T.Box3, V = T.Vector3; Object.keys(MS.crew).forEach(function (id) { var c = MS.crew[id]; me.hits.push({ n: 'person:' + id, b: new B(new V(c.x - .42, c.y - .42, 0), new V(c.x + .42, c.y + .42, 2.05)) }) })
   }

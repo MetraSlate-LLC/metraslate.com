@@ -3,7 +3,8 @@
  * Everything is a list of beats: the lab from above, then for each part of the job one beat to get there and one beat a screen, then the end.
  * Each beat has its own clock and what is on screen follows from the beat and its second, so it can be paused, stepped, or recorded:
  *   MS.demo.play('technician')   one person's part        MS.demo.play()   the whole job, in order
- *   MS.demo.step(1 or -1)        next or back             MS.demo.tick(seconds)   moves the clock by hand, for video */
+ *   MS.demo.step(1 or -1)        next or back             MS.demo.tick(seconds)   moves the clock by hand, for video
+ *   MS.demo.cut([[beat, { len: seconds }], ...])          a shorter version, for video */
 (function () {
   'use strict'
   var root = document.documentElement, el = document.getElementById('demo'); if (!el) return
@@ -74,7 +75,7 @@
   }
   var view = null, from = null, shown = []
   function enter() {
-    var b = list[at]; near(4); tidy(); el.dataset.beat = b.k; el.classList.toggle('dm-one', !!mode)
+    var b = list[at]; near(4); if (b.val) shot(ALL[b.i0 + 1]); tidy(); el.dataset.beat = b.k; el.classList.toggle('dm-one', !!mode)
     if (b.k === 'go') { card.firstChild.textContent = NAME[b.who] + (mode ? '' : ', ' + (b.s + 1) + ' of ' + MS.job.length); card.lastChild.textContent = MS.job[b.s].title }
     if (b.k !== 'over' && b.k !== 'end') { work.querySelector('.dm-head span').textContent = NAME[b.who]; work.querySelector('.dm-head h2').textContent = MS.job[b.s].title; work.style.setProperty('--who', 'var(--c-' + b.who + ')'); card.style.setProperty('--who', 'var(--c-' + b.who + ')') }
     if (b.k === 'step') { say.textContent = b.say; num.textContent = (b.i + 1) + ' of ' + b.n; scr.setAttribute('aria-label', 'Screen from Standard by MetraSlate, sample data: ' + b.say); from = was && was.k === 'step' && !b.whole && !b.paper && !was.paper && was.s === b.s && view ? view.slice() : null }
@@ -88,7 +89,7 @@
     view = [lerp(c[0], L.near[0], q), lerp(c[1], L.near[1], q), Math.exp(lerp(Math.log(c[2]), Math.log(L.near[2]), q))]
     var k = V.w / view[2], x = V.w / 2 - view[0] * k, y = V.h / 2 - view[1] * k; pan.style.width = L.sw + 'px'; pan.style.height = L.sh + 'px'; pan.style.transform = 'translate(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px) scale(' + k.toFixed(5) + ')'
     // the last picture stays underneath while this one comes in
-    var n = list[at + 1], typed = b.val && n && n.k === 'step' && shot(n).ok ? n : null, want = [], old = was && was.k === 'step' && was.s === b.s && !!was.paper === !!b.paper && t < .3 ? shot(was) : null
+    var n = ALL[b.i0 + 1], typed = b.val && shot(n).ok ? n : null, want = [], old = was && was.k === 'step' && was.s === b.s && !!was.paper === !!b.paper && t < .3 ? shot(was) : null
     if (old && old !== s) want.push([old.im, 1, '']); want.push([s.im, old && old !== s ? seg(t, 0, .24) : 1, '']); if (typed) { var z = seg(t, b.len - 1.15, b.len - .45), r = b.at, pc = function (v, of) { return (v / of * 100).toFixed(3) + '%' }; if (z > 0) want.push([shot(n).im, 1, 'inset(' + pc(r[1] - 2, 900) + ' ' + pc(1440 - r[0] - (r[2] + 2) * z, 1440) + ' ' + pc(900 - r[1] - r[3] - 2, 900) + ' ' + pc(r[0] - 2, 1440) + ')']) }
     shown.forEach(function (im) { if (!want.some(function (w) { return w[0] === im })) im.remove() })
     want.forEach(function (w, i) { var im = w[0]; if (im.parentNode !== pan || pan.children[i] !== im) pan.insertBefore(im, pan.children[i] || null); im.style.opacity = w[1]; im.style.clipPath = w[2] }); shown = want.map(function (w) { return w[0] })
@@ -111,7 +112,7 @@
     var a = area(b), m = Math.min(a[2], a[3]); POSE.tall.fit = Math.max(8.5 * m / a[2], 4.6 * m / a[3]); return POSE.tall // everyone has to fit, whatever the shape of the window
   }
   function area(b) { // where in the window the subject sits
-    if (b.k === 'over' || b.k === 'end') return wide ? [W * .435, 72, W * .565 - 30, H - 72 - 60] : [0, 60, W, Math.max(150, lead(b) - 60)]
+    if (b.k === 'over' || b.k === 'end') return el.dataset.film ? [0, 20, W, H * .74] : wide ? [W * .435, 72, W * .565 - 30, H - 72 - 60] : [0, 60, W, Math.max(150, lead(b) - 60)]
     if (b.k === 'go') return wide ? [0, 72, W, H - 72 - 190] : [0, 60, W, H - 60 - 200]
     return wide ? [24, 84, V.x - 48, H * .44] : [0, 58, W, V.y - 58 - 74]
   }
@@ -200,7 +201,7 @@
   }
   function begin() { measure(); boxA = null; box = null; cam = null; enter(); var h = location.hash.slice(1); if (NAME[h]) play(h); ready = true; MS.demo.ready = true; requestAnimationFrame(function (ms) { last = ms; frame(ms) }) }
   new MutationObserver(function () { if (world) world.theme(light()); shown.forEach(function (i) { i.remove() }); shown = []; near(4) }).observe(root, { attributes: true, attributeFilter: ['data-theme'] })
-  MS.demo = { play: play, step: step, over: over, go: function (id, s) { for (var i = 0; i < ALL.length; i++) if (ALL[i].id === id) { list = ALL.slice(1); mode = null; was = ALL[i - 1]; at = i - 1; t = s || 0; enter(); open = 1; camT = 1; return } }, seek: function (n, s) { list = ALL; was = null; at = n; t = s || 0; enter(); camT = 1 }, tick: function (dt, ms) { spring(dt); tick(dt, ms) }, state: function () { var b = list[at]; return { at: at, n: list.length, k: b.k, id: b.id, s: b.s, i: b.i, t: t, mode: mode, paused: paused } }, pause: setPause, beats: ALL, built: function (v) { built = v } }
+  MS.demo = { play: play, step: step, over: over, go: function (id, s) { for (var i = 0; i < ALL.length; i++) if (ALL[i].id === id) { list = ALL.slice(1); mode = null; was = ALL[i - 1]; at = i - 1; t = s || 0; enter(); open = 1; camT = 1; return } }, seek: function (n, s) { list = ALL; was = null; at = n; t = s || 0; enter(); camT = 1 }, tick: function (dt, ms) { spring(dt); tick(dt, ms) }, state: function () { var b = list[at]; return { at: at, n: list.length, k: b.k, id: b.id, s: b.s, i: b.i, t: t, mode: mode, paused: paused } }, pause: setPause, beats: ALL, cut: function (l) { list = l.map(function (x) { return Object.assign({}, ALL[x[0]], x[1]) }); mode = null; was = null; at = 0; t = 0; cam = box = boxA = null; view = null; built = 0; open = 0; setPause(false); enter() }, loaded: function () { return !list.slice(at, at + 3).some(function (b) { return b.k === 'step' && (!shot(b).ok || b.val && !shot(ALL[b.i0 + 1]).ok) }) }, built: function (v) { built = v } }
   measure(); if (!gl) return begin()
   var files = ['vendor/three.min.js', 'scene/cells.js', 'scene/us.js', 'scene/scroll.js', 'scene/world.js', 'scene/lab.js', 'scene/crew.js', 'scene/stories.js']
   function load(i) { if (i === files.length) return start(); var s = document.createElement('script'); s.src = here + files[i] + v; s.onload = function () { load(i + 1) }; s.onerror = function () { root.classList.add('dmflat'); begin() }; document.head.appendChild(s) }
