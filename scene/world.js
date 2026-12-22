@@ -9,6 +9,8 @@
  *   w.put(cell, lit, lift); w.flush()            light cells from more than one scene at once
  *   w.panel(id, { o, x, y, z, rx, ry, rz, s })   a real product screen standing in the scene, placed in the camera's frame
  *
+ * Edit this file by hand; nothing generates it any more.
+ *
  * 10,242 cells are drawn as one instanced mesh. The flat comb is an equal-area map of the globe, so it can curl into
  * the globe (curl 0..1) without tearing; from there the cells can fly into the MetraSocial mark (mark 0..1). */
 (function () {
@@ -143,7 +145,7 @@
     var pm = new T.PMREMGenerator(this.r), tex = this.env = pm.fromScene(env, .03).texture
     function mat(c, metal, rough, e) { return new T.MeshStandardMaterial({ color: c, metalness: metal, roughness: rough, envMap: tex, envMapIntensity: e || 1 }) }
     var steel = mat('#b9b8c4', 1, .2, 1.15), dark = this.caseMat = mat('#14121c', .85, .36, 1), stem = mat('#c4c0cc', 1, .28, 1), white = this.needleMat = mat('#f6f4ff', 0, .35, 1), hub = mat('#7a62e8', .9, .25, 1.2)
-    function lathe(p, m) { var g = new T.LatheGeometry(p.map(function (a) { return new T.Vector2(a[0], a[1]) }), 96); g.rotateX(Math.PI / 2); var o = new T.Mesh(g, m); m.side = T.DoubleSide; return o }
+    function lathe(p, m) { function cut(n) { var g = new T.LatheGeometry(p.map(function (a) { return new T.Vector2(a[0], a[1]) }), n); g.rotateX(Math.PI / 2); return g } var o = new T.Mesh(cut(96), m); o.userData.small = cut(36); m.side = T.DoubleSide; return o }
     var A = this.parts = { back: new T.Group, works: new T.Group, face: new T.Group, hand: new T.Group, rim: new T.Group, glass: new T.Group }; Object.keys(A).forEach(function (k) { body.add(A[k]) })
     A.back.add(lathe([[0, -.62], [.86, -.62], [.95, -.58], [.99, -.48], [1, -.1], [1.03, -.08]], dark)); A.rim.add(lathe([[1.03, -.1], [1.12, -.08], [1.15, -.03], [1.158, .02], [1.15, .07], [1.125, .115], [1.085, .135], [1.045, .125], [1.018, .09], [1.004, .02], [1, -.02]], steel))
     var cv = this.dial = document.createElement('canvas'); cv.width = cv.height = 1024; this.dialTex = new T.CanvasTexture(cv); this.dialTex.colorSpace = T.SRGBColorSpace; this.dialTex.anisotropy = 8; this.dialTex.generateMipmaps = true
@@ -197,10 +199,16 @@
   P.box = function (x, y, w, h) { this.b = [x, y, w, h] }
   P.set = function (v) { Object.assign(this.s, v) }
   P.where = function (x, y, z) { var v = this.tmp || (this.tmp = new THREE.Vector3); v.set(x, y, z || 0).project(this.cam); return { x: (v.x + 1) / 2 * this.W, y: (1 - v.y) / 2 * this.H, px: this.pxu } }
+  P.pace = function (ms) {
+    var dt = ms - (this.last || ms), g = this.gaps || (this.gaps = []); this.last = ms; if (dt <= 0 || dt > 200 || this.settled) { if (dt > 200) g.length = 0; return } g.push(dt); if (g.length < 50) return
+    var m = g.sort(function (a, b) { return a - b })[25]; g.length = 0; if (m < 24) { this.before = 0; return }
+    if (this.before && m > this.before * .85) { this.quality = this.better; this.settled = true; this.size(); return } // fewer pixels changed nothing, so something else sets the pace
+    if (this.quality <= .55) return; this.better = this.quality; this.before = m; this.quality *= .8; this.size()
+  }
   P.draw = function (ms) {
     var s = this.s, u = this.u, rad = Math.PI / 180, b = this.b, t = ms / 1000, cam = this.cam, H = this.H, W = this.W
     // if this phone or computer can't keep up, draw fewer pixels
-    if (this.last) { var dt = ms - this.last; if (dt < 200) { this.slow = this.slow * .94 + dt * .06; if (this.slow > 27 && ++this.lag > 45 && this.quality > .55) { this.quality *= .8; this.lag = 0; this.size() } else if (this.slow < 24) this.lag = 0 } } else this.lag = 0; this.last = ms
+    this.pace(ms)
     ;['curl', 'mark', 'wave', 'soft', 'ripple', 'lift', 'fill', 'ind', 'mix', 'sea', 'idle', 'spin'].forEach(function (k) { u['u' + k[0].toUpperCase() + k.slice(1)].value = s[k] })
     cam.fov = s.fov; var per = 2 * s.fit / Math.min(b[2], b[3]), dist = per * H / 2 / Math.tan(cam.fov / 2 * rad); this.pxu = 1 / per; this.dist = dist; u.uFade.value = s.fade * s.fit * Math.max(1, Math.max(W, H) / Math.min(b[2], b[3]) * .8)
     // cells are numbered outwards from the centre, so a close view only needs the first few hundred
@@ -210,7 +218,7 @@
     cam.setViewOffset(W, H, W / 2 - (b[0] + b[2] / 2), H / 2 - (b[1] + b[3] / 2), W, H); cam.updateProjectionMatrix(); cam.updateMatrixWorld()
     u.uPx.value = H * this.r.getPixelRatio() / 2 / Math.tan(cam.fov / 2 * rad)
     this.halo.visible = this.quality > .7 && s.mark < .98
-    var G = this.g; G.visible = s.gs > .004; if (G.visible) { G.position.set(s.gx, s.gy, s.gz + (s.idle ? Math.sin(t * 1.1) * .03 * s.gs : 0)); G.scale.setScalar(s.gs); G.rotation.set(s.gtilt * rad, s.gturn * rad, s.groll * rad, 'XYZ'); this.needle.rotation.z = (135 - s.psi * .9) * rad }
+    var G = this.g; G.visible = s.gs > .004; if (G.visible) { G.position.set(s.gx, s.gy, s.gz + (s.idle ? Math.sin(t * 1.1) * .03 * s.gs : 0)); G.scale.setScalar(s.gs); G.rotation.set(s.gtilt * rad, s.gturn * rad, s.groll * rad, 'XYZ'); if (this.hand) G.quaternion.premultiply(this.hand); this.needle.rotation.z = (135 - s.psi * .9) * rad }
     this.ring.visible = s.ring > .01; if (this.ring.visible) { this.ring.position.set(s.rx || 0, s.ry || 0, (s.rz || 0) + .03); this.ru.p.value = s.due; this.ru.a.value = s.ring }
     this.airM.visible = s.air > .01; if (this.airM.visible) { this.airM.position.set(0, 0, -MS.R); this.airM.scale.setScalar(MS.R * 2 * 1.6 * 1.035); this.airM.quaternion.copy(cam.quaternion); this.au.a.value = s.air }
     this.lines.visible = s.arcs > .01; if (this.lines.visible) { this.lines.position.set(0, 0, -MS.R); this.lines.quaternion.setFromAxisAngle(u.uAxis.value, s.spin); this.lu.a.value = s.arcs; this.lu.t.value = t }
@@ -259,13 +267,13 @@
   P.flockParts = function () {
     var T = window.THREE, me = this, F = this.fl = new T.Group, spots = [], q, r; F.visible = false; this.scene.add(F); this.gb.updateMatrixWorld(true)
     for (q = -5; q <= 5; q++) for (r = -6; r <= 6; r++) { var x = 1.5 * q, y = S3 * (r + q / 2), d = Math.hypot(x, y); if (d > .5 && d < 8.2) spots.push([x, y, d]) } spots.sort(function (a, b) { return a[2] - b[2] }); this.spots = spots
-    ;['back', 'face', 'rim', 'works'].forEach(function (k) { me.parts[k].children.slice().forEach(function (m) { if (!m.isMesh || m === me.link || m === me.cap || m === me.d2 || m.geometry === me.tubeG || m.material.transparent || (k === 'works' && !(m.geometry.type === 'CylinderGeometry' && m.position.y < -1))) return; var i = new T.InstancedMesh(m.geometry, m.material, spots.length); i.userData.base = m.matrixWorld.clone(); i.frustumCulled = false; F.add(i) }) })
+    ;['back', 'face', 'rim', 'works'].forEach(function (k) { me.parts[k].children.slice().forEach(function (m) { if (!m.isMesh || m === me.link || m === me.cap || m === me.d2 || m.geometry === me.tubeG || m.material.transparent || (k === 'works' && !(m.geometry.type === 'CylinderGeometry' && m.position.y < -1))) return; var i = new T.InstancedMesh(m.userData.small || (m.geometry.type === 'CircleGeometry' ? new T.CircleGeometry(m.geometry.parameters.radius, 40) : m.geometry), m.material, spots.length); i.userData.base = m.matrixWorld.clone(); i.frustumCulled = false; F.add(i) }) })
     var h = new T.InstancedMesh(this.needle.geometry, this.needle.material, spots.length); h.userData.needle = true; h.frustumCulled = false; F.add(h)
   }
   P.placeFlock = function (k, s, t) {
     var T = window.THREE, F = this.fl, up = 1.75 * .56 * Math.sin(Math.max(0, s.gtilt) * Math.PI / 180), M = this.fm || (this.fm = [new T.Matrix4, new T.Matrix4, new T.Quaternion, new T.Vector3, new T.Vector3, new T.Euler]), sp = this.spots; F.visible = k > .003; if (!F.visible) return; F.position.set(s.ox || 0, s.oy || 0, 0)
     for (var i = 0; i < sp.length; i++) { var p = sp[i], g = MS.clamp(k * 1.9 - p[2] / 8.2 * .9, 0, 1), e = g * g * (3 - 2 * g), h = Math.sin(i * 12.9898) * 43758.5453; h -= Math.floor(h)
-      M[3].set(p[0], p[1], .42 + up + (1 - e) * 5 + Math.sin(t * 1.1 + i) * .02); M[4].setScalar(Math.max(1e-4, e * .56)); M[5].set(s.gtilt * Math.PI / 180, s.gturn * Math.PI / 180, 0); M[2].setFromEuler(M[5]); M[0].compose(M[3], M[2], M[4])
+      M[3].set(p[0], p[1], .42 + up + (1 - e) * 5 + Math.sin(t * 1.1 + i) * .02); var pk = this.pick && this.pick.i === i ? Math.min(1, (t - this.pick.t) * 3) : 0; pk = pk * pk * (3 - 2 * pk); M[3].z += pk * 1.1; M[4].setScalar(Math.max(1e-4, e * .56) * (1 + pk * .9)); M[5].set(s.gtilt * Math.PI / 180, s.gturn * Math.PI / 180, 0); M[2].setFromEuler(M[5]); M[0].compose(M[3], M[2], M[4])
       F.children.forEach(function (c) { if (c.userData.needle) { M[1].makeRotationZ((135 - (30 + h * 240) * .9) * Math.PI / 180); M[1].elements[14] = .045; M[1].premultiply(M[0]) } else M[1].multiplyMatrices(M[0], c.userData.base); c.setMatrixAt(i, M[1]) }) }
     F.children.forEach(function (c) { c.instanceMatrix.needsUpdate = true })
   }
@@ -290,8 +298,10 @@
     m.userData.on = true; var u = m.material.uniforms; u.p.value = p; u.q.value = q || 0; u.o.value = o; u.t.value = this.u.uTime.value
   }
   MS.along = function (a, b, h, t) { var u = 1 - t, k = [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t], c = [[a[0], a[1], a[2]], [MS.lerp(a[0], b[0], .18), MS.lerp(a[1], b[1], .18), a[2] + h * 1.33], [MS.lerp(a[0], b[0], .82), MS.lerp(a[1], b[1], .82), b[2] + h * 1.33], [b[0], b[1], b[2]]]; return [0, 1, 2].map(function (i) { return k[0] * c[0][i] + k[1] * c[1][i] + k[2] * c[2][i] + k[3] * c[3][i] }) }
+  // a picture is unpacked and sent to the graphics chip as it arrives, not in the middle of the scene that first shows it
+  P.picture = function (u, done) { var im = new Image; im.src = u; im.decode().then(function () { var t = new THREE.Texture(im); t.anisotropy = 8; t.needsUpdate = true; done(t) }, function () {}) }
   // real screens. MS.screens[id] = { dark, light, w, h } and, for a narrow window, { m: { dark, light, w, h } }
-  P.load = function (p) { var T = window.THREE, me = this, c = p.userData.c, u = c[this.light ? 'light' : 'dark']; if (p.userData.src === u) return; p.userData.src = u; new T.TextureLoader().load(u, function (t) { if (p.userData.src !== u) return; t.colorSpace = T.NoColorSpace; t.anisotropy = 8; p.material.uniforms.m.value = t; p.userData.ready = true; if (me.onload) me.onload() }) }
+  P.load = function (p) { var T = window.THREE, me = this, c = p.userData.c, u = c[this.light ? 'light' : 'dark']; if (p.userData.src === u) return; p.userData.src = u; me.picture(u, function (t) { if (p.userData.src !== u) return; t.colorSpace = T.NoColorSpace; me.r.initTexture(t); p.material.uniforms.m.value = t; p.userData.ready = true; if (me.onload) me.onload() }) }
   P.panel = function (id, v) {
     var T = window.THREE, c = MS.screens[id]; if (!c) return; var k = c.m && this.b[2] < 520 ? id + '-m' : id; if (k !== id) c = c.m
     var p = this.panels[k]

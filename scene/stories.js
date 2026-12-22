@@ -20,7 +20,7 @@
   MS.setStage = function (w) { // where things are, once the cells are known
     var P = function (i) { return [w.flat[2 * i], w.flat[2 * i + 1]] }; O = P(MS.us.show[0]); L = P(MS.us.show[1])
     ;[['O', O], ['L', L]].forEach(function (a) { var l = []; for (var i = 0; i < 10242; i++) { var x = w.flat[2 * i] - a[1][0], y = w.flat[2 * i + 1] - a[1][1], d = Math.hypot(x, y); if (d < 11) l.push({ i: i, x: x, y: y, d: d }) } near[a[0]] = l.sort(function (p, q) { return p.d - q.d }) })
-    var show = MS.us.show.slice(1); labs = MS.us.labs.map(function (l) { var p = P(l[0]); return { i: l[0], n: l[1], x: p[0], y: p[1], d: Math.hypot(p[0] - O[0], p[1] - O[1]), fit: show.indexOf(l[0]) >= 0 } })
+    var show = MS.us.show.slice(1); labs = MS.us.labs.map(function (l) { var p = P(l[0]); return { i: l[0], n: l[1], city: l[2], x: p[0], y: p[1], d: Math.hypot(p[0] - O[0], p[1] - O[1]), fit: show.indexOf(l[0]) >= 0 } })
     MS.places = { O: O, L: L, labs: labs, near: near, show: show.map(P) }; build(); if (MS.Lab) { if (!w.lab) new MS.Lab(w, L); MS.Lab.story(w, w.lab.at) }
   }
   function cellAt(set, q, r) { var x = 1.5 * q, y = S3 * (r + q / 2); for (var k = 0; k < set.length; k++) if (Math.abs(set[k].x - x) < .01 && Math.abs(set[k].y - y) < .01) return set[k].i }
@@ -39,7 +39,15 @@
   }
   MS.label = function (w, box) {
     var have = box.children, n = w.labels.length; while (have.length < n) box.appendChild(document.createElement('span'))
-    for (var i = 0; i < have.length; i++) { var e = have[i], l = w.labels[i]; if (!l) { if (e.style.opacity !== '0') e.style.opacity = 0; continue } var p = w.where(l[1], l[2], l[3]); if (e.textContent !== l[0]) { e.textContent = l[0]; e.hw = 0 } if (l[5] === 'step') { if (!e.hw) e.hw = e.offsetWidth / 2 + 8; p.x = Math.max(e.hw, Math.min(w.W - e.hw, p.x)) } if (e.className !== l[5]) e.className = l[5]; e.style.opacity = l[4].toFixed(3); var a = l[5].slice(-2); e.style.transform = 'translate(' + p.x.toFixed(1) + 'px,' + p.y.toFixed(1) + 'px) translate(' + (a === ' l' ? '-104%' : a === ' r' ? '4%' : '-50%') + ',-50%)' }
+    for (var i = 0; i < have.length; i++) { var e = have[i], l = w.labels[i]; if (!l) { if (e.style.opacity !== '0') e.style.opacity = 0; continue } var p = w.where(l[1], l[2], l[3]); if (e.textContent !== l[0]) { e.textContent = l[0]; e.hw = 0 } if (l[5] === 'step' || l[5] === 'card') { if (!e.hw) e.hw = e.offsetWidth / 2 + 8; p.x = Math.max(e.hw, Math.min(w.W - e.hw, p.x)) } if (e.className !== l[5]) e.className = l[5]; e.style.opacity = l[4].toFixed(3); var a = l[5].slice(-2); e.style.transform = 'translate(' + p.x.toFixed(1) + 'px,' + p.y.toFixed(1) + 'px) translate(' + (a === ' l' ? '-104%' : a === ' r' ? '4%' : '-50%') + ',-50%)' }
+  }
+  // what a tap shows. In the crowd of gauges: that gauge's record. On the map: how many accredited labs are there.
+  var RECORDS = [['Test bench 2', 'Mar 4, 2027'], ['Boiler room', 'Jan 19, 2027'], ['Paint line', 'May 11, 2027'], ['Compressor 3', 'Feb 8, 2027'], ['Hydraulic press', 'Apr 22, 2027'], ['Pump house', 'Jun 2, 2027'], ['Receiving', 'Jan 27, 2027']]
+  MS.touch = function (w, story, t, x, y) {
+    var best = -1, bd = 1e9, near = function (i, X, Y, Z, r) { var p = w.where(X, Y, Z), d = Math.hypot(p.x - x, p.y - y); if (d < (r || Math.max(22, p.px * .9)) && d < bd) { bd = d; best = i } }
+    if (story === 'asset' && t > 6 && t < 16.5) { w.spots.forEach(function (p, i) { near(i, O[0] + p[0], O[1] + p[1], 1.2) }); if (best < 0) return false; w.pick = { i: best, t: w.u.uTime.value }; return true }
+    if (story === 'metrologistics' && t > 6.4) { labs.forEach(function (l, i) { near(i, l.x, l.y, 1.5, 30) }); if (best < 0) return false; w.pick = { lab: labs[best], t: w.u.uTime.value }; return true }
+    return false
   }
   function build() {
     var S = MS.stories, ox = O[0], oy = O[1], lx = L[0], ly = L[1]
@@ -80,7 +88,8 @@
       var on = seg(t, 5.6, 7.6) * (1 - seg(t, 16.2, 17.2)), flag = seg(t, 8.6, 10)
       due.forEach(function (c) { var hot = c.h > .82, p = lin(t, 8 + c.d * .16, 8.7 + c.d * .16), v = on * (.16 + (hot ? .84 * flag * (.7 + .3 * sin(now / 240 + c.d)) : .22 * sin(PI * p))); w.put(c.i, v * k, hot ? .0 : 0) })
       w.put(near.O[0].i, (.35 + .5 * seg(t, 16.8, 17.8) * (.75 + .25 * sin(now / 260))) * k, 0)
-      screen(w, 'equip', t, 11.7, 16.4, k)
+      if (w.pick && w.pick.i != null && t < 16.6) { var g = w.spots[w.pick.i], c = RECORDS[w.pick.i % 7], po = seg(now / 1000 - w.pick.t, .15, .5) * k; screen(w, 'equip', t, 11.7, 16.4, k * (1 - po)); label(w, 'Location: ' + c[0] + '\nDue: ' + c[1] + '\nDemo data', ox + g[0], oy + g[1], 1.75, po, 'card') }
+      else screen(w, 'equip', t, 11.7, 16.4, k)
     })
 
     // ---- Metrologistics by MetraSlate: the map, the search, the trip
@@ -111,6 +120,7 @@
       w.put(MS.us.show[0], k, 0)
       MS.places.show.forEach(function (p, j) { var c = j === 0, a = 13.2 + j * .5, o = c ? 1 - seg(t, 20, 20.8) : 1 - seg(t, pickAt, pickAt + .6); w.route('ml' + j, [ox, oy, 2], [p[0], p[1], 6.6], 9 + j * 2, seg(t, a, a + 1.1), c ? lin(t, 18.2, 19.5) : 0, o * k * (t > a ? 1 : 0), .16) })
       if (t > 19.5) w.burst(lx, ly, 3, lin(t, 19.5, 21.3), 4 * k)
+      if (w.pick && w.pick.lab) { var l = w.pick.lab, po = seg(now / 1000 - w.pick.t, 0, .35) * k; w.put(l.i, po, (6 + 5 * po) * po); label(w, l.city + ': ' + l.n + (l.n > 1 ? ' accredited labs' : ' accredited lab'), l.x, l.y, 13 * po, po, 'step') }
     })
 
     // ---- Standard by MetraSlate: nine steps of one job, one a beat
@@ -170,7 +180,9 @@
       dock.forEach(function (a, i) { var b = 17 + i * .5, on = seg(t, b, b + .3), pop = Math.exp(-Math.max(0, t - b - .1) * 3.4); w.put(a[2], on * k, on * (.12 + .7 * pop) * k); label(w, tools[i], lx + a[0], ly + a[1], .5, on * k, 'step') })
       label(w, 'Your current software', lx, ly, .3, seg(t, 16.6, 17) * k, 'step old')
       label(w, 'Lower Limit 147', lx - .0405 * gs * 1.02, ly + .80 * gs, .74, seg(t, 6, 6.500) * (1 - seg(t, 8, 8.500)) * k, 'lim l'); label(w, 'Upper Limit 153', lx + .0405 * gs * 1.02, ly + .80 * gs, .74, seg(t, 6.500, 7) * (1 - seg(t, 8, 8.500)) * k, 'lim r')
-      label(w, 'Uncertainty 0.59 psi', lx + .0142 * gs, ly + .872 * gs, .74, seg(t, 9.200, 9.700) * (1 - seg(t, 11.700, 12.200)) * k, 'lim r')
+      var off = w.user ? w.user.psi : 0, mv = Math.min(1, Math.abs(off) * 3), uo = seg(t, 9.200, 9.700) * (1 - seg(t, 11.700, 12.200)) * k, an = (w.s.psi - 150) * .9 * PI / 180
+      label(w, 'Uncertainty 0.59 psi', lx + .0142 * gs, ly + .872 * gs, .74, uo * (1 - mv), 'lim r')
+      if (off) { var rd = w.s.psi, far = Math.abs(rd - 150), word = far + .59 <= 3 ? 'Inside the limits' : far - .59 > 3 ? 'Outside the limits' : 'Too close to the limit to be sure'; label(w, 'Reading ' + rd.toFixed(1) + ' psi\n' + word, lx + sin(an) * .80 * gs, ly + cos(an) * .80 * gs, .74, uo * mv, 'card'); label(w, 'Lower Limit 147', lx - .0405 * gs * 1.02, ly + .90 * gs, .74, uo * mv * seg(-off, 0, 1), 'lim'); label(w, 'Upper Limit 153', lx + .0405 * gs * 1.02, ly + .90 * gs, .74, uo * mv * seg(off, 0, 1), 'lim') }
       screen(w, 'budget', t, 12.4, 16.6, k)
     })
 

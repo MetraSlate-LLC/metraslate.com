@@ -1,7 +1,7 @@
 /* The scroll story on the home page and the product pages. Without .jlive on <html> it is an ordinary article with still pictures. */
 .jr{position:relative;color:var(--body)}
-.jworld{position:fixed;inset:0;width:100%;height:100vh;height:100lvh;z-index:-1;pointer-events:none;opacity:0}
-.jpins{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.jworld{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .7s}
+.jpins{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}
 .jpins span{position:absolute;left:0;top:0;opacity:0;white-space:nowrap;font:600 13px/1.2 Arch,sans-serif;color:var(--ink);background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--v);border-radius:8px;padding:5px 9px}
 .jpins .old{border-color:var(--ink)}
 .jpin{position:relative}.jstage{position:relative}
@@ -12,6 +12,7 @@
 .jr p{margin:0;max-width:34em;font-size:17px;line-height:1.48;text-wrap:balance}
 .jr .jnote{font-size:14px;color:var(--mut)}
 .jr .btn{margin-top:4px}.jlink{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--vl);text-decoration:none}.jlink:hover{text-decoration:underline}
+.jmouse{display:none}@media(hover:hover) and (pointer:fine){.jmouse{display:inline}.jtouch{display:none}}
 .jlogo0{display:grid;justify-items:center;gap:6px}.jlogo0 img{height:clamp(84px,14svh,140px);width:auto}.jlogo0 .wordmark{font-size:clamp(26px,7.6vw,46px);letter-spacing:.125em;margin-right:-.125em;line-height:1}
 .jcue{display:grid;justify-items:center;gap:4px;font-size:14px;color:var(--mut)}.jcue svg{width:22px;height:22px;animation:jnod 2.2s ease-in-out infinite}@keyframes jnod{50%{transform:translateY(5px)}}
 /* product lockups */
@@ -23,50 +24,56 @@
 .jmark img{height:clamp(150px,28svh,280px);width:auto;aspect-ratio:244/190;margin:0 auto}
 /* still pictures, for reduced motion */
 .jstill img{display:block;width:min(100%,760px);height:auto;margin:0 auto 22px;border-radius:16px}
-html:not(.jlive) .jpin{padding:44px 0}html:not(.jlive) .jr .beat+.beat{margin-top:34px}html:not(.jlive) .jrail,html:not(.jlive) .jcue,html:not(.jlive) .jtap{display:none}
+html:not(.jlive) .jpin{padding:44px 0}html:not(.jlive) .jr .beat+.beat{margin-top:34px}html:not(.jlive) .jrail,html:not(.jlive) .jcue{display:none}
 .jlive .jstill{display:none}
 html:not(.jlive) .jlogo0{margin-bottom:26px}
-/* pinned */
-.jlive .jpin{height:calc((var(--len,1) + 1)*100vh);height:calc((var(--len,1) + 1)*100svh)}
-.jlive .jstage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
-.jlive .jcopy{position:absolute;left:0;right:0;top:59%;bottom:0;padding:0 20px 18px}
+/* playing: the first screen is a stage, and the sections are layers in it */
+.jlive .jr{height:100vh;height:100svh;min-height:480px;margin-top:-65px;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;--pull:0px}
+.jlive .jr.jfree{touch-action:pan-y}.jgrab{cursor:grab}.jgrab:active{cursor:grabbing}
+.jlive .jpin,.jlive .jstage{position:absolute;inset:0;pointer-events:none}.jlive .jr a,.jlive .jr button{pointer-events:auto}
+.jlive .jcopy{position:absolute;left:0;right:0;top:59%;bottom:0;padding:0 20px 62px;transform:translateY(var(--pull));transition:transform .28s cubic-bezier(.2,.8,.3,1)}
 .jlive .jpin+.jpin .jcopy{opacity:0;visibility:hidden}
-.jlive .jcopy::before{content:"";position:absolute;z-index:-1;inset:-90px 0 0;background:linear-gradient(transparent,var(--bg) 100px)}
+.jlive .jcopy::before{content:"";position:absolute;z-index:-1;inset:-90px 0 -60px;background:linear-gradient(transparent,var(--bg) 100px);transform:translateY(var(--line,0px))}
 .jlive .jr .beat[data-in],.jlive .jr .beat[data-out]{position:absolute;left:20px;right:20px;top:0;transform:translateY(var(--up,0))}
 .jlive .jr .beat[data-in]{opacity:0;visibility:hidden}
 .jlive .jhero .jlogo0{position:absolute;z-index:3;pointer-events:none;left:0;right:0;top:78px}
-.jlive .jhero{margin-top:-65px}
 .jlive .jr .beat.full{position:absolute;top:auto;bottom:0}
-.jlive .jwide .jcopy.jend{top:0;display:grid;place-content:center}.jlive .jwide .jcopy.jend::before{display:none}
 .jlive .jmark img{opacity:0}
 .jrail{display:none}
+/* the bar: pause, how far along, skip */
+.jbar{position:absolute;z-index:4;left:0;right:0;bottom:0;height:54px;display:flex;align-items:center;gap:6px;padding:0 10px;max-width:720px;margin:0 auto}
+.jbar button,.jbar a{appearance:none;background:none;border:0;padding:0;margin:0;color:var(--ink);font:600 16px/1 Arch,sans-serif;cursor:pointer;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.jpp{width:44px;height:44px;display:grid;place-items:center}.jpp svg{width:20px;height:20px}
+.jskip{height:44px;padding:0 10px!important;display:grid;place-items:center}
+.jparts{flex:1;display:flex;gap:5px}.jparts button{flex:1;height:44px;display:flex;align-items:center}
+.jparts span{display:block;width:100%;height:4px;border-radius:2px;overflow:hidden;background:color-mix(in srgb,var(--ink) 24%,transparent)}.jparts i{display:block;height:100%;background:var(--v);transform-origin:0 50%}
+.jnext{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.jnext:focus-visible{width:auto;height:44px;clip-path:none;right:10px;bottom:56px;background:var(--panel);padding:0 14px!important;border-radius:10px}
+/* what a finger can do here */
+.jhint{position:absolute;z-index:3;left:50%;top:calc(59% - 40px);transform:translate(-50%,8px);opacity:0;pointer-events:none;white-space:nowrap;font:600 15px/1 Arch,sans-serif;color:var(--ink);background:color-mix(in srgb,var(--panel) 88%,transparent);border:1px solid var(--v);border-radius:999px;padding:9px 15px;transition:opacity .35s,transform .35s}.jhint.on{opacity:1;transform:translate(-50%,0)}
+.jpins .card{white-space:pre;line-height:1.4;text-align:left;font-size:14px;padding:8px 12px;border-radius:10px}
 @media(min-width:900px){
   .jlive .jcopy{top:0;right:auto;width:46%;padding:0 0 0 max(40px,5vw);display:grid;align-content:center;text-align:left}
-  .jlive .jcopy::before{inset:0 -170px 0 0;background:linear-gradient(90deg,var(--bg) 52%,transparent)}
+  .jlive .jcopy::before{transform:none;inset:0 -170px 0 0;background:linear-gradient(90deg,var(--bg) 52%,transparent)}
   .jlive .jr .beat{align-items:flex-start;gap:18px}
   .jlive .jr .beat[data-in],.jlive .jr .beat[data-out]{left:max(40px,5vw);right:0;top:calc(50% + 34px);transform:translateY(calc(-50% + var(--up,0px)))}
   .jr p{font-size:19px}.jlive .jr .jlock{justify-content:flex-start}.jlock img{height:72px}.jlock.std img{height:138px;margin:-18px 0 -18px -8px}.jlock.omni img{width:330px}.jlock span{font-size:30px}
-  .jpins span{font-size:16px;padding:6px 12px}
+  .jpins span{font-size:16px;padding:6px 12px}.jpins .card{font-size:16px}
   .jlive .jhero .jlogo0{right:auto;left:max(40px,5vw);top:calc(50% - 250px);justify-items:start}.jlogo0 img{height:150px;margin-left:-14px}.jlogo0 .wordmark{font-size:48px}
   .jlive .jr .jhero .beat:first-child{top:calc(50% - 18px);transform:translateY(var(--up,0px))}.jlive .jcue{justify-items:start;grid-auto-flow:column;align-items:center;gap:8px}
   .jlive .jr .beat.full{left:0;width:100vw;right:auto;top:0;bottom:0;transform:none;align-items:center;justify-content:center;text-align:center}.jlive .jr .full .jlock{justify-content:center}.jlive .jr .full .jlock span{font-size:46px}
-  .jrail{display:grid;gap:4px;position:fixed;right:20px;top:50%;transform:translateY(-50%);z-index:3}
-  .jrail a{display:grid;place-items:center;width:28px;height:28px}.jrail svg{width:15px;height:15px;fill:var(--panel);stroke:var(--v);stroke-width:2;transition:transform .3s,fill .3s}.jrail a.on svg{fill:var(--v);transform:scale(1.35)}
+  .jhint{left:calc(72.500% - 30px);top:auto;bottom:74px}.jbar{bottom:12px;background:color-mix(in srgb,var(--panel) 82%,transparent);border-radius:14px}
 }
 @media(max-width:899px){
   .jlive .jr .beat.full{left:0;right:0;top:-46svh;bottom:0;justify-content:center;padding:0 20px}
   .jlive .jr .full .jlock span{font-size:clamp(26px,8vw,40px)}
 }
-@media(min-height:800px) and (max-width:899px){.jlive .jcopy{top:63%}}
-@media(max-height:780px) and (max-width:899px){.jlive .jcopy{top:55%}}
-@media(max-height:720px) and (max-width:899px){.jlive .jcopy{top:50%}.jr .beat{gap:8px}.jr h1,.jr h2{font-size:22px}.jr p{font-size:16px}.jlock.std img{height:72px}.jlock img{height:42px}.jlogo0 img{height:72px}}
+@media(max-height:720px) and (max-width:899px){.jr .beat{gap:8px}.jr h1,.jr h2{font-size:22px}.jr p{font-size:16px}.jlock.std img{height:72px}.jlock img{height:42px}.jlogo0 img{height:72px}}
 @media(prefers-reduced-motion:reduce){.jcue svg{animation:none}}
 /* product pages */
 .jprod .jtitle .section-logo{margin:0;display:flex;justify-content:center}.jprod .jtitle .kick,.jprod .jtitle .cta-row{margin:0}.jprod .jtitle h2 em{font-style:normal}
 .ph-ed p{margin:0 auto;max-width:44em;text-align:center;font-size:19px;text-wrap:balance}.ph.ph-one{grid-template-columns:minmax(0,1fr);max-width:1080px;margin-inline:auto}.ph.ph-one .ph-vis .ph-main{width:100%;max-width:100%}
-.jlive .jprod:first-child{margin-top:-65px}
 @media(max-width:899px){
-  .jlive .jr .jprod .beat.jtitle[data-out]{top:auto;bottom:0;left:0;right:0;padding:70px 20px 18px;background:linear-gradient(transparent,var(--bg) 70px)}
+  .jlive .jr .jprod .beat.jtitle[data-out]{top:auto;bottom:0;left:0;right:0;padding:70px 20px 64px;background:linear-gradient(transparent,var(--bg) 70px)}
   .jprod .jtitle .btn-ghost{display:none}.jprod .jtitle .cta-row .btn{width:auto}
 }
 @media(min-width:900px){.jprod .jtitle .section-logo{justify-content:flex-start}}
