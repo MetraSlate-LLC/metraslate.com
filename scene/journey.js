@@ -12,7 +12,7 @@
   root.classList.add('jlive')
   var list = ['vendor/three.min.js', 'scene/cells.js', 'scene/us.js', 'scene/scroll.js', 'scene/world.js', 'scene/lab.js', 'scene/stories.js'], v = (document.currentScript.src.match(/\?.*$/) || [''])[0]
   // the words follow the scroll from the first moment; the picture joins when it has loaded
-  var pins = $('.jpin', jr).map(function (el) { return { el: el, story: el.dataset.story, from: +el.dataset.from, to: +el.dataset.to, copy: el.querySelector('.jcopy'), beats: $('.beat', el).map(function (b) { return { e: b, a: b.dataset.in == null ? -9 : +b.dataset.in, b: b.dataset.out == null ? 99 : +b.dataset.out } }) } })
+  var pins = $('.jpin', jr).map(function (el) { var ti = el.classList.contains('jprod') && el.querySelector('.jtitle'); return { el: el, title: ti ? +ti.dataset.out : 0, story: el.dataset.story, from: +el.dataset.from, to: +el.dataset.to, copy: el.querySelector('.jcopy'), beats: $('.beat', el).map(function (b) { return { e: b, a: b.dataset.in == null ? -9 : +b.dataset.in, b: b.dataset.out == null ? 99 : +b.dataset.out } }) } })
   var vh = 1, clamp = function (v, a, b) { return v < a ? a : v > b ? b : v }, seg = function (p, a, b) { var t = clamp((p - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
   function measure() { vh = root.clientHeight; pins.forEach(function (p) { var r = p.el.getBoundingClientRect(); p.top = r.top + scrollY; p.len = r.height / vh - 1 }); var r = jr.getBoundingClientRect(); jr.end = r.bottom + scrollY }
   // where the scroll is: section i, its second t, and how far (e) into the move to the next section
@@ -30,7 +30,7 @@
   }
   function box(i, t, e) { // the subject sits above the words on a phone and beside them on a desktop
     var MS = window.MS, L = MS.lerp, nav = W < 900 ? 64 : 72, half = H * (H < 720 ? .50 : H < 780 ? .55 : H < 800 ? .59 : .63), side = W >= 900 ? [W * .45, nav, W * .55 - 60, H - nav - 24] : [0, nav, W, half - nav], b = side
-    if (pins[i].story === 'lab') e = Math.max(e, seg(t, 1.8, 3.4)); if (pins[i].el.classList.contains('jhero') && W < 900) { var top = H * .30, h = [0, top, W, half + 14 - top]; b = h.map(function (v, k) { return L(v, side[k], e) }) }
+    if (pins[i].title && W < 900) half -= (1 - seg(t, pins[i].title - .4, pins[i].title + .4)) * H * .16; if (pins[i].title && W < 900) b[3] = side[3] = half - nav; if (pins[i].story === 'lab') e = Math.max(e, seg(t, 1.8, 3.4)); if (pins[i].el.classList.contains('jhero') && W < 900) { var top = H * .30, h = [0, top, W, half + 14 - top]; b = h.map(function (v, k) { return L(v, side[k], e) }) }
     if (pins[i].story === 'metrasocial') { var k = seg(t, 20, 21.4); b = b.map(function (v, n) { return L(v, [0, nav, W, H - nav - 24][n], k) }) }
     world.box(b[0], b[1], b[2], b[3])
   }

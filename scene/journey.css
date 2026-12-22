@@ -61,6 +61,15 @@ html:not(.jlive) .jlogo0{margin-bottom:26px}
 @media(max-height:780px) and (max-width:899px){.jlive .jcopy{top:55%}}
 @media(max-height:720px) and (max-width:899px){.jlive .jcopy{top:50%}.jr .beat{gap:8px}.jr h1,.jr h2{font-size:22px}.jr p{font-size:16px}.jlock.std img{height:72px}.jlock img{height:42px}.jlogo0 img{height:72px}}
 @media(prefers-reduced-motion:reduce){.jcue svg{animation:none}}
+/* product pages */
+.jprod .jtitle .section-logo{margin:0;display:flex;justify-content:center}.jprod .jtitle .kick,.jprod .jtitle .cta-row{margin:0}.jprod .jtitle h2 em{font-style:normal}
+.ph-ed p{margin:0 auto;max-width:44em;text-align:center;font-size:19px;text-wrap:balance}.ph.ph-one{grid-template-columns:minmax(0,1fr);max-width:1080px;margin-inline:auto}.ph.ph-one .ph-vis .ph-main{width:100%;max-width:100%}
+.jlive .jprod:first-child{margin-top:-65px}
+@media(max-width:899px){
+  .jlive .jr .jprod .beat.jtitle[data-out]{top:auto;bottom:0;left:0;right:0;padding:70px 20px 18px;background:linear-gradient(transparent,var(--bg) 70px)}
+  .jprod .jtitle .btn-ghost{display:none}.jprod .jtitle .cta-row .btn{width:auto}
+}
+@media(min-width:900px){.jprod .jtitle .section-logo{justify-content:flex-start}}
 /* the five products after the story */
 .five{list-style:none;margin:34px 0 0;padding:0;display:grid;gap:14px}
 .five a{height:100%;display:grid;justify-items:center;align-content:space-between;gap:16px;text-align:center;text-decoration:none;color:var(--body);background:color-mix(in srgb,var(--panel) 94%,transparent);border:1px solid var(--line);border-radius:18px;padding:26px 22px 18px;transition:border-color .25s,transform .25s}
