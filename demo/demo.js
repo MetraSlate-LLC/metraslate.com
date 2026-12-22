@@ -108,7 +108,7 @@
   }
   Object.keys(NAME).forEach(function (id) { POSE['to ' + id] = Object.assign({}, POSE[id], { fit: POSE[id].fit * 1.32 }) }); POSE['test wide'] = Object.assign({}, POSE.test, { x: -.5, fit: 1.14 })
   function pose(b) {
-    if (b.k !== 'over' && b.k !== 'end') return POSE[b.psi ? (wide ? 'test wide' : 'test') : !wide && b.k === 'go' ? 'to ' + b.who : b.who]; if (wide) return POSE.over
+    if (b.k !== 'over' && b.k !== 'end') return POSE[b.psi ? (wide ? 'test wide' : 'test') : !wide && b.k === 'go' ? 'to ' + b.who : b.who]; if (wide) return el.dataset.film && b.k === 'over' ? Object.assign({}, POSE.over, { fit: 5.4 }) : POSE.over
     var a = area(b), m = Math.min(a[2], a[3]); POSE.tall.fit = Math.max(8.5 * m / a[2], 4.6 * m / a[3]); return POSE.tall // everyone has to fit, whatever the shape of the window
   }
   function area(b) { // where in the window the subject sits
@@ -132,6 +132,7 @@
     if (n === 6 || n === 7) G = BENCH.concat(.44)
     if (n === 8) { e = seg(g, .2, 1.5); G = arc(BENCH, [4.66, .2, 1.72], 1.3, e).concat(lerp(.44, .3, e)); if (b.i > 0) G[3] = .3 * (1 - seg(b.i === 3 ? t : 0, 0, .3)); if (b.i === 3) G[2] = lerp(1.72, 1.0, seg(t, 0, .35)) }
     if (n === 5 && b.k === 'step') { var pv = list[at - 1], was5 = pv && pv.psi || 0; psi = lerp(was5, b.psi || 0, seg(t, .15, b.psi ? 1.25 : 1)); p.ref = lerp(pv && pv.ref || 0, b.ref || 0, seg(t, .1, b.ref ? 1.1 : 1)) } p.ref = p.ref || 0
+    if (n < 0) G[3] *= seg(built, .7, 1.4)
     s.gx = X + G[0]; s.gy = Y + G[1]; s.gz = G[2]; s.gs = G[3] < .02 ? 0 : G[3]; s.gtilt = lerp(up, s.tilt, .7); s.gturn = s.turn * .8 + spin; s.psi = psi; if (n >= 5 && n <= 7) { s.gtilt = 82; s.gturn = 0 }
     // the room builds itself while the first words are read
     built = Math.min(9, built + dt * (calm ? 99 : 2.1)); L.clock = Math.max(.01, built); FL.forEach(function (f) { world.put(f[0], .34 * (f[2] ? seg(built, 6.4, 7.4) : seg(built, .2 + f[1] * .62, .8 + f[1] * .62)), .034) })

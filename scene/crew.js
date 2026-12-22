@@ -29,12 +29,12 @@
     movers.call(this); var T = THREE, me = this, blank = new T.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); blank.needsUpdate = true
     // every screen shows the part of the job done at that desk
     this.screens = []
-    function scr(id, w, h, x, y, z, to) {
-      var m = new T.MeshBasicMaterial({ color: '#000', map: blank }), o = new T.Mesh(new T.PlaneGeometry(w, h), m); o.position.set(x, y, z); o.rotation.x = PI / 2; (to || me.g).add(o); o.t0 = 0
+    function scr(id, w, h, x, y, z, t0, to) {
+      var m = new T.MeshBasicMaterial({ color: '#000', map: blank }), o = new T.Mesh(new T.PlaneGeometry(w, h), m); o.position.set(x, y, z); o.rotation.x = PI / 2; (to || me.g).add(o); o.t0 = t0
       me.screens.push({ o: o, load: function (l) { var u = (MS.base || '') + 'demo/at-' + id + (l ? '-light' : '-dark') + '.webp'; if (this.u === u) return; this.u = u; me.w.picture(u, function (t) { t.colorSpace = T.SRGBColorSpace; me.w.r.initTexture(t); m.map = t; m.needsUpdate = true }) } })
     }
     this.g.children.slice().forEach(function (c) { if (c.isMesh && c.t0 != null && c.geometry.type === 'PlaneGeometry') me.g.remove(c) }); this.m.laptop.children.slice().forEach(function (c) { if (c.geometry.type === 'PlaneGeometry') me.m.laptop.remove(c) })
-    scr('technician', 1.28, .8, 1.62, 1.905, 1.68); scr('service', 1.04, .65, -4.85, -1.045, 1.66); scr('customer', .93, .58, 0, -.024, .33, this.m.laptop); scr('reviewer', .96, .6, 1.38, -1.422, 1.46); scr('billing', .96, .6, -1.45, -3.052, 1.46); scr('shipping', .96, .6, 5.95, -1.242, 1.45)
+    scr('technician', 1.28, .8, 1.62, 1.905, 1.68, 3.6); scr('service', 1.04, .65, -4.85, -1.045, 1.66, 6.6); scr('customer', .93, .58, 0, -.024, .33, 0, this.m.laptop); scr('reviewer', .96, .6, 1.38, -1.422, 1.46, 7.2); scr('billing', .96, .6, -1.45, -3.052, 1.46, 7.5); scr('shipping', .96, .6, 5.95, -1.242, 1.45, 7.6)
     // the people: a turned body, two arms on the desk, a round head
     this.people = {}; this.skin = new T.MeshStandardMaterial({ color: '#d9d0f5', metalness: 0, roughness: .55, envMap: this.w.env, envMapIntensity: .8, emissive: '#d9d0f5', emissiveIntensity: .12 }); this.gear = new T.MeshStandardMaterial({ color: '#2a243c', metalness: .3, roughness: .4, envMap: this.w.env })
     var body = new T.LatheGeometry([[0, 0], [.25, 0], [.275, .04], [.25, .5], [.235, .8], [.27, 1.1], [.3, 1.28], [.285, 1.39], [.2, 1.47], [.09, 1.5], [.085, 1.58]].map(function (p) { return new T.Vector2(p[0], p[1]) }), 40); body.rotateX(PI / 2); body.scale(1, .8, 1)
