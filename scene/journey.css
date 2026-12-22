@@ -1,0 +1,69 @@
+/* The scroll story on the home page and the product pages. Without .jlive on <html> it is an ordinary article with still pictures. */
+.jr{position:relative;color:var(--body)}
+.jworld{position:fixed;inset:0;width:100%;height:100vh;height:100lvh;z-index:-1;pointer-events:none;opacity:0}
+.jpins{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.jpins span{position:absolute;left:0;top:0;opacity:0;white-space:nowrap;font:600 13px/1.2 Arch,sans-serif;color:var(--ink);background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--v);border-radius:8px;padding:5px 9px}
+.jpins .old{border-color:var(--ink)}
+.jpin{position:relative}.jstage{position:relative}
+.jcopy{position:relative;z-index:2;padding:0 20px;text-align:center}
+.jr .beat{display:flex;flex-direction:column;align-items:center;gap:12px}
+.jr h1,.jr h2{font-family:ArchExpS,Arch,sans-serif;font-weight:400;color:var(--ink);line-height:1.12;letter-spacing:0;margin:0;max-width:none;text-wrap:balance}
+.jr h1{font-size:clamp(25px,3vw,42px)}.jr h2{font-size:clamp(25px,3.1vw,42px)}
+.jr p{margin:0;max-width:34em;font-size:17px;line-height:1.48;text-wrap:balance}
+.jr .jnote{font-size:14px;color:var(--mut)}
+.jr .btn{margin-top:4px}.jlink{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--vl);text-decoration:none}.jlink:hover{text-decoration:underline}
+.jlogo0{display:grid;justify-items:center;gap:6px}.jlogo0 img{height:clamp(84px,14svh,140px);width:auto}.jlogo0 .wordmark{font-size:clamp(26px,7.6vw,46px);letter-spacing:.125em;margin-right:-.125em;line-height:1}
+.jcue{display:grid;justify-items:center;gap:4px;font-size:14px;color:var(--mut)}.jcue svg{width:22px;height:22px;animation:jnod 2.2s ease-in-out infinite}@keyframes jnod{50%{transform:translateY(5px)}}
+/* product lockups */
+.jlock{display:flex;align-items:center;justify-content:center;gap:12px;color:var(--ink)}
+.jlock img{height:54px;width:auto}.jlock.std img{height:92px;margin:-14px 0}.jlock.omni img{height:auto;width:min(250px,62vw)}
+.jlock span{font-family:ArchExpB,sans-serif;font-size:clamp(18px,5.3vw,28px);letter-spacing:.03em;line-height:1;display:flex;flex-direction:column;align-items:flex-end}
+.jlock small{font-family:ArchExpS,sans-serif;font-size:10px;letter-spacing:.14em;color:var(--mut);margin-top:6px}.jlock i{font-style:normal}.jlock em{font-style:normal;color:var(--vl)}
+.jdev{display:inline-block;font-weight:600;font-size:13px;line-height:1;color:var(--vl);padding:7px 14px;background:var(--v-soft);clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,9px 100%,0 50%)}
+.jmark img{height:clamp(150px,28svh,280px);width:auto;aspect-ratio:244/190;margin:0 auto}
+/* still pictures, for reduced motion */
+.jstill img{display:block;width:min(100%,760px);height:auto;margin:0 auto 22px;border-radius:16px}
+html:not(.jlive) .jpin{padding:44px 0}html:not(.jlive) .jr .beat+.beat{margin-top:34px}html:not(.jlive) .jrail,html:not(.jlive) .jcue{display:none}
+.jlive .jstill{display:none}
+/* pinned */
+.jlive .jpin{height:calc((var(--len,1) + 1)*100vh);height:calc((var(--len,1) + 1)*100svh)}
+.jlive .jstage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.jlive .jcopy{position:absolute;left:0;right:0;top:59%;bottom:0;padding:0 20px 18px}
+.jlive .jpin+.jpin .jcopy{opacity:0;visibility:hidden}
+.jlive .jcopy::before{content:"";position:absolute;z-index:-1;inset:-90px 0 0;background:linear-gradient(transparent,var(--bg) 100px)}
+.jlive .jr .beat[data-in],.jlive .jr .beat[data-out]{position:absolute;left:20px;right:20px;top:0;transform:translateY(var(--up,0))}
+.jlive .jr .beat[data-in]{opacity:0;visibility:hidden}
+.jlive .jhero .jlogo0{position:absolute;z-index:2;left:0;right:0;top:78px}
+.jlive .jhero{margin-top:-65px}
+.jlive .jr .beat.full{position:absolute;top:auto;bottom:0}
+.jlive .jwide .jcopy.jend{top:0;display:grid;place-content:center}.jlive .jwide .jcopy.jend::before{display:none}
+.jlive .jmark img{opacity:0}
+.jrail{display:none}
+@media(min-width:900px){
+  .jlive .jcopy{top:0;right:auto;width:46%;padding:0 0 0 max(40px,5vw);display:grid;align-content:center;text-align:left}
+  .jlive .jcopy::before{inset:0 -170px 0 0;background:linear-gradient(90deg,var(--bg) 52%,transparent)}
+  .jlive .jr .beat{align-items:flex-start;gap:18px}
+  .jlive .jr .beat[data-in],.jlive .jr .beat[data-out]{left:max(40px,5vw);right:0;top:calc(50% + 34px);transform:translateY(calc(-50% + var(--up,0px)))}
+  .jr p{font-size:19px}.jlive .jr .jlock{justify-content:flex-start}.jlock img{height:72px}.jlock.std img{height:138px;margin:-18px 0 -18px -8px}.jlock.omni img{width:330px}.jlock span{font-size:30px}
+  .jpins span{font-size:16px;padding:6px 12px}
+  .jlive .jhero .jlogo0{right:auto;left:max(40px,5vw);top:calc(50% - 250px);justify-items:start}.jlogo0 img{height:150px;margin-left:-14px}.jlogo0 .wordmark{font-size:48px}
+  .jlive .jhero .jcopy{align-content:start;padding-top:calc(50svh - 18px)}.jlive .jcue{justify-items:start;grid-auto-flow:column;align-items:center;gap:8px}
+  .jlive .jr .beat.full{left:0;width:100vw;right:auto;top:0;bottom:0;transform:none;align-items:center;justify-content:center;text-align:center}.jlive .jr .full .jlock{justify-content:center}.jlive .jr .full .jlock span{font-size:46px}
+  .jrail{display:grid;gap:4px;position:fixed;right:20px;top:50%;transform:translateY(-50%);z-index:3}
+  .jrail a{display:grid;place-items:center;width:28px;height:28px}.jrail svg{width:15px;height:15px;fill:var(--panel);stroke:var(--v);stroke-width:2;transition:transform .3s,fill .3s}.jrail a.on svg{fill:var(--v);transform:scale(1.35)}
+}
+@media(max-width:899px){
+  .jlive .jr .beat.full{left:0;right:0;top:-46svh;bottom:0;justify-content:center;padding:0 20px}
+  .jlive .jr .full .jlock span{font-size:clamp(26px,8vw,40px)}
+}
+@media(max-height:780px) and (max-width:899px){.jlive .jcopy{top:55%}}
+@media(max-height:720px) and (max-width:899px){.jlive .jcopy{top:50%}.jr .beat{gap:8px}.jr h1,.jr h2{font-size:22px}.jr p{font-size:16px}.jlock.std img{height:72px}.jlock img{height:42px}.jlogo0 img{height:72px}}
+@media(prefers-reduced-motion:reduce){.jcue svg{animation:none}}
+/* the five products after the story */
+.five{list-style:none;margin:34px 0 0;padding:0;display:grid;gap:14px}
+.five a{height:100%;display:grid;justify-items:center;align-content:space-between;gap:16px;text-align:center;text-decoration:none;color:var(--body);background:color-mix(in srgb,var(--panel) 94%,transparent);border:1px solid var(--line);border-radius:18px;padding:26px 22px 18px;transition:border-color .25s,transform .25s}
+.five a:hover{border-color:var(--v);transform:translateY(-3px)}
+.five .top{min-height:96px;display:grid;place-content:center;justify-items:center;gap:12px}
+.five .jlock img{height:60px}.five .jlock.std img{height:112px;margin:-14px 0}.five .jlock.omni img{height:auto;width:230px}.five .jlock span{font-size:21px}
+.five p{font-size:17px;line-height:1.45;max-width:30em;margin:0;text-wrap:balance}.five b{color:var(--vl);font-weight:600;min-height:32px}
+@media(min-width:760px){.five{grid-template-columns:repeat(6,1fr)}.five li{grid-column:span 2}.five li:nth-child(-n+2){grid-column:span 3}}

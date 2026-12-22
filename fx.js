@@ -104,6 +104,7 @@
   })()
   var root = document.documentElement
   var FX = window.MSFX = { ripple: function () {}, portal: function () {} }
+  if (ZOOM) FX.zoom = ZOOM.open
 
   /* ---------- 1. Honeycomb backdrop ---------- */
   // The grid is a still image on a fixed layer that never redraws. All motion is CSS opacity and transform on the
@@ -467,7 +468,7 @@
     dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close() })
     dlg.addEventListener('close', function () { big.removeAttribute('src'); poster.removeAttribute('src'); if (from) from.focus() })
   })()
-})()
+})();
 
 // Short pages: a link to anything inside a closed "See more" card opens that card first.
 (function () {
