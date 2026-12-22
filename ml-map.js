@@ -92,7 +92,7 @@
     var leg = el('div', 'mla-legend mono');
     leg.innerHTML = '<span><i class="a"></i>In coverage</span><span><i class="c"></i>Outside coverage</span><span><i class="y"></i>You</span>';
     host.appendChild(leg);
-    var src = el('div', 'mla-src mono', shown + ' labs · A2LA and NVLAP directories · read Dec 10, 2026');
+    var src = el('div', 'mla-src mono', shown + ' labs so far · read Dec 10, 2026');
     host.appendChild(src);
     var tip = el('div', 'mla-tip'); tip.hidden = true; tip.setAttribute('role', 'dialog'); tip.setAttribute('aria-label', 'Lab details');
     host.appendChild(tip);
