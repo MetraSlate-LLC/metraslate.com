@@ -196,7 +196,7 @@
       [27.2, { y: Y + 2.2, turn: -16 }],
       [28.2, { x: X - 4.75, y: Y - 5.1, z: 1.75, fit: 1.700, fov: 34, tilt: 70, turn: 6 }],
       [29, { turn: 0 }],
-      [30, { x: X - 1.6, y: Y - 1.9, z: 1.3, fit: 5.400, fov: 40, tilt: 62, turn: -14 }]
+      [30, { x: X - 1.9, y: Y - 1.7, z: 1.1, fit: 6.100, fov: 40, tilt: 62, turn: -14 }]
     ])
     function arc(a, b, h, t) { return [MS.lerp(a[0], b[0], t), MS.lerp(a[1], b[1], t), MS.lerp(a[2], b[2], t) + 4 * h * t * (1 - t)] }
     function path(t) { // where the gauge is, relative to the room, and how big
