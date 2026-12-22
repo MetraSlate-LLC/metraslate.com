@@ -22,7 +22,7 @@
     wave: 0, soft: 2, ripple: 0, lift: 0,                // lit disc: radius, width of its front, height of the front, height of lit cells
     fill: 0, ind: 0, mix: 0, sea: 1,                     // neon edge or solid colour; industry colours; mixed for the globe; light over the oceans
     idle: 1, curl: 0, spin: 0, arcs: 0, air: 0, mark: 0, mx: 0, my: 0, ms: .1,
-    gx: 0, gy: 0, gz: 1, gs: .7, gtilt: 0, gturn: 0, groll: 0, psi: 0, due: 0, ring: 0,
+    gx: 0, gy: 0, gz: 1, gs: .7, gtilt: 0, gturn: 0, groll: 0, psi: 0, line: 0, due: 0, ring: 0,
     roll: 0, fov: 30,                                    // camera bank, and lens: a wide lens (60) exaggerates depth
     hx: 0, hy: 0, hr: -9, ha: 0,                         // a ring running out from a landing: centre, radius, height
     tower: 0, tr: 3,                                     // cells grow into columns, clear of the target by tr
@@ -153,6 +153,9 @@
     // the part of the scale round 150 psi again, eight times sharper, for the close-up
     var cv2 = this.dial2 = document.createElement('canvas'); cv2.width = 2560; cv2.height = 1164; this.dial2Tex = new T.CanvasTexture(cv2); this.dial2Tex.colorSpace = T.SRGBColorSpace; this.dial2Tex.anisotropy = 8; this.dial2Mat = this.dialMat.clone(); this.dial2Mat.map = this.dial2Mat.emissiveMap = this.dial2Tex; var d2 = new T.Mesh(new T.PlaneGeometry(.66 * 1.005, .66 * 1164 / 2560 * 1.005), this.dial2Mat); d2.position.set(0, .79 * 1.005, .0015); A.face.add(d2); this.d2 = d2
     ;[[.17, .3, 48, -1.18], [.26, .24, 6, -1.4], [.165, .34, 48, -1.68]].forEach(function (a) { var o = new T.Mesh(new T.CylinderGeometry(a[0], a[0], a[1], a[2]), stem); o.position.set(0, a[3], -.28); A.works.add(o) })
+    // the pressure line: a brass nut and a hose, there whenever the needle is off zero
+    var L = this.line = new T.Group, brass = mat('#e2b468', 1, .28, 1.1), rub = mat('#17151f', 0, .7, .8), nut = new T.Mesh(new T.CylinderGeometry(.25, .25, .3, 6), brass), col = new T.Mesh(new T.CylinderGeometry(.17, .2, .22, 28), brass); this.hoseMat = rub; nut.position.set(0, -1.93, -.28); col.position.set(0, -2.16, -.28)
+    L.add(nut, col, new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([[0, -2.2, -.28], [0, -2.6, -.29], [.18, -3.1, -.34], [.9, -3.7, -.44], [2.2, -4.2, -.5], [4.4, -4.9, -.5], [8, -6.4, -.5]].map(function (p) { return new T.Vector3(p[0], p[1], p[2]) })), 90, .1, 14, false), rub)); L.visible = false; body.add(L)
     for (var i = 0; i < 7; i++) { var t = new T.Mesh(new T.TorusGeometry(.166, .014, 8, 40), stem); t.rotation.x = Math.PI / 2; t.position.set(0, -1.55 - i * .042, -.28); A.works.add(t) }
     var sh = new T.Shape; [[-.028, 0], [-.02, .6], [-.0035, .905], [.0035, .905], [.02, .6], [.028, 0], [.04, -.24], [.03, -.3], [-.03, -.3], [-.04, -.24]].forEach(function (p, i) { i ? sh.lineTo(p[0], p[1]) : sh.moveTo(p[0], p[1]) })
     this.needle = new T.Mesh(new T.ExtrudeGeometry(sh, { depth: .012, bevelEnabled: false }), white); this.needle.position.z = .045; A.hand.add(this.needle, lathe([[0, .12], [.05, .117], [.085, .1], [.095, .065], [.095, .015]], hub))
@@ -192,7 +195,7 @@
   }
   P.theme = function (light) {
     this.light = light; var u = this.u, p = MS.palette(light), T = window.THREE, bg = light ? [.965, .965, .973] : [0, 0, 0]; u.uLight.value = light ? 1 : 0; u.uPal.value = p.map(function (c) { return new T.Vector3(c[0], c[1], c[2]) }); u.uBg.value.set(bg[0], bg[1], bg[2]); this.r.setClearColor(new T.Color().setRGB(bg[0], bg[1], bg[2], T.SRGBColorSpace), 1)
-    this.paintDial(light); this.dialMat.emissiveIntensity = this.dial2Mat.emissiveIntensity = light ? .62 : .5; this.extrasTheme(light); this.needleMat.color.set(light ? '#1b1624' : '#f6f4ff'); this.caseMat.color.set(light ? '#4a4558' : '#14121c'); this.au.l.value = light ? 1 : 0
+    this.paintDial(light); this.dialMat.emissiveIntensity = this.dial2Mat.emissiveIntensity = light ? .62 : .5; this.extrasTheme(light); this.needleMat.color.set(light ? '#1b1624' : '#f6f4ff'); this.hoseMat.color.set(light ? '#3a3450' : '#17151f'); this.caseMat.color.set(light ? '#4a4558' : '#14121c'); this.au.l.value = light ? 1 : 0
     this.ru.c.value.set.apply(this.ru.c.value, light ? [.431, .322, .902] : [.80, .73, 1]); this.ru.t.value.set.apply(this.ru.t.value, light ? [.80, .77, .91] : [.22, .19, .34]); this.lu.c.value.set.apply(this.lu.c.value, light ? [.36, .24, .82] : [.92, .88, 1])
   }
   P.size = function () { var w = this.el.clientWidth, h = this.el.clientHeight, top = w < 760 ? 2 : 1.7; if (!w || !h) return; this.W = w; this.H = h; this.r.setPixelRatio(Math.max(.8, Math.min(window.devicePixelRatio || 1, top) * this.quality)); this.r.setSize(w, h, false); this.cam.aspect = w / h; if (!this.b) this.b = [0, 0, w, h] }
@@ -218,7 +221,7 @@
     cam.setViewOffset(W, H, W / 2 - (b[0] + b[2] / 2), H / 2 - (b[1] + b[3] / 2), W, H); cam.updateProjectionMatrix(); cam.updateMatrixWorld()
     u.uPx.value = H * this.r.getPixelRatio() / 2 / Math.tan(cam.fov / 2 * rad)
     this.halo.visible = this.quality > .7 && s.mark < .98
-    var G = this.g; G.visible = s.gs > .004; if (G.visible) { G.position.set(s.gx, s.gy, s.gz + (s.idle ? Math.sin(t * 1.1) * .03 * s.gs : 0)); G.scale.setScalar(s.gs); G.rotation.set(s.gtilt * rad, s.gturn * rad, s.groll * rad, 'XYZ'); if (this.hand) G.quaternion.premultiply(this.hand); this.needle.rotation.z = (135 - s.psi * .9) * rad }
+    var G = this.g; G.visible = s.gs > .004; if (G.visible) { G.position.set(s.gx, s.gy, s.gz + (s.idle ? Math.sin(t * 1.1) * .03 * s.gs : 0)); G.scale.setScalar(s.gs); G.rotation.set(s.gtilt * rad, s.gturn * rad, s.groll * rad, 'XYZ'); if (this.hand) G.quaternion.premultiply(this.hand); this.needle.rotation.z = (135 - s.psi * .9) * rad; this.line.visible = s.line > .01; this.line.position.y = -2.6 * (1 - s.line) }
     this.ring.visible = s.ring > .01; if (this.ring.visible) { this.ring.position.set(s.rx || 0, s.ry || 0, (s.rz || 0) + .03); this.ru.p.value = s.due; this.ru.a.value = s.ring }
     this.airM.visible = s.air > .01; if (this.airM.visible) { this.airM.position.set(0, 0, -MS.R); this.airM.scale.setScalar(MS.R * 2 * 1.6 * 1.035); this.airM.quaternion.copy(cam.quaternion); this.au.a.value = s.air }
     this.lines.visible = s.arcs > .01; if (this.lines.visible) { this.lines.position.set(0, 0, -MS.R); this.lines.quaternion.setFromAxisAngle(u.uAxis.value, s.spin); this.lu.a.value = s.arcs; this.lu.t.value = t }
@@ -274,7 +277,7 @@
     var T = window.THREE, F = this.fl, up = 1.75 * .56 * Math.sin(Math.max(0, s.gtilt) * Math.PI / 180), M = this.fm || (this.fm = [new T.Matrix4, new T.Matrix4, new T.Quaternion, new T.Vector3, new T.Vector3, new T.Euler]), sp = this.spots; F.visible = k > .003; if (!F.visible) return; F.position.set(s.ox || 0, s.oy || 0, 0)
     for (var i = 0; i < sp.length; i++) { var p = sp[i], g = MS.clamp(k * 1.9 - p[2] / 8.2 * .9, 0, 1), e = g * g * (3 - 2 * g), h = Math.sin(i * 12.9898) * 43758.5453; h -= Math.floor(h)
       M[3].set(p[0], p[1], .42 + up + (1 - e) * 5 + Math.sin(t * 1.1 + i) * .02); var pk = this.pick && this.pick.i === i ? Math.min(1, (t - this.pick.t) * 3) : 0; pk = pk * pk * (3 - 2 * pk); M[3].z += pk * 1.1; M[4].setScalar(Math.max(1e-4, e * .56) * (1 + pk * .9)); M[5].set(s.gtilt * Math.PI / 180, s.gturn * Math.PI / 180, 0); M[2].setFromEuler(M[5]); M[0].compose(M[3], M[2], M[4])
-      F.children.forEach(function (c) { if (c.userData.needle) { M[1].makeRotationZ((135 - (30 + h * 240) * .9) * Math.PI / 180); M[1].elements[14] = .045; M[1].premultiply(M[0]) } else M[1].multiplyMatrices(M[0], c.userData.base); c.setMatrixAt(i, M[1]) }) }
+      F.children.forEach(function (c) { if (c.userData.needle) { M[1].makeRotationZ(135 * Math.PI / 180); M[1].elements[14] = .045; M[1].premultiply(M[0]) } else M[1].multiplyMatrices(M[0], c.userData.base); c.setMatrixAt(i, M[1]) }) }
     F.children.forEach(function (c) { c.instanceMatrix.needsUpdate = true })
   }
   P.extras = function () {

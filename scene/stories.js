@@ -55,25 +55,26 @@
 
     // ---- the opening: one gauge
     story('hero', 4, [
-      [0, { x: ox, y: oy - .10, z: .5, gx: ox, gy: oy, fit: 1.46, fov: 34, tilt: 6, gs: .8, gz: .9, gturn: -28, gtilt: 2, psi: 150, idle: 1, fade: 5 }],
+      [0, { x: ox, y: oy - .3, z: .5, gx: ox, gy: oy, fit: 1.46, fov: 34, tilt: 6, gs: .74, gz: .9, gturn: -28, gtilt: 2, psi: 0, idle: 1, fade: 5 }],
       [4, { gturn: 26, gtilt: 8, tilt: 20 }]
-    ], function (s, t, now) { s.gturn += sin(now / 1900) * 9; s.gtilt += cos(now / 2300) * 3; s.psi = 150 + 46 * sin(now / 1500) + 18 * sin(now / 610) })
+    ], function (s, t, now) { s.gturn += sin(now / 1900) * 9; s.gtilt += cos(now / 2300) * 3 })
 
     // ---- why gauges are calibrated: it comes apart, the tube bends, and a worn one reads wrong
     story('why', 12, [
-      [0, { x: ox, y: oy, z: .6, gx: ox, gy: oy, fit: 1.4, fov: 32, tilt: 14, gs: .74, gz: .9, gturn: 6, gtilt: 6, psi: 150, fade: 5 }],
-      [2.6, { open: 1, gturn: -58, gtilt: 12, tilt: 4, fit: 1.72, z: 1.1, gz: .95, x: ox - .55 }],
-      [5.6, { gturn: -40, gtilt: 6, fit: 1.02, x: ox + .04, z: .8 }],
-      [7.6, { open: 0, gturn: 0, gtilt: 0, tilt: 0, x: ox, fit: 1.22, z: .5 }],
-      [8, { ghost: 0 }], [8.8, { ghost: 1, psi: 150 }], [10, { psi: 166 }], [12, { fit: 1.28 }]
-    ], function (s, t, now) { var f = seg(t, 1.8, 2.8) * (1 - seg(t, 6.4, 7.4)); s.psi = MS.lerp(s.psi, 150 + 120 * sin(now / 900), f); s.gturn += sin(now / 2100) * 5 * (1 - seg(t, 6.5, 7.6)) }, function (t, now, w, k) {
+      [0, { x: ox, y: oy - .22, z: .6, gx: ox, gy: oy, fit: 1.78, fov: 32, tilt: 14, gs: .74, gz: .9, gturn: 6, gtilt: 6, psi: 0, line: 0, fade: 5 }],
+      [1.2, {}],
+      [2.6, { line: 1, open: 1, gturn: -58, gtilt: 12, tilt: 4, fit: 1.95, y: oy - .35, z: 1.1, gz: .95, x: ox - .55 }],
+      [5.6, { gturn: -40, gtilt: 6, fit: 1.34, x: ox + .04, z: .8, psi: 150 }],
+      [7.6, { open: 0, gturn: 0, gtilt: 0, tilt: 0, x: ox, fit: 1.4, z: .5 }],
+      [8, { ghost: 0 }], [8.8, { ghost: 1, psi: 150 }], [10, { psi: 166 }], [12, { fit: 1.44 }]
+    ], function (s, t, now) { var f = seg(t, 2.6, 3.4) * (1 - seg(t, 6.4, 7.4)); s.psi = t < 2.6 ? 0 : MS.lerp(s.psi, 150 + 120 * sin(now / 900), f); s.gturn += sin(now / 2100) * 5 * (1 - seg(t, 6.5, 7.6)) }, function (t, now, w, k) {
       var o = seg(t, 9.4, 10.2) * k; label(w, 'Real pressure', ox - .01, oy + 1.03 * .74, 1.02, o, 'step l'); label(w, 'What it shows', ox + .19, oy + .99 * .74, 1.02, o, 'step r')
     })
 
     // ---- Asset by MetraSlate: many instruments, one of them due
     var due = near.O.filter(function (c) { return c.d > .5 && c.d < 8 }).map(function (c, k) { return { i: c.i, d: c.d, h: hash(k + 3) } })
     story('asset', 24, [
-      [0, { x: ox, y: oy, z: .75, gx: ox, gy: oy, fit: 1.34, fov: 46, tilt: 60, turn: -46, gs: .7, gz: 1.35, gtilt: 52, gturn: -30, psi: 150, fade: 6 }],
+      [0, { x: ox, y: oy, z: .75, gx: ox, gy: oy, fit: 1.34, fov: 46, tilt: 60, turn: -46, gs: .7, gz: 1.35, gtilt: 52, gturn: -30, psi: 0, fade: 6 }],
       [3.6, { tilt: 44, turn: -12, gturn: 0, gtilt: 40, fit: 1.5 }],
       [4.2, { flock: 0 }],
       [6.6, { flock: 1, fit: 4.6, fov: 58, tilt: 60, turn: 18, z: .6, gs: .56, gz: 1.12, gtilt: 44 }],
@@ -95,7 +96,7 @@
     // ---- Metrologistics by MetraSlate: the map, the search, the trip
     var far = 62, pickAt = 17
     story('metrologistics', 24, [
-      [0, { x: ox, y: oy, z: .4, gx: ox, gy: oy, fit: 1.7, fov: 36, tilt: 34, turn: -16, gs: .62, gz: .5, psi: 150, ring: 1, due: .34, fade: 5 }],
+      [0, { x: ox, y: oy, z: .4, gx: ox, gy: oy, fit: 1.7, fov: 36, tilt: 34, turn: -16, gs: .62, gz: .5, psi: 0, ring: 1, due: .34, fade: 5 }],
       [2.6, { due: 0, turn: 4, fit: 1.5 }],
       [4, { fit: 1.8, turn: 0 }],
       [6.6, { x: 2, y: -2, z: 0, fit: 55, fov: 40, tilt: 36, map: 1, gs: 5.4, gz: 7, gtilt: 26, ring: 0, fade: 5, idle: 1 }],
@@ -134,11 +135,13 @@
       [8.6, { turn: 16 }],
       [10, { fit: 4.700, tilt: 34, turn: 24 }],
       [12, { turn: 10 }],
-      [12.8, { x: cx, y: cy, z: .5, gs: .74, gz: .72, gtilt: 0, tilt: 0, turn: 0, fit: 1.140, fov: 30, psi: 0, lim: 0 }],
-      [13.9, { psi: 151, lim: 1 }],
+      [12.8, { x: cx, y: cy - .3, z: .5, gs: .74, gz: .72, gtilt: 0, tilt: 0, turn: 0, fit: 1.380, fov: 30, psi: 0, lim: 0, line: 0 }],
+      [13.3, { line: 1, psi: 0 }],
+      [14.1, { psi: 151, lim: 1 }],
       [14.6, {}],
-      [17, { fit: 1.300 }],
-      [17.8, { tilt: 20, turn: -18, ring: 1, due: 0, fit: 1.500, lim: 0, gs: .6, gz: .56 }],
+      [17, { fit: 1.460, psi: 151 }],
+      [17.5, { psi: 0, line: 1 }],
+      [17.8, { line: 0, y: cy, tilt: 20, turn: -18, ring: 1, due: 0, fit: 1.500, lim: 0, gs: .6, gz: .56 }],
       [19.4, { due: 1, turn: 6 }],
       [20.4, { fit: 1.7 }],
       [24, { turn: 18, fit: 2 }]
@@ -162,17 +165,18 @@
     var tools = ['Datasheets', 'Uncertainty budgets', 'Calculators', 'Thread tools'], dock = [[0, 1], [1, 0], [0, -1], [-1, 0]].map(function (c) { return [1.5 * c[0], S3 * (c[1] + c[0] / 2), cellAt(near.L, c[0], c[1])] })
     var gs = .74, tipY = ly + .845 * gs
     story('omnical', 24, [
-      [0, { x: lx, y: ly, z: .7, gx: lx, gy: ly, fit: 1.200, fov: 30, tilt: 22, turn: -20, gs: gs, gz: .72, psi: 0, fade: 5 }],
+      [0, { x: lx, y: ly - .3, z: .7, gx: lx, gy: ly, fit: 1.440, fov: 30, tilt: 22, turn: -20, gs: gs, gz: .72, psi: 0, line: 0, fade: 5 }],
+      [.9, { line: 1 }],
       [1.4, { psi: 0 }],
-      [3, { psi: 151, tilt: 8, turn: 0, fit: 1.100 }],
+      [3, { psi: 151, tilt: 8, turn: 0, fit: 1.380 }],
       [4, { tilt: 0 }],
       [6, { y: tipY, z: .73, fit: .105, lim: 1, roll: 0 }],
       [8, { fit: .098, roll: 3 }],
       [9.4, { unc: 1, fit: .062, x: lx + .009, y: ly + .885 * gs, roll: -3 }],
       [11.6, { fit: .056, roll: 0 }],
-      [13, { x: lx, y: ly, z: .6, fit: 1.700, tilt: 26, turn: 20, lim: .6, unc: 0 }],
+      [13, { x: lx, y: ly - .1, z: .6, fit: 1.700, tilt: 26, turn: 20, lim: .6, unc: 0 }],
       [16, { turn: 32 }],
-      [17.2, { x: lx, y: ly + .1, z: .3, fit: 2.900, fov: 44, tilt: 36, turn: -8, gs: 0, gz: .3, gtilt: 34, lim: 0 }],
+      [17.2, { x: lx, y: ly + .1, z: .3, fit: 2.900, fov: 44, tilt: 36, turn: -8, gs: 0, gz: .3, gtilt: 34, lim: 0, line: 0, psi: 0 }],
       [20, { turn: 6 }],
       [24, { turn: 14, fit: 3.200 }]
     ], function (s, t) { if (t > 16.4) s.gturn = s.turn * seg(t, 16.4, 17.2) }, function (t, now, w, k) {

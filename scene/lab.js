@@ -29,7 +29,7 @@
     this.parts = []; this.room(); this.bake(); this.movers(); this.theme(w.light); w.lab = this
     var old = w.theme; w.theme = function (l) { old.call(w, l); me.theme(l) }
   }
-  var P = Lab.prototype
+  var P = Lab.prototype; Lab.make = { box: box, cyl: cyl, tube: tube, kind: KIND }
   // ---- the room, station by station. add(geometry, kind, x, y, z, second it appears, how far it drops)
   P.add = function (g, kind, x, y, z, t, drop, rot, plain) { if (rot) { if (rot[0]) g.rotateX(rot[0]); if (rot[1]) g.rotateY(rot[1]); if (rot[2]) g.rotateZ(rot[2]) } g.translate(x, y, z); this.parts.push({ g: g, k: NAMES.indexOf(kind), t: t, d: drop == null ? 1.4 : drop, e: plain }) }
   P.room = function () {
@@ -128,7 +128,7 @@
     var c = this.cc.getContext('2d'), s = this.certState || [0, 0, 0, 0], W = 720, i; c.clearRect(0, 0, W, 930); c.fillStyle = '#fbfaff'; c.beginPath(); c.roundRect(0, 0, W, 930, 22); c.fill(); c.fillStyle = '#6e52e6'; c.fillRect(0, 0, W, 12)
     c.fillStyle = '#17121f'; c.font = '40px ArchExpS,sans-serif'; c.fillText('Certificate of', 48, 92); c.fillText('Calibration', 48, 140); c.font = '600 25px Arch,sans-serif'; c.fillStyle = '#625d6b'; c.fillText('Pressure gauge, 0 to 300 psi', 48, 186)
     c.font = '600 21px Arch,sans-serif'; ['Set Point', 'Lower Limit', 'Reading', 'Upper Limit', 'Result'].forEach(function (t, k) { c.fillText(t, [48, 186, 330, 446, 594][k], 246) })
-    ;[[0, -3, 0, 3], [50, 47, 50, 53], [100, 97, 100, 103], [150, 147, 151, 153]].forEach(function (r, k) { var on = MS.clamp(s[0] * 4.4 - k, 0, 1); c.globalAlpha = on; var y = 292 + k * 54; c.fillStyle = k === 3 ? '#ece7ff' : '#f3f1fb'; c.fillRect(36, y - 34, 648, 48); c.fillStyle = '#17121f'; c.font = '600 25px Arch,sans-serif';[r[0] + ' psi', r[1], r[2], r[3], 'Pass'].forEach(function (t, j) { c.fillStyle = j === 4 ? '#1c8f5f' : '#17121f'; c.fillText(t, [48, 186, 330, 446, 594][j], y) }); c.globalAlpha = 1 })
+    ;(Lab.rows || [[0, -3, 0, 3], [50, 47, 50, 53], [100, 97, 100, 103], [150, 147, 151, 153]]).forEach(function (r, k) { var on = MS.clamp(s[0] * 4.4 - k, 0, 1); c.globalAlpha = on; var y = 292 + k * 54; c.fillStyle = k === 3 ? '#ece7ff' : '#f3f1fb'; c.fillRect(36, y - 34, 648, 48); c.fillStyle = '#17121f'; c.font = '600 25px Arch,sans-serif';[r[0] + ' psi', r[1], r[2], r[3], 'Pass'].forEach(function (t, j) { c.fillStyle = j === 4 ? '#1c8f5f' : '#17121f'; c.fillText(t, [48, 186, 330, 446, 594][j], y) }); c.globalAlpha = 1 })
     ;[['Technician signed', s[1]], ['Second person reviewed', s[2]]].forEach(function (r, k) { var y = 584 + k * 74; c.strokeStyle = '#cfc8e6'; c.lineWidth = 3; c.beginPath(); c.roundRect(48, y - 34, 46, 46, 10); c.stroke(); if (r[1] > 0) { c.save(); c.globalAlpha = Math.min(1, r[1] * 1.5); c.fillStyle = '#6e52e6'; c.beginPath(); c.roundRect(48, y - 34, 46, 46, 10); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 7; c.lineCap = c.lineJoin = 'round'; c.beginPath(); c.moveTo(59, y - 11); c.lineTo(68, y - 1); c.lineTo(84, y - 22); c.stroke(); c.restore() } c.fillStyle = r[1] > .2 ? '#17121f' : '#8a8693'; c.font = '600 28px Arch,sans-serif'; c.fillText(r[0], 114, y) })
     if (s[3] > 0) { var k = s[3], z = MS.lerp(2.1, 1, Math.min(1, k * 1.6)); c.save(); c.translate(560, 800); c.scale(z, z); c.rotate(-.12); c.globalAlpha = Math.min(1, k * 2); c.beginPath(); for (i = 0; i < 6; i++) c.lineTo(94 * cos(i * PI / 3), 94 * sin(i * PI / 3)); c.closePath(); c.fillStyle = '#6e52e6'; c.fill(); c.lineWidth = 6; c.strokeStyle = '#b9a8f7'; c.beginPath(); for (i = 0; i < 6; i++) c.lineTo(78 * cos(i * PI / 3), 78 * sin(i * PI / 3)); c.closePath(); c.stroke(); c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = '27px ArchExpS,sans-serif'; c.fillText('Sealed', 0, 10); c.restore(); c.textAlign = 'start' }
     this.ct.needsUpdate = true
@@ -145,7 +145,7 @@
     if (!this.g.visible || this.clock < 7) return false; var T = THREE, r = this.ray || (this.ray = new T.Raycaster), w = this.w, rc = w.el.getBoundingClientRect(), o = this.g.position, best = null, bd = 1e9, me = this
     r.setFromCamera(new T.Vector2((cx - rc.left) / rc.width * 2 - 1, 1 - (cy - rc.top) / rc.height * 2), w.cam); r.ray.origin.sub(o); var v = new T.Vector3
     var g = w.g.position, list = this.hits.concat(w.s.gs > .05 ? [{ n: 'gauge', b: new T.Box3(new T.Vector3(g.x - o.x - .5, g.y - o.y - .4, g.z - .6), new T.Vector3(g.x - o.x + .5, g.y - o.y + .4, g.z + .5)) }] : []); if (this.p.box && this.p.box.o > .5) { var b = this.p.box; list.push({ n: 'box', b: new T.Box3(new T.Vector3(b.x - .55, b.y - .45, b.z), new T.Vector3(b.x + .55, b.y + .45, b.z + 1)) }) }
-    list.forEach(function (h) { if (r.ray.intersectBox(h.b, v)) { var d = v.distanceTo(r.ray.origin); if (d < bd) { bd = d; best = h.n } } }); if (!best) return false; if (best === 'lamp') this.off = !this.off; this.kick[best] = performance.now(); return true
+    list.forEach(function (h) { if (r.ray.intersectBox(h.b, v)) { var d = v.distanceTo(r.ray.origin); if (d < bd) { bd = d; best = h.n } } }); if (!best) return false; if (best === 'lamp') this.off = !this.off; this.kick[best] = performance.now(); this.last = best; return true
   }
   P.k = function (n) { var t = this.kick[n]; return t ? (performance.now() - t) / 1000 : 99 }
   function hop(t, h, n) { var a = Math.floor(t / .42), q = t / .42 - a; return a < (n || 3) ? h * Math.pow(.45, a) * 4 * q * (1 - q) : 0 }
@@ -169,7 +169,7 @@
     // certificate
     ;[[p.cert, m.cert], [p.inv, m.inv]].forEach(function (q) { var c = q[0], o = q[1]; o.visible = !!(c && c.o > .01); if (o.visible) { o.position.set(c.x, c.y, c.z); o.scale.setScalar(c.s); o.material.opacity = c.o; o.quaternion.copy(w.cam.quaternion) } })
     ;[m.hex, m.hex2].forEach(function (h, i) { var q = (p.hex || [])[i]; h.visible = !!q; if (q) { h.position.set(q[0], q[1], q[2]); h.rotation.set(t * 3, t * 2.3, 0); h.scale.setScalar(q[3] || 1) } })
-    var kk = e.k('gauge'); if (kk < 1.6 && w.g.visible) { w.g.position.z += hop(kk, .35); w.needle.rotation.z -= 2 * PI * (1 - Math.exp(-kk * 4)) * (kk < 1.5 ? 1 : 0) }
+    var kk = e.k('gauge'); if (kk < 1.6 && w.g.visible) { w.g.position.z += hop(kk, .35) }
   }
   MS.Lab = Lab
 
@@ -178,7 +178,7 @@
     var X = at[0], Y = at[1], F = w.lab.floor = []; for (var i = 0; i < 10242; i++) { var x = w.flat[2 * i] - X, y = w.flat[2 * i + 1] - Y; if (x > -7.4 && x < 7.4 && y > -3.2 && y < 5.4) F.push([i, Math.hypot(x - .25, y - 1.85), 0]); else if (Math.hypot(x + 4.6, y + 5.3) < 1.95) F.push([i, 0, 1]) }
     var bx = X + .25, by = Y + 1.85, GZ = 1.98, desk = [-4.85, -5.05, 1.45], front = [-4.85, -1.05, 1.7]
     var track = MS.track([
-      [0, { x: bx, y: by, z: 2.0, gx: bx, gy: by, gz: GZ + .55, gs: .44, fit: .92, fov: 34, tilt: 74, turn: -20, gtilt: 74, gturn: -20, psi: 150, idle: .25, fade: 7, dust: 1 }],
+      [0, { x: bx, y: by, z: 2.0, gx: bx, gy: by, gz: GZ + .55, gs: .44, fit: .92, fov: 34, tilt: 74, turn: -20, gtilt: 74, gturn: -20, psi: 0, idle: .25, fade: 7, dust: 1 }],
       [2, { fit: 1.05, turn: 4, gturn: 0, gz: GZ, z: 1.9 }],
       [4.4, { x: X, y: Y + 1.2, z: 1.1, fit: 5.000, fov: 40, tilt: 66, turn: -34, idle: .5 }],
       [8, { x: X - .2, y: Y + .2, z: .9, fit: 6.600, tilt: 58, turn: 22 }],
@@ -212,7 +212,7 @@
         var s = track(t), g = path(t); s.ox = X; s.oy = Y; s.gx = X + g[0]; s.gy = Y + g[1]; s.gz = g[2] + (t < 2 ? .55 * (1 - seg(t, .6, 2)) : 0); s.gs = g[3] < .02 ? 0 : g[3]
         if (t < 1.6) s.gturn += 360 * Math.pow(1 - seg(t, 0, 1.6), 2); if (t > 9 && t < 10.2) s.gturn += 360 * seg(t, 9, 10.2); if (t > 16.6 && t < 17.8) s.gturn -= 360 * seg(t, 16.6, 17.8); if (t > 25.2 && t < 26) s.gturn += 360 * seg(t, 25.2, 26)
         if (t > 2 && t < 17) { s.gturn += s.turn * .8; s.gtilt = MS.lerp(74, s.tilt, .8) }
-        s.psi = t < 9 ? 150 + 10 * sin(now / 900) : t < 18.4 ? 0 : 151 * lin(t, 18.4, 18.4) + 0; if (t >= 18.4 && t < 24) { var n = [50, 100, 151, 151], k = Math.min(3, Math.floor((t - 18.4) / .75)), a = k ? n[k - 1] : 0; s.psi = MS.lerp(a, n[k], seg((t - 18.4) / .75 - k, 0, .6)) } else if (t >= 24) s.psi = 151 * (1 - seg(t, 24, 25))
+        s.psi = 0; if (t >= 18.4 && t < 24) { var n = [50, 100, 151, 151], k = Math.min(3, Math.floor((t - 18.4) / .75)), a = k ? n[k - 1] : 0; s.psi = MS.lerp(a, n[k], seg((t - 18.4) / .75 - k, 0, .6)) } else if (t >= 24) s.psi = 151 * (1 - seg(t, 24, 25))
         if (t > 14.95 && t < 16) { s.hx = X + 4.66; s.hy = Y + .2; s.hr = (t - 15.9) * 9; s.ha = t > 15.9 ? .3 * (1 - (t - 15.9) * 9 / 1) : 0 }
         return s
       },

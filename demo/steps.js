@@ -1,0 +1,102 @@
+/* What each person does, screen by screen. The pictures are the software itself, recorded on December 22, 2026 with sample data.
+ * at: the control being used, in the screen's own 1440 by 900 pixels. see: where to look when that isn't the control. wide: how much of the screen a phone shows, when the usual 500 cuts a window in half.
+ * Each line says what is on that screen and nothing else; check it against the picture before changing it. */
+(function () {
+  var MS = window.MS = window.MS || {}
+  MS.job = [
+    { who: 'customer', title: 'The customer asks for a quote', steps: [
+      ['a1', 'This gauge is overdue, so the customer requests a quote', [1312, 473, 100, 26], [1010, 480]],
+      ['a2', 'Choose the equipment', [132, 224, 109, 29]],
+      ['a3', 'Tick the pressure gauge', [33, 653, 12, 12], [250, 600]],
+      ['a4', 'Add a note for the lab', [1015, 298, 399, 121], null, 'Please calibrate this gauge. We need it back by December 31.'],
+      ['a5', 'Send it to the lab', [1272, 428, 136, 26]],
+      ['a6', 'Confirm', [204, 428, 90, 21]],
+      ['a7', 'The lab is pricing it', null, [1200, 120]]] },
+    { who: 'service', title: 'Customer service prices the work', steps: [
+      ['b1', 'A new request is waiting', [1289, 11, 23, 23], [1200, 120]],
+      ['b2', 'Open it', [1362, 549, 42, 21], [1180, 560]],
+      ['b3', 'The gauge is already on the quote', [929, 111, 109, 21], [820, 170]],
+      ['b4', 'Open the price book', [501, 161, 121, 21]],
+      ['b5', 'Choose calibration at $175', [373, 235, 376, 30]],
+      ['b6', 'Save the price', [978, 312, 60, 21], [800, 250]],
+      ['b7', 'Send the quote', [1307, 70, 55, 24]],
+      ['b8', 'Confirm', [1029, 134, 41, 21]],
+      ['b9', 'The quote is sent', null, [240, 140]]] },
+    { who: 'customer', title: 'The customer approves the quote', steps: [
+      ['c1', 'One quote is waiting for approval', [244, 390, 77, 26]],
+      ['c2', 'Open the quote', [0, 530, 1440, 29], [260, 520]],
+      ['c3', 'Check the price and approve it', [1370, 386, 52, 21]],
+      ['c4', 'Approved', null, [240, 150]]] },
+    { who: 'service', title: 'The quote becomes a work order', steps: [
+      ['d1', 'Open the quotes', [224, 491, 48, 21], [300, 620]],
+      ['d2', 'Open the approved quote', [54, 546, 1386, 29], [300, 560]],
+      ['d3', 'Turn it into a work order', [1231, 67, 131, 24]],
+      ['d4', 'Confirm', [1029, 134, 54, 21]],
+      ['d5', 'Open the new work order', [709, 75, 95, 14]],
+      ['d6', 'Set the date the lab promises', [367, 241, 111, 35], [300, 260]],
+      ['d7', 'December 30, a day before the customer needs it', [641, 242, 213, 21], null, '12/30/2026'],
+      ['d8', 'Save the date', [641, 276, 69, 21]],
+      ['d9', '8 days left, and on time', null, [250, 250]]] },
+    { who: 'shipping', title: 'The gauge arrives and is checked in', steps: [
+      ['e1', 'Open the work order', [85, 553, 78, 12], [300, 620]],
+      ['e2', 'Open its milestones', [149, 100, 51, 26], [260, 200]],
+      ['e3', 'One gauge is awaiting receipt', [95, 281, 36, 30], [300, 290]],
+      ['e4', 'Open the gauge', [54, 546, 1386, 29], [300, 560]],
+      ['e5', 'Receive it', [256, 349, 53, 21], [300, 280]],
+      ['e6', 'Record its condition', [494, 477, 218, 28], [720, 460]],
+      ['e7', 'It arrived in good condition', [505, 523, 196, 30], [720, 500]],
+      ['e8', 'Record how it arrived', [728, 477, 218, 28], [720, 460]],
+      ['e9', 'By carrier', [739, 523, 196, 30], [720, 500]],
+      ['e10', 'Check it in', [873, 565, 70, 26], [720, 460]],
+      ['e11', 'The gauge is in the lab', null, [760, 360]]] },
+    { who: 'technician', title: 'The technician tests the gauge', steps: [
+      ['f1', 'Open the work order', [85, 553, 78, 12], [300, 620]],
+      ['f2', 'See what has arrived', [830, 395, 67, 24], [760, 360]],
+      ['f3', 'Open the gauge', [54, 546, 1386, 29], [300, 560]],
+      ['f4', 'Start the calibration', [507, 349, 58, 21], [360, 280]],
+      ['f5', 'Add the reference instrument', [1213, 312, 107, 21]],
+      ['f6', 'Choose the deadweight tester', [465, 346, 510, 39], null, null, { wide: 570 }],
+      ['f7', '60 psi applied. The gauge reads 60.', [300, 250, 91, 27], [500, 310], '60', { psi: 60, ref: 60 }],
+      ['f8', '150 psi applied. The gauge reads 151.', [300, 296, 91, 27], [500, 310], '151', { psi: 151, ref: 150 }],
+      ['f9', '240 psi applied. The gauge reads 241.', [300, 342, 91, 27], [500, 310], '241', { psi: 241, ref: 240 }],
+      ['f10', '300 psi applied. The gauge reads 301.', [300, 388, 91, 27], [500, 310], '301', { psi: 301, ref: 300 }],
+      ['f11', 'Every reading is inside its limits', null, [790, 320], null, { psi: 301, ref: 300 }],
+      ['f11', 'Record the room’s conditions', [1148, 383, 56, 18]],
+      ['f12', 'Temperature, 21.4 °C', [496, 339, 246, 21], [750, 380], '21.4', { wide: 600 }],
+      ['f13', 'Humidity, 42%', [496, 389, 246, 21], [750, 380], '42', { wide: 600 }],
+      ['f14', 'Save', [902, 638, 107, 21], [750, 520], null, { wide: 600 }],
+      ['f15', 'Complete the calibration', [1236, 59, 77, 24]],
+      ['f16', 'Completing it freezes the record', [837, 551, 138, 28], [720, 470], null, { wide: 570 }],
+      ['f17', 'It passed. The technician signs it.', [1339, 77, 70, 27]],
+      ['f18', 'Signed', null, [1160, 140]]] },
+    { who: 'reviewer', title: 'A second person reviews it', steps: [
+      ['g1', 'Open Quality Management', [0, 112, 54, 49]],
+      ['g2', 'One calibration is awaiting review', [310, 385, 34, 13], [260, 300]],
+      ['g3', 'Check the certificate and record the review', [1380, 64, 49, 21]],
+      ['g4', 'Seal the certificate', [1392, 64, 36, 21]],
+      ['g5', 'Release it to the customer', [1205, 64, 53, 21]],
+      ['g6', 'Sealed, numbered and released', null, [640, 330]]] },
+    { who: 'billing', title: 'The invoice goes out', steps: [
+      ['h1', 'Open the work orders', [85, 491, 73, 21], [300, 600]],
+      ['h2', 'Open the certified job', [85, 553, 78, 12], [300, 600]],
+      ['h3', 'Bill it', [1059, 227, 34, 26]],
+      ['h4', 'Raise the invoice', [872, 401, 76, 21], [740, 240]],
+      ['h5', 'Issue it', [1248, 70, 55, 24]],
+      ['h6', 'Confirm', [1029, 134, 42, 21]],
+      ['h7', 'Issued, and due in 30 days', null, [1000, 230]]] },
+    { who: 'shipping', title: 'The gauge ships back', steps: [
+      ['i1', 'Open the work order', [85, 553, 78, 12], [300, 620]],
+      ['i2', 'Ship the finished gauge', [1112, 395, 96, 24]],
+      ['i3', 'Confirm', [641, 267, 36, 21], [740, 200]],
+      ['i4', 'Shipped 8 days early', null, [250, 250]]] },
+    { who: 'customer', title: 'The certificate and invoice are in the portal', steps: [
+      ['j1', 'Open the certificates', [175, 476, 78, 21]],
+      ['j2', 'Open the certificate', [144, 539, 84, 11]],
+      ['certificate-1', 'The certificate, signed by both people', null, null, null, { paper: [1632, 2112] }],
+      ['certificate-2', 'With every reading and its limits', null, null, null, { paper: [1632, 2112], to: 0 }],
+      ['j4', 'Open the invoices', [315, 476, 64, 21]],
+      ['j5', 'Open the invoice', [30, 539, 76, 11]],
+      ['invoice-1', 'The invoice', null, null, null, { paper: [2112, 1632], to: .5 }],
+      ['j7', 'The gauge is due again on March 22, 2027', null, [900, 640]]] }
+  ]
+})()

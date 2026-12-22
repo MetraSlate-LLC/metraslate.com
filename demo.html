@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html data-theme="dark" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Walk through a calibration lab | MetraSlate</title>
+<meta content="Tap a job in a 3D calibration lab and see its real screens in Standard by MetraSlate: Metrology Edition, from the quote request to the certificate and the invoice." name="description"/>
+<meta content="#000000" name="theme-color"/>
+<meta content="dark light" name="color-scheme"/>
+<meta content="website" property="og:type"/>
+<meta content="MetraSlate" property="og:site_name"/>
+<meta content="Walk through a calibration lab | MetraSlate" property="og:title"/>
+<meta content="Tap a job in a 3D calibration lab and see its real screens in Standard by MetraSlate: Metrology Edition, from the quote request to the certificate and the invoice." property="og:description"/>
+<meta content="https://metraslate.com/demo.html" property="og:url"/>
+<meta content="https://metraslate.com/media/01-my-day-dark-1600.webp" property="og:image"/>
+<link href="https://metraslate.com/demo.html" rel="canonical"/>
+<link href="favicon.svg" rel="icon" type="image/svg+xml"/>
+<link as="font" crossorigin="" href="fonts/ArchivoExp-Bold.woff2" rel="preload" type="font/woff2"/>
+<link as="font" crossorigin="" href="fonts/Archivo-Regular.woff2" rel="preload" type="font/woff2"/>
+<script>
+  (function () {
+    var t; try { t = localStorage.getItem('metraslate-theme') } catch (e) {}
+    if (t !== 'light' && t !== 'dark') t = 'dark';
+    document.documentElement.dataset.theme = t;
+    document.querySelector('meta[name="theme-color"]').content = t === 'light' ? '#f6f6f8' : '#000000';
+    try { if (sessionStorage.getItem('ms-warp') === '1' && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('warp-in') } catch (e) {}
+  })();
+</script>
+<link href="site.css?v=50d72b6a7f" rel="stylesheet"/>
+<link href="scene/journey.css?v=c2a91b3ab9" rel="stylesheet"/>
+<link href="demo/demo.css?v=ad2298f53d" rel="stylesheet"/>
+<script defer="" src="beacon.js?v=df6c41348d"></script>
+<script defer="" src="site.js?v=8550d2adcf"></script>
+<script defer="" src="fx.js?v=c4a09fc7b3"></script>
+<script defer="" src="demo/steps.js?v=22995530ff"></script>
+<script defer="" src="demo/demo.js?v=22995530ff"></script>
+</head>
+<body>
+<div aria-hidden="true" class="hc-bg"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav" id="top">
+<div class="wrap nav-row">
+<a aria-label="MetraSlate home" class="brand" href="index.html"><img alt="" class="mark only-dark" height="180" src="brand/metraslate-mark.svg" width="216"/><img alt="" class="mark only-light" height="180" src="brand/metraslate-mark-light-wide.svg" width="216"/><span class="wordmark">METRASLATE</span></a>
+<nav aria-label="Main" class="nav-links">
+<div class="nav-prod">
+<button aria-controls="nav-prod-menu" aria-expanded="false" class="nav-prod-btn" type="button">Products <svg aria-hidden="true" class="chev" height="11" viewbox="0 0 12 12" width="11"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"></path></svg></button>
+<div class="nav-prod-menu mega" id="nav-prod-menu"><a class="np" href="standard.html"><span class="np-m"><img alt="" class="only-dark" height="40" src="brand/standard-mark.svg" width="40"/><img alt="" class="only-light" height="40" src="brand/standard-mark-light.svg" width="40"/></span><span class="np-t"><b>Standard by MetraSlate</b><span>Software that runs a calibration lab end to end.</span></span></a><a class="np" href="omnical.html"><span class="np-m"><img alt="" class="only-dark" height="40" src="brand/omnical-mark.png" width="40"/><img alt="" class="only-light" height="40" src="brand/omnical-mark-light.png" width="40"/></span><span class="np-t"><b>OmniCal Suite by MetraSlate</b><span>Calibration tools for labs that keep their current software.</span></span></a><a class="np" href="asset.html"><span class="np-m"><img alt="" class="only-dark" height="40" src="brand/asset-mark.svg" width="40"/><img alt="" class="only-light" height="40" src="brand/asset-mark-light.svg" width="40"/></span><span class="np-t"><b>Asset by MetraSlate</b><span>Software for companies that own equipment that needs calibrating.</span></span></a><a class="np" href="metrologistics.html"><span class="np-m"><img alt="" class="only-dark" height="40" src="brand/metrologistics-mark.svg" width="40"/><img alt="" class="only-light" height="40" src="brand/metrologistics-mark-light.svg" width="40"/></span><span class="np-t"><b>Metrologistics by MetraSlate</b><span>Software that finds labs for anything you need calibrated.</span></span></a><a class="np" href="metrasocial.html"><span class="np-m"><img alt="" class="only-dark" height="40" src="brand/metrasocial-mark.svg" width="40"/><img alt="" class="only-light" height="40" src="brand/metrasocial-mark-light.svg" width="40"/></span><span class="np-t"><b>MetraSocial by MetraSlate</b><span>A professional network for people in calibration.</span></span></a><a class="np-side" href="survey/"><span class="k">Industry survey</span><b>What would you change about your calibration software?</b><span>A few minutes of quick selections. Your answers set what MetraSlate builds first.</span><i aria-hidden="true">→</i></a></div>
+</div>
+<a href="company.html#publications">Publications</a>
+<a href="company.html">Company</a>
+<a href="investors.html">Investors</a>
+</nav>
+<div class="nav-end">
+<button aria-label="Switch to light mode" class="theme-toggle hexbtn" title="Light or dark" type="button">
+<span class="only-dark"><svg aria-hidden="true" height="18" viewbox="0 0 24 24" width="18"><circle cx="12" cy="12" fill="none" r="4.2" stroke="currentColor" stroke-width="1.8"></circle><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"></path></svg></span><span class="only-light"><svg aria-hidden="true" height="18" viewbox="0 0 24 24" width="18"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8"></path></svg></span>
+</button>
+<a class="btn btn-primary" href="index.html#waitlist">Join the waitlist <span aria-hidden="true" class="arr">↗</span></a>
+</div>
+</div>
+</header>
+<main class="pg pg-demo open" id="main">
+<section aria-label="Lab demo" class="dm" id="demo">
+<div class="dm-over"><p class="dm-ed">Standard by MetraSlate: Metrology Edition</p><h1>Walk through a calibration lab</h1><p>MetraSlate makes the business OS for service companies. This lab is one example. Tap a job to see its real screens.</p>
+<ul class="dm-jobs"><li><button data-play="customer" data-who="customer" type="button"><i></i>Customer</button></li><li><button data-play="service" data-who="service" type="button"><i></i>Customer service</button></li><li><button data-play="shipping" data-who="shipping" type="button"><i></i>Shipping</button></li><li><button data-play="technician" data-who="technician" type="button"><i></i>Technician</button></li><li><button data-play="reviewer" data-who="reviewer" type="button"><i></i>Reviewer</button></li><li><button data-play="billing" data-who="billing" type="button"><i></i>Billing</button></li></ul><button class="btn btn-primary btn-lg dm-start" data-play="" type="button">Follow one job, start to finish</button><p class="dm-small">Every screen is the software itself, with sample data.</p></div>
+<div class="dm-end"><h2>That is the whole job</h2><p>The calibration is the Metrology Edition. The quotes, shipping, reviews and invoices are built for any service business.</p><a class="btn btn-primary btn-lg" href="standard.html">See Standard by MetraSlate</a><p class="dm-small">Or look at one job again</p><ul class="dm-jobs"><li><button data-play="customer" data-who="customer" type="button"><i></i>Customer</button></li><li><button data-play="service" data-who="service" type="button"><i></i>Customer service</button></li><li><button data-play="shipping" data-who="shipping" type="button"><i></i>Shipping</button></li><li><button data-play="technician" data-who="technician" type="button"><i></i>Technician</button></li><li><button data-play="reviewer" data-who="reviewer" type="button"><i></i>Reviewer</button></li><li><button data-play="billing" data-who="billing" type="button"><i></i>Billing</button></li></ul></div>
+</section>
+<section class="section dm-read"><div class="wrap"><h2>One job, ten parts</h2><ol>
+<li><p class="dm-ed">1. Customer</p><h3>The customer asks for a quote</h3><img alt="The customer asks for a quote" class="only-dark" decoding="async" height="900" loading="lazy" src="demo/a7-dark.webp" width="1440"/><img alt="The customer asks for a quote" class="only-light" decoding="async" height="900" loading="lazy" src="demo/a7-light.webp" width="1440"/></li>
+<li><p class="dm-ed">2. Customer service</p><h3>Customer service prices the work</h3><img alt="Customer service prices the work" class="only-dark" decoding="async" height="900" loading="lazy" src="demo/b9-dark.webp" width="1440"/><img alt="Customer service prices the work" class="only-light" decoding="async" height="900" loading="lazy" src="demo/b9-light.webp" width="1440"/></li>
+<li><p class="dm-ed">3. Customer</p><h3>The customer approves the quote</h3><img alt="The customer approves the quote" class="only-dark" decoding="async" height="900" loading="lazy" src="demo/c4-dark.webp" width="1440"/><img alt="The customer approves the quote" class="only-light" decoding="async" height="900" loading="lazy" src="demo/c4-light.webp" width="1440"/></li>
+<li><p class="dm-ed">4. Customer service</p><h3>The quote becomes a work order</h3><img alt="The quote becomes a work order" class="only-dark" decoding="async" height="900" loading="lazy" src="demo/d9-dark.webp" width="1440"/><img alt="The quote becomes a work order" class="only-light" decoding="async" height="900" loading="lazy" src="demo/d9-light.webp" width="1440"/></li>
+<li><p class="dm-ed">5. Shipping</p><h3>The gauge arrives and is checked in</h3><img alt="The gauge arrives and is checked in" class="only-dark" decoding="async" height="900" loading="lazy" src="demo/e11-dark.webp" width="1440"/><img alt="The gauge arrives and is checked in" class="only-light" decoding="async" height="900" loading="lazy" src="demo/e11-light.webp" width="1440"/></li>
+<li><p class="dm-ed">6. Technician</p><h3>The technician tests the gauge</h3><img alt="The technician tests the gauge" class="only-dark" decoding="async" height="900" loading="lazy" src="demo/f18-dark.webp" width="1440"/><img alt="The technician tests the gauge" class="only-light" decoding="async" height="900" loading="lazy" src="demo/f18-light.webp" width="1440"/></li>
+<li><p class="dm-ed">7. Reviewer</p><h3>A second person reviews it</h3><img alt="A second person reviews it" class="only-dark" decoding="async" height="900" loading="lazy" src="demo/g6-dark.webp" width="1440"/><img alt="A second person reviews it" class="only-light" decoding="async" height="900" loading="lazy" src="demo/g6-light.webp" width="1440"/></li>
+<li><p class="dm-ed">8. Billing</p><h3>The invoice goes out</h3><img alt="The invoice goes out" class="only-dark" decoding="async" height="900" loading="lazy" src="demo/h7-dark.webp" width="1440"/><img alt="The invoice goes out" class="only-light" decoding="async" height="900" loading="lazy" src="demo/h7-light.webp" width="1440"/></li>
+<li><p class="dm-ed">9. Shipping</p><h3>The gauge ships back</h3><img alt="The gauge ships back" class="only-dark" decoding="async" height="900" loading="lazy" src="demo/i4-dark.webp" width="1440"/><img alt="The gauge ships back" class="only-light" decoding="async" height="900" loading="lazy" src="demo/i4-light.webp" width="1440"/></li>
+<li><p class="dm-ed">10. Customer</p><h3>The certificate and invoice are in the portal</h3><img alt="The certificate and invoice are in the portal" class="only-dark" decoding="async" height="900" loading="lazy" src="demo/j7-dark.webp" width="1440"/><img alt="The certificate and invoice are in the portal" class="only-light" decoding="async" height="900" loading="lazy" src="demo/j7-light.webp" width="1440"/></li>
+</ol></div></section>
+<section class="section os os-products" id="more"><div class="wrap os-wrap"><h2>What else MetraSlate makes</h2><ul class="five">
+<li><a href="standard.html"><div class="top"><div class="jlock std"><img alt="Standard by MetraSlate" class="only-dark" height="544" src="brand/standard-by-metraslate.svg" width="1200"/><img alt="Standard by MetraSlate" class="only-light" height="544" src="brand/standard-by-metraslate-light.svg" width="1200"/></div></div><p>Business software for service companies, from the quote to the paid invoice. The Metrology Edition is made for calibration labs.</p><b>Learn more <span aria-hidden="true">→</span></b></a></li>
+<li><a href="omnical.html"><div class="top"><div class="jlock omni"><img alt="OmniCal Suite by MetraSlate" class="only-dark" height="110" src="brand/omnical-suite.svg" width="408"/><img alt="OmniCal Suite by MetraSlate" class="only-light" height="110" src="brand/omnical-suite-light.svg" width="408"/></div></div><p>Calibration math and datasheets for labs that keep their current software.</p><b>Learn more <span aria-hidden="true">→</span></b></a></li>
+<li><a href="asset.html"><div class="top"><div class="jlock"><img alt="" class="only-dark" height="300" src="brand/asset-mark.svg" width="300"/><img alt="" class="only-light" height="300" src="brand/asset-mark-light.svg" width="300"/><span>ASSET<small>BY METRASLATE</small></span></div></div><p>Tracks every instrument a company owns, where it is and when it is due.</p><b>Learn more <span aria-hidden="true">→</span></b></a></li>
+<li><a href="metrologistics.html"><div class="top"><div class="jlock"><img alt="" class="only-dark" height="300" src="brand/metrologistics-mark.svg" width="300"/><img alt="" class="only-light" height="300" src="brand/metrologistics-mark-light.svg" width="300"/><span>METROLOGISTICS<small>BY METRASLATE</small></span></div><span class="jdev">In development</span></div><p>Will find accredited labs that can calibrate an instrument.</p><b>Learn more <span aria-hidden="true">→</span></b></a></li>
+<li><a href="metrasocial.html"><div class="top"><div class="jlock"><img alt="" class="only-dark" height="190" src="brand/metrasocial-mark.svg" width="244"/><img alt="" class="only-light" height="190" src="brand/metrasocial-mark-light.svg" width="244"/><span><i>METRA<em>SOCIAL</em></i><small>BY METRASLATE</small></span></div><span class="jdev">In development</span></div><p>Will be a professional network for people who work in calibration.</p><b>Learn more <span aria-hidden="true">→</span></b></a></li>
+</ul></div></section>
+</main>
+<footer class="footer">
+<div class="wrap footer-top">
+<a aria-label="Back to top" class="footer-brand" href="#top"><img alt="" class="mark only-dark" height="450" src="brand/metraslate-mark.svg" width="540"/><img alt="" class="mark only-light" height="450" src="brand/metraslate-mark-light-wide.svg" width="540"/><span class="wordmark">METRASLATE</span><span class="kick">Calibration first. Then, everything else.</span></a>
+<div class="footer-links">
+<a href="standard.html">Standard by MetraSlate</a><a href="omnical.html">OmniCal Suite by MetraSlate</a><a href="asset.html">Asset by MetraSlate</a><a href="metrologistics.html">Metrologistics by MetraSlate</a><a href="metrasocial.html">MetraSocial by MetraSlate</a>
+<a href="company.html#publications">Publications</a><a href="survey/">Industry survey</a><a href="company.html">Company</a><a href="investors.html">Investors</a><a href="index.html#waitlist">Join the waitlist</a>
+</div>
+<div class="footer-contact">
+<a href="mailto:hello@metraslate.com">hello@metraslate.com</a>
+<div class="social">
+<a aria-label="MetraSlate on X" class="hexbtn" href="https://x.com/MetraSlate" rel="noopener" target="_blank"><svg aria-hidden="true" height="22" viewbox="0 0 24 24" width="22"><path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3l-4.9-6.4L6.4 22H3.3l7.3-8.3L2.8 2h6.4l4.4 5.9L18.9 2Zm-1.1 18h1.7L7.3 3.9H5.5L17.8 20Z" fill="currentColor"></path></svg></a>
+<a aria-label="MetraSlate on LinkedIn" class="hexbtn" href="https://www.linkedin.com/company/metraslate" rel="noopener" target="_blank"><svg aria-hidden="true" height="22" viewbox="0 0 24 24" width="22"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z" fill="currentColor"></path></svg></a>
+</div>
+</div>
+</div>
+<div class="wrap footer-base"><span>© 2026 MetraSlate LLC</span><span>Portsmouth, Virginia</span></div>
+</footer>
+</body>
+</html>

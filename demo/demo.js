@@ -1,0 +1,208 @@
+/* The lab, played one job at a time. The room is scene/lab.js with scene/crew.js, the screens are listed in demo/steps.js.
+ *
+ * Everything is a list of beats: the lab from above, then for each part of the job one beat to get there and one beat a screen, then the end.
+ * Each beat has its own clock and what is on screen follows from the beat and its second, so it can be paused, stepped, or recorded:
+ *   MS.demo.play('technician')   one person's part        MS.demo.play()   the whole job, in order
+ *   MS.demo.step(1 or -1)        next or back             MS.demo.tick(seconds)   moves the clock by hand, for video */
+(function () {
+  'use strict'
+  var root = document.documentElement, el = document.getElementById('demo'); if (!el) return
+  var here = document.currentScript.src.replace(/demo\/demo\.js.*$/, ''), v = (document.currentScript.src.match(/\?.*$/) || [''])[0], $ = function (s) { return el.querySelector(s) }, $$ = function (s) { return Array.prototype.slice.call(el.querySelectorAll(s)) }
+  var MS = window.MS, clamp = function (v, a, b) { return v < a ? a : v > b ? b : v }, seg = function (p, a, b) { var t = clamp((p - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }, lerp = function (a, b, t) { return a + (b - a) * t }
+  var calm = matchMedia('(prefers-reduced-motion: reduce)').matches, gl = false; try { var tc = document.createElement('canvas'); gl = !calm && !!(tc.getContext('webgl2') || tc.getContext('webgl')) } catch (e) {}
+  root.classList.add('dmlive'); if (!gl) root.classList.add('dmflat')
+  function make(t, c, h) { var e = document.createElement(t); e.className = c; if (h) e.innerHTML = h; return e }
+  var svg = function (p) { return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>' }, ICON = { pause: '<path d="M8 5v14M16 5v14"/>', play: '<path d="M7 4.500 19 12 7 19.500Z" fill="currentColor"/>', back: '<path d="M15 5 8 12l7 7"/>', next: '<path d="m9 5 7 7-7 7"/>', lab: '<path d="M4 11 12 4l8 7M6.500 9.500V20h11V9.500"/>' }
+
+  // ---- beats
+  var NAME = { customer: 'Customer', service: 'Customer service', shipping: 'Shipping', technician: 'Technician', reviewer: 'Reviewer', billing: 'Billing' }
+  // screens that open a new page are shown whole for a moment before moving in
+  var WHOLE = 'a1 a2 b1 b3 c1 c3 d1 d3 d6 e1 e2 f1 f4 f5 f17 g1 g2 g3 h1 h3 h5 i1 i2 j1'.split(' '), ALL = [{ k: 'over' }]
+  MS.job.forEach(function (s, n) {
+    var last = null; ALL.push({ k: 'go', s: n, who: s.who, len: 3 })
+    s.steps.forEach(function (x, i) { var o = x[5] || {}, whole = WHOLE.indexOf(x[0]) >= 0 && last !== x[0], words = x[1].split(/\s+/).length; last = x[0]; ALL.push({ k: 'step', s: n, i: i, n: s.steps.length, who: s.who, id: x[0], say: x[1], at: x[2], see: x[3], val: x[4], psi: o.psi, ref: o.ref, wide: o.wide, paper: o.paper, to: o.to == null ? 1 : o.to, whole: whole, len: (whole ? .75 : 0) + clamp(1.1 + words * .21, 1.8, 3.5) + (x[4] ? .6 : 0) + (o.paper ? 1.9 : 0) }) })
+  }); ALL.push({ k: 'end' })
+  ALL.forEach(function (b, i) { b.i0 = i })
+  var list = ALL, at = 0, t = 0, mode = null, seen = {}, paused = calm, was = null, clock = 0, built = 0, ready = false
+  function go(n) { n = clamp(n, 0, list.length - 1); if (n === at) return; was = list[at]; at = n; t = 0; enter() }
+  function step(d) {
+    var b = list[at]; if (b.k === 'over') { if (d > 0) play(); return }
+    if (d < 0 && t > 1.6 && b.k === 'step') { t = 0; return }
+    if (d < 0 && at > 0 && list[at - 1].k === 'go') { go(at - 2 >= 0 ? at - 2 : 0); return }
+    if (d > 0 && at === list.length - 1) return over(); go(at + d)
+  }
+  function play(who) {
+    mode = who || null; was = list[at]; list = who ? ALL.filter(function (b) { return b.k !== 'over' && b.k !== 'end' && b.who === who }) : ALL.slice(1); at = 0; t = 0; if (!calm) setPause(false); enter()
+  }
+  function over() { if (mode) seen[mode] = 1; was = list[at]; mode = null; list = ALL; at = 0; t = 0; enter() }
+  function finish() { if (mode) over(); else go(at + 1) }
+
+  // ---- the page
+  var pins = make('div', 'dm-pins'), card = make('div', 'dm-card', '<p></p><h2></h2>'), work = make('div', 'dm-work', '<div class="dm-head"><p><i></i><span></span></p><h2></h2></div><div class="dm-scr" role="img"><div class="dm-pan"></div><b class="dm-ring"></b><b class="dm-dot"></b></div><div class="dm-say"><p aria-live="polite"></p><span></span></div>'), bar = make('div', 'dm-bar')
+  el.appendChild(pins); el.appendChild(card); el.appendChild(work); el.appendChild(bar)
+  var scr = work.querySelector('.dm-scr'), pan = work.querySelector('.dm-pan'), ring = work.querySelector('.dm-ring'), dot = work.querySelector('.dm-dot'), say = work.querySelector('.dm-say p'), num = work.querySelector('.dm-say span')
+  function button(c, l, i) { var b = make('button', c, svg(i)); b.type = 'button'; b.setAttribute('aria-label', l); return b }
+  var bp = button('dm-pp', 'Pause', ICON.pause), bl = button('dm-lab', 'Back to the lab', ICON.lab), bb = button('dm-back', 'Back', ICON.back), bn = button('dm-next', 'Next', ICON.next), parts = make('div', 'dm-parts'); parts.setAttribute('role', 'group'); parts.setAttribute('aria-label', 'Parts of the job'); [bl, bp, parts, bb, bn].forEach(function (e) { bar.appendChild(e) })
+  MS.job.forEach(function (s, n) { var b = make('button', '', '<span><i></i></span>'); b.type = 'button'; b.setAttribute('aria-label', (n + 1) + ' of ' + MS.job.length + ': ' + s.title); b.addEventListener('click', function () { if (mode) { was = list[at]; mode = null; list = ALL.slice(1); at = -1 } for (var i = 0; i < list.length; i++) if (list[i].k === 'go' && list[i].s === n) { if (at < 0) at = i ? 0 : list.length - 1; go(i); break } b.blur() }); b.f = b.querySelector('i'); parts.appendChild(b) })
+  function setPause(p) { paused = p; bp.innerHTML = svg(p ? ICON.play : ICON.pause); bp.setAttribute('aria-label', p ? 'Play' : 'Pause') }
+  bp.addEventListener('click', function () { var b = list[at]; if (b.k === 'over') { play(); return } if (b.k === 'end') { play(); return } setPause(!paused); bp.blur() }); bl.addEventListener('click', function () { over(); bl.blur() }); bb.addEventListener('click', function () { step(-1); bb.blur() }); bn.addEventListener('click', function () { step(1); bn.blur() }); if (calm) setPause(true)
+  $$('[data-play]').forEach(function (b) { b.addEventListener('click', function (e) { e.preventDefault(); play(b.dataset.play || null); b.blur(); if (scrollY > 40) scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }) }) })
+  var tags = {}; Object.keys(NAME).forEach(function (id) { var b = make('button', 'dm-tag', '<i></i>' + NAME[id]); b.type = 'button'; b.tabIndex = -1; b.setAttribute('aria-hidden', 'true'); b.dataset.who = id; b.addEventListener('click', function () { play(id) }); pins.appendChild(b); tags[id] = b })
+
+  // ---- pictures: this screen and the next few, unpacked before they are needed
+  var shots = {}, light = function () { return root.dataset.theme === 'light' }
+  function src(b) { return here + 'demo/' + b.id + (b.paper ? '' : light() ? '-light' : '-dark') + '.webp' }
+  function shot(b) { var u = src(b), s = shots[u]; if (!s) { s = shots[u] = { im: new Image, ok: false, used: 0 }; s.im.alt = ''; s.im.decoding = 'async'; s.im.draggable = false; s.im.src = u; s.im.decode().then(function () { s.ok = true }, function () { s.ok = s.im.complete && s.im.naturalWidth > 0 }) } s.used = clock; return s }
+  function near(n) { var c = 0; for (var i = at; i < list.length && c < n; i++) if (list[i].k === 'step') { shot(list[i]); c++ } }
+  function tidy() { var k = Object.keys(shots); if (k.length < 14) return; k.sort(function (a, b) { return shots[a].used - shots[b].used }).slice(0, k.length - 10).forEach(function (u) { if (shots[u].im.parentNode) return; delete shots[u] }) }
+
+  // ---- layout
+  var W = 0, H = 0, V = { x: 0, y: 0, w: 0, h: 0 }, wide = false
+  function measure() {
+    W = el.clientWidth; H = el.clientHeight; wide = W >= 900; if (world) world.size()
+    if (wide) { V.w = Math.min(W * .60, (H - 200) * 1.6, 1240); V.h = V.w / 1.6; V.x = W - V.w - Math.max(28, W * .03); V.y = 72 + (H - 72 - 66 - V.h) / 2 }
+    else { V.w = W - 20; V.x = 10; V.h = clamp(H * .39, 210, V.w * 1.02); V.y = H - 62 - 72 - V.h }
+    scr.style.width = V.w + 'px'; scr.style.height = V.h + 'px'; work.style.setProperty('--px', V.x + 'px'); work.style.setProperty('--py', V.y + 'px'); work.style.setProperty('--pw', V.w + 'px'); work.style.setProperty('--ph', V.h + 'px')
+  }
+  function look(b) { // the part of the screen to show: centre and width, in the screen's own pixels
+    var sw = b.paper ? b.paper[0] : 1440, sh = b.paper ? b.paper[1] : 900, a = V.w / V.h, full = Math.min(sw, sh * a)
+    if (b.paper) return { sw: sw, sh: sh, full: [sw / 2, Math.min(sh, sw / a) / 2, sw], near: [sw / 2, lerp(Math.min(sh, sw / a) / 2, Math.max(sh, sw / a) - sw / a / 2, b.to), sw] }
+    var w = Math.min(full, wide ? clamp(V.w * 1.04, 860, 1160) : b.wide || 500), c = b.see || (b.at ? [b.at[0] + b.at[2] / 2, b.at[1] + b.at[3] / 2] : [720, 300])
+    function fit(c, w) { var h = w / a; return [clamp(c[0], w / 2, sw - w / 2), clamp(c[1], h / 2, sh - h / 2), w] }
+    if (b.at && b.at[2] < w) { var m = 26, h = w / a; c = [clamp(c[0], b.at[0] + b.at[2] + m - w / 2, b.at[0] - m + w / 2), clamp(c[1], b.at[1] + b.at[3] + m - h / 2, b.at[1] - m + h / 2)] }
+    return { sw: sw, sh: sh, full: fit(c, full), near: fit(c, w) }
+  }
+  var view = null, from = null, shown = []
+  function enter() {
+    var b = list[at]; near(4); tidy(); el.dataset.beat = b.k; el.classList.toggle('dm-one', !!mode)
+    if (b.k === 'go') { card.firstChild.textContent = NAME[b.who] + (mode ? '' : ', ' + (b.s + 1) + ' of ' + MS.job.length); card.lastChild.textContent = MS.job[b.s].title }
+    if (b.k !== 'over' && b.k !== 'end') { work.querySelector('.dm-head span').textContent = NAME[b.who]; work.querySelector('.dm-head h2').textContent = MS.job[b.s].title; work.style.setProperty('--who', 'var(--c-' + b.who + ')'); card.style.setProperty('--who', 'var(--c-' + b.who + ')') }
+    if (b.k === 'step') { say.textContent = b.say; num.textContent = (b.i + 1) + ' of ' + b.n; scr.setAttribute('aria-label', 'Screen from Standard by MetraSlate, sample data: ' + b.say); from = was && was.k === 'step' && !b.whole && !b.paper && !was.paper && was.s === b.s && view ? view.slice() : null }
+    if (b.k === 'over') $$('[data-who]').forEach(function (e) { e.classList.toggle('done', !!seen[e.dataset.who]) })
+    MS.job.forEach(function (s, n) { var on = b.s === n; if (on) parts.children[n].setAttribute('aria-current', 'step'); else parts.children[n].removeAttribute('aria-current') })
+    poseTo(b)
+  }
+  function screens(b) {
+    var L = look(b), s = shot(b), p0 = b.whole ? .75 : 0, q = seg(t, p0, p0 + (b.paper ? b.len - 1.2 : .7)), a = from || L.full, c = from && !b.whole ? from : b.whole || b.paper ? L.full : L.near
+    if (!b.whole && !b.paper && !from) c = L.near; if (b.paper) q = seg(t, .9, b.len - .5)
+    view = [lerp(c[0], L.near[0], q), lerp(c[1], L.near[1], q), Math.exp(lerp(Math.log(c[2]), Math.log(L.near[2]), q))]
+    var k = V.w / view[2], x = V.w / 2 - view[0] * k, y = V.h / 2 - view[1] * k; pan.style.width = L.sw + 'px'; pan.style.height = L.sh + 'px'; pan.style.transform = 'translate(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px) scale(' + k.toFixed(5) + ')'
+    // the last picture stays underneath while this one comes in
+    var n = list[at + 1], typed = b.val && n && n.k === 'step' && shot(n).ok ? n : null, want = [], old = was && was.k === 'step' && was.s === b.s && !!was.paper === !!b.paper && t < .3 ? shot(was) : null
+    if (old && old !== s) want.push([old.im, 1, '']); want.push([s.im, old && old !== s ? seg(t, 0, .24) : 1, '']); if (typed) { var z = seg(t, b.len - 1.15, b.len - .45), r = b.at, pc = function (v, of) { return (v / of * 100).toFixed(3) + '%' }; if (z > 0) want.push([shot(n).im, 1, 'inset(' + pc(r[1] - 2, 900) + ' ' + pc(1440 - r[0] - (r[2] + 2) * z, 1440) + ' ' + pc(900 - r[1] - r[3] - 2, 900) + ' ' + pc(r[0] - 2, 1440) + ')']) }
+    shown.forEach(function (im) { if (!want.some(function (w) { return w[0] === im })) im.remove() })
+    want.forEach(function (w, i) { var im = w[0]; if (im.parentNode !== pan || pan.children[i] !== im) pan.insertBefore(im, pan.children[i] || null); im.style.opacity = w[1]; im.style.clipPath = w[2] }); shown = want.map(function (w) { return w[0] })
+    // the control being used
+    var o = b.at ? seg(t, p0 + .45, p0 + .8) * (1 - seg(t, b.len - .12, b.len)) : 0, press = b.val ? 0 : seg(t, b.len - .55, b.len - .35) * (1 - seg(t, b.len - .3, b.len - .12)); ring.style.opacity = dot.style.opacity = o
+    if (o) { var m = 5, bx = Math.max(2, x + b.at[0] * k - m), by = y + b.at[1] * k - m, bw = Math.min(V.w - 2 - bx, x + (b.at[0] + b.at[2]) * k + m - bx), bh = b.at[3] * k + 2 * m; ring.style.width = bw + 'px'; ring.style.height = bh + 'px'; ring.style.transform = 'translate(' + bx.toFixed(1) + 'px,' + by.toFixed(1) + 'px) scale(' + (1 - .05 * press).toFixed(3) + ')'; ring.at = [bx, by, bw, bh]
+      var dx = Math.min(V.w - 16, bx + Math.min(bw - 4, 190)), dy = Math.min(V.h - 16, by + bh - 1), far = 1 - seg(t, p0 + .5, b.len - .75); dot.style.transform = 'translate(' + (dx + far * 60).toFixed(1) + 'px,' + (dy + far * 74).toFixed(1) + 'px) scale(' + (1 - .4 * press).toFixed(3) + ')'; dot.style.opacity = b.val ? 0 : o * .95 } else ring.at = null
+  }
+
+  // ---- the room
+  var world = null, X = 0, Y = 0, cam = null, camA = null, camB = null, camT = 1, camLen = 1.6, box = null, boxA = null, open = 0
+  var POSE = {
+    over: { x: .35, y: -1.0, z: .7, fit: 7.300, tilt: 55, turn: 10, fov: 40 }, tall: { x: -.1, y: -1.1, z: .7, fit: 6.300, tilt: 50, turn: 8, fov: 40 },
+    customer: { x: -4.85, y: -5.35, z: 1.32, fit: 1.180, tilt: 70, turn: 24, fov: 36 }, service: { x: -4.4, y: -1.35, z: 1.45, fit: 1.150, tilt: 71, turn: -22, fov: 36 }, shipping: { x: 5.4, y: -.5, z: 1.25, fit: 1.450, tilt: 66, turn: -16, fov: 40 },
+    technician: { x: 1.35, y: 1.6, z: 1.55, fit: 1.150, tilt: 73, turn: -16, fov: 38 }, test: { x: -.62, y: 1.85, z: 1.68, fit: .9, tilt: 80, turn: -2, fov: 32 }, reviewer: { x: 1.5, y: -1.8, z: 1.5, fit: 1.150, tilt: 69, turn: 20, fov: 36 }, billing: { x: -1.6, y: -3.4, z: 1.45, fit: 1.150, tilt: 70, turn: 22, fov: 36 }
+  }
+  Object.keys(NAME).forEach(function (id) { POSE['to ' + id] = Object.assign({}, POSE[id], { fit: POSE[id].fit * 1.32 }) }); POSE['test wide'] = Object.assign({}, POSE.test, { x: -.5, fit: 1.14 })
+  function pose(b) {
+    if (b.k !== 'over' && b.k !== 'end') return POSE[b.psi ? (wide ? 'test wide' : 'test') : !wide && b.k === 'go' ? 'to ' + b.who : b.who]; if (wide) return POSE.over
+    var a = area(b), m = Math.min(a[2], a[3]); POSE.tall.fit = Math.max(8.5 * m / a[2], 4.6 * m / a[3]); return POSE.tall // everyone has to fit, whatever the shape of the window
+  }
+  function area(b) { // where in the window the subject sits
+    if (b.k === 'over' || b.k === 'end') return wide ? [W * .435, 72, W * .565 - 30, H - 72 - 60] : [0, 60, W, Math.max(150, lead(b) - 60)]
+    if (b.k === 'go') return wide ? [0, 72, W, H - 72 - 190] : [0, 60, W, H - 60 - 200]
+    return wide ? [24, 84, V.x - 48, H * .44] : [0, 58, W, V.y - 58 - 74]
+  }
+  function lead(b) { var c = b.k === 'end' ? $('.dm-end') : $('.dm-over'); return c.offsetTop }
+  function poseTo(b) { var p = pose(b); if (camB === p && boxA && box) { boxA = box.slice(); camA = Object.assign({}, cam); camT = 0; camLen = .9; return } camA = cam ? Object.assign({}, cam) : Object.assign({}, p); camB = p; camT = cam ? 0 : 1; camLen = b.k === 'go' ? 1.9 : b.k === 'step' ? 1.1 : 1.7; boxA = (box || area(b)).slice() }
+  function arc(a, b, h, t) { return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t) + 4 * h * t * (1 - t)] }
+  var SITE = [-3.95, -5.35, 1.66], BENCH = [.25, 1.85, 1.98], DOCK = [4.66, .2, 1.98], ASK = [-4.85, -5.05, 1.45], FRONT = [-4.85, -1.05, 1.9], turn3 = { q: null, v: [0, 0] }, looked = [0, 0]
+  function room(ms, dt) {
+    var b = list[at], g = b.k === 'go' ? t : 99, n = b.k === 'over' ? -1 : b.k === 'end' ? 10 : b.s, L = world.lab, p = { show: true }, s, e
+    camT = Math.min(1, camT + dt / camLen); e = seg(camT, 0, 1); var ar = area(b); cam = cam || {}; Object.keys(camB).forEach(function (k) { cam[k] = k === 'fit' ? Math.exp(lerp(Math.log(camA.fit), Math.log(camB.fit), e)) : lerp(camA[k], camB[k], e) }); var hop = Math.hypot(camA.x - camB.x, camA.y - camB.y); box = ar.map(function (v, i) { return lerp(boxA[i], v, e) }); world.box(box[0], box[1], box[2], box[3])
+    s = Object.assign({}, MS.REST, cam, { x: X + cam.x, y: Y + cam.y, fade: 7, idle: .35, dust: 1, ox: X, oy: Y }); s.fit *= 1 + Math.min(1.3, hop * .16) * Math.sin(Math.PI * camT) * (camT < 1 ? 1 : 0); s.turn += looked[0] + 1.6 * Math.sin(clock * .24); s.tilt = clamp(s.tilt + looked[1], 0, 86)
+    // where the gauge is, and what it reads: nothing but the pressure on the bench ever moves its needle
+    var G = SITE.concat(.34), up = 74, psi = 0, spin = 0
+    if (n < 4 || n > 8) G = SITE.concat(n > 9 || n === 9 && g > 1.6 || n < 4 ? .34 : 0)
+    if (n === 4) { e = seg(g, 2.0, 2.7); G = [4.66, .2, lerp(1.1, DOCK[2], e), .34 * e]; spin = 360 * e }
+    if (n === 5) { e = seg(g, .3, 1.7); G = arc(DOCK, BENCH, .45, e).concat(lerp(.34, .44, e)); spin = -360 * e }
+    if (n === 6 || n === 7) G = BENCH.concat(.44)
+    if (n === 8) { e = seg(g, .2, 1.5); G = arc(BENCH, [4.66, .2, 1.72], 1.3, e).concat(lerp(.44, .3, e)); if (b.i > 0) G[3] = .3 * (1 - seg(b.i === 3 ? t : 0, 0, .3)); if (b.i === 3) G[2] = lerp(1.72, 1.0, seg(t, 0, .35)) }
+    if (n === 5 && b.k === 'step') { var pv = list[at - 1], was5 = pv && pv.psi || 0; psi = lerp(was5, b.psi || 0, seg(t, .15, b.psi ? 1.25 : 1)); p.ref = lerp(pv && pv.ref || 0, b.ref || 0, seg(t, .1, b.ref ? 1.1 : 1)) } p.ref = p.ref || 0
+    s.gx = X + G[0]; s.gy = Y + G[1]; s.gz = G[2]; s.gs = G[3] < .02 ? 0 : G[3]; s.gtilt = lerp(up, s.tilt, .7); s.gturn = s.turn * .8 + spin; s.psi = psi; if (n >= 5 && n <= 7) { s.gtilt = 82; s.gturn = 0 }
+    // the room builds itself while the first words are read
+    built = Math.min(9, built + dt * (calm ? 99 : 2.1)); L.clock = Math.max(.01, built); FL.forEach(function (f) { world.put(f[0], .34 * (f[2] ? seg(built, 6.4, 7.4) : seg(built, .2 + f[1] * .62, .8 + f[1] * .62)), .034) })
+    // the request, the quote and the approval go between the two desks
+    if (b.k === 'go' && n >= 1 && n <= 3 && g > .5 && g < 1.7) { e = seg(g, .5, 1.7); p.hex = [(n === 2 ? arc(FRONT, ASK, .7, e) : arc(ASK, FRONT, .7, e)).concat(1)] } p.ding = (n === 1 || n === 3) && b.k === 'go' && g > 1.65 ? g - 1.65 : null
+    // the box: in through the door, opened, and later out again
+    if (n === 4 || n === 5 && g < 3) { p.box = { x: 4.66, y: n === 4 ? 7.2 - 7 * seg(g, .5, 1.7) : .2, z: .68, o: 1, open: n === 4 ? seg(g, 1.6, 2.1) : 1 }; p.door = n === 4 ? seg(g, .2, .7) * (1 - seg(g, 1.7, 2.3)) : 0 }
+    else if (n >= 5 && n <= 8) { var out = n === 8 && b.i === 3 ? t : 0; p.box = { x: 4.66, y: .2 + 7.6 * seg(out, .9, 2.2), z: .68, o: out > 2.15 ? 0 : 1, open: 1 - seg(out, .35, .75) }; p.door = seg(out, .6, 1.0) }
+    // the papers
+    var c = n < 6 ? [0, 0, 0, 0] : n > 6 || b.k !== 'step' ? (n > 6 ? [1, 1, 1, 1] : [1, 1, 0, 0]) : [1, 1, b.i >= 3 ? 1 : 0, b.i > 4 ? 1 : b.i === 4 ? seg(t, .3, .6) : 0]; L.cert(c[0], c[1], c[2], c[3]); if (n === 6 && b.i === 4) p.stamp = seg(t, 0, .3) * (1 - seg(t, .55, 1))
+    if (n === 6) p.cert = { x: 2.45, y: -1.95, z: 1.95, s: .95 * (b.k === 'go' ? seg(g, 1.2, 1.9) : 1) + .001, o: b.k === 'go' ? seg(g, 1.2, 1.7) : 1 }
+    if (n === 7) p.inv = { x: -.62, y: -3.35, z: 1.86, s: .85 * (b.i >= 4 ? 1 : 0) + .001, o: b.i >= 4 ? (b.i === 4 ? seg(t, 0, .4) : 1) : 0 }
+    if (n >= 9) { e = n > 9 ? 1 : seg(g, .5, 1.9); var a1 = arc([2.3, -1.9, 1.9], [-5.75, -4.95, 2.2], 1.6, e), a2 = arc([-.7, -3.3, 1.9], [-4.15, -4.95, 2.35], 1, e); p.cert = { x: a1[0], y: a1[1], z: a1[2], s: .72, o: n > 9 ? 0 : 1 }; p.inv = { x: a2[0], y: a2[1], z: a2[2], s: .72, o: n > 9 ? 0 : 1 } }
+    L.crowd({ on: b.who }); L.pose(p); world.s = s; world.labels = []; world.burst(X + 2.2, Y - 1.8, 1.2, n === 6 && b.i === 4 ? clamp((t - .35) / 1.2, 0, 1) : 0, .6); world.hand = turn3.q; world.flush(); if (!MS.demo.dry) world.draw(ms)
+    // names over their heads, where there is room for them
+    var tag = b.k === 'over' && wide ? seg(built, 7.4, 8.6) : 0; Object.keys(tags).forEach(function (id) { var c = MS.crew[id], e = tags[id]; if (e.o !== tag) { e.o = tag; e.style.opacity = tag; e.style.visibility = tag > .02 ? 'visible' : 'hidden' } if (tag > 0) { var q = world.where(X + c.x, Y + c.y, 2.32); e.style.transform = 'translate(' + q.x.toFixed(1) + 'px,' + q.y.toFixed(1) + 'px) translate(-50%,-50%)' } })
+  }
+  var FL = []
+  // ---- one frame
+  var OP = {}; function fade(e, o) { if (e.o === o) return; e.o = o; e.style.opacity = o.toFixed(3); e.style.visibility = o > .01 ? 'visible' : 'hidden' }
+  var ovr = $('.dm-over'), end = $('.dm-end')
+  function tick(dt, ms) {
+    clock += dt; var b = list[at], wait = b.k === 'step' && !shot(b).ok, nx = list[at + 1]
+    if (!wait && (!paused || b.k === 'over' || t < (b.k === 'step' ? b.len - .8 : b.len ? b.len - .35 : 9))) t += dt
+    if (!paused && b.len && t >= b.len && !(nx && nx.k === 'step' && !shot(nx).ok)) { finish2(b); b = list[at] }
+    if (b.k === 'over' && !calm && !paused && auto && t > 13 && !Object.keys(seen).length) { play(); b = list[at] }
+    var tgt = b.k === 'step' ? 1 : 0; open = calm ? tgt : clamp(open + (tgt ? 1 : -1) * dt / .55, 0, 1)
+    fade(ovr, b.k === 'over' ? seg(t, .1, .6) : Math.max(0, (ovr.o || 0) - dt * 4)); fade(end, b.k === 'end' ? seg(t, .5, 1.1) : Math.max(0, (end.o || 0) - dt * 4)); fade(card, b.k === 'go' ? seg(t, .25, .6) * (calm ? 1 : 1 - seg(t, b.len - .3, b.len)) : 0); var o = seg(open, 0, 1); fade(work, o); if (o > 0) { scr.style.transform = o === 1 ? '' : 'translateY(' + ((1 - o) * 46).toFixed(1) + 'px) scale(' + lerp(.86, 1, o).toFixed(4) + ')' }
+    if (b.k === 'step') screens(b)
+    parts.childNodes.forEach(function (e, n) { var f = mode ? (b.s === n ? prog(b) : 0) : b.k === 'end' || b.s > n ? 1 : b.s === n ? prog(b) : 0; f = Math.round(f * 100) / 100; if (e.v !== f) { e.v = f; e.f.style.transform = 'scaleX(' + f + ')' } })
+    if (world) room(ms, dt)
+  }
+  function prog(b) { return b.k === 'step' ? (b.i + Math.min(1, t / b.len)) / b.n : 0 }
+  function finish2(b) { if (at === list.length - 1) { if (mode) over(); return } go(at + 1) }
+  var auto = true, last = 0, on = true, vis = true
+  function frame(ms) { if (!on) return; requestAnimationFrame(frame); var dt = Math.min(.08, (ms - last) / 1000); last = ms; if (!vis || MS.demo.manual || document.querySelector('dialog[open]')) return; spring(dt); tick(dt, ms) }
+  document.addEventListener('visibilitychange', function () { var w = on; on = !document.hidden; if (on && !w) { last = performance.now(); requestAnimationFrame(frame) } })
+  addEventListener('scroll', function () { vis = scrollY < el.offsetTop + el.offsetHeight * .92 }, { passive: true }); addEventListener('resize', measure)
+
+  // ---- touch. On a screen: the ringed control goes on, anywhere else opens the screen full size, sideways goes on or back. In the room: turn the gauge, look round, tap a person.
+  var P = null
+  function onGauge(x, y) { if (!world || !world.g.visible) return false; var g = world.g.position, s = world.s, c = world.where(g.x, g.y, g.z), r = c.px * s.gs * 1.2; return r > 20 && Math.hypot(x - c.x, y - c.y) < Math.max(34, r) }
+  function rotate(dx, dy) { var T = THREE, m = world.cam.matrixWorld.elements, q = turn3.a || (turn3.a = new T.Quaternion), u = turn3.u || (turn3.u = new T.Vector3); turn3.q = turn3.q || new T.Quaternion; turn3.q.premultiply(q.setFromAxisAngle(u.set(m[4], m[5], m[6]), dx * .0095)); turn3.q.premultiply(q.setFromAxisAngle(u.set(m[0], m[1], m[2]), dy * .0095)) }
+  function spring(dt) { if (P || !world) return; var k = Math.exp(-dt * 1.6); if (clock > (turn3.t || 0) + 2) { looked = looked.map(function (v) { return Math.abs(v) < .02 ? 0 : v * k }); if (turn3.q) { turn3.q.slerp(turn3.i || (turn3.i = new THREE.Quaternion), 1 - Math.exp(-dt * 3)); if (Math.abs(turn3.q.w) > .99999) turn3.q = null } } }
+  el.addEventListener('pointerdown', function (e) { if (e.button > 0 || e.target.closest('button,a')) return; var r = el.getBoundingClientRect(); P = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, t: e.timeStamp, scr: !!e.target.closest('.dm-work') && !!e.target.closest('.dm-scr'), g: onGauge(e.clientX - r.left, e.clientY - r.top) } })
+  addEventListener('pointermove', function (e) { if (!P || e.pointerId !== P.id) return; var X0 = e.clientX - P.x0, Y0 = e.clientY - P.y0; if (!P.way && Math.hypot(X0, Y0) > 8) P.way = P.scr ? 'swipe' : P.g ? 'gauge' : 'look'; var dx = e.clientX - P.x, dy = e.clientY - P.y; P.x = e.clientX; P.y = e.clientY; if (P.way === 'gauge') rotate(dx, dy); if (P.way === 'look' && world) looked = [clamp(looked[0] - dx * .16, -48, 48), clamp(looked[1] - dy * .1, -24, 16)]; turn3.t = clock })
+  function up(e) {
+    if (!P || e.pointerId !== P.id) return; var p = P; P = null; if (e.type === 'pointercancel') return; var dx = e.clientX - p.x0; if (p.way === 'swipe') { if (Math.abs(dx) > 40) step(dx < 0 ? 1 : -1); return } if (p.way) return
+    var b = list[at]; if (p.scr && b.k === 'step') { var r = scr.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, a = ring.at; if (a && x > a[0] - 12 && x < a[0] + a[2] + 12 && y > a[1] - 14 && y < a[1] + a[3] + 14) { go(at + 1 < list.length ? at + 1 : at); return } if (window.MSFX && MSFX.zoom) MSFX.zoom({ src: src(b), w: b.paper ? b.paper[0] : 1440, h: b.paper ? b.paper[1] : 900, alt: b.say, cap: b.say + (/[.]$/.test(b.say) ? '' : '.') + ' Sample data.' }); return }
+    if (world && world.lab.tap(e.clientX, e.clientY)) { var h = world.lab.last; if (h.indexOf('person:') === 0 && (b.k === 'over' || b.k === 'end')) play(h.slice(7)); auto = false }
+  }
+  addEventListener('pointerup', up); addEventListener('pointercancel', up); el.addEventListener('dragstart', function (e) { e.preventDefault() })
+  addEventListener('keydown', function (e) { if (scrollY > 40 || e.altKey || e.ctrlKey || e.metaKey || (e.target.closest && e.target.closest('input,textarea,select,dialog'))) return; if (e.key === 'ArrowRight') step(1); else if (e.key === 'ArrowLeft') step(-1); else if (e.key === 'Escape' && !document.querySelector('dialog[open]')) over(); else if (e.key === ' ' && !(e.target.closest && e.target.closest('button,a'))) bp.click(); else return; e.preventDefault() })
+  addEventListener('scroll', function () { auto = false }, { once: true, passive: true })
+
+  // ---- start
+  function start() {
+    MS.base = here; var canvas = document.createElement('canvas'); canvas.className = 'dm-world'; canvas.setAttribute('aria-hidden', 'true'); el.insertBefore(canvas, el.firstChild); MS.Lab.rows = [[60, 58, 60, 62], [150, 148, 151, 152], [240, 238, 241, 242], [300, 298, 301, 302]]
+    Promise.all([document.fonts.load('58px ArchExpS', '0123'), document.fonts.load('600 48px Arch', 'psi')]).then(function () {
+      try { world = new MS.World(canvas, { light: light() }) } catch (e) { world = null; root.classList.add('dmflat'); return begin() }
+      MS.setStage(world); MS.world = world; X = MS.places.L[0]; Y = MS.places.L[1]; FL = world.lab.floor.slice(); var have = {}; FL.forEach(function (f) { have[f[0]] = 1 }); for (var i = 0; i < 10242; i++) { var x = world.flat[2 * i] - X, y = world.flat[2 * i + 1] - Y; if (!have[i] && (Math.hypot(x + 1.6, y + 3.7) < 2.0 || Math.hypot(x - 6.3, y + 1.7) < 1.7)) FL.push([i, 0, 1]) }
+      measure()
+      // every part of the job is drawn once before anything shows, so nothing is being prepared while the camera moves
+      var todo = ALL.filter(function (b) { return b.k !== 'step' || b.psi || b.id === 'g5' || b.id === 'h5' }), done = function () { list = ALL; at = 0; t = 0; was = null; built = 0; world.last = 0; begin(); canvas.style.opacity = 1 }, warm = function () { var b = todo.shift(); if (!b) return done(); at = ALL.indexOf(b); t = 1.5; built = 9; cam = box = boxA = null; enter(); room(performance.now(), 0); requestAnimationFrame(warm) }
+      world.r.compileAsync(world.scene, world.cam).then(warm, warm)
+    })
+  }
+  function begin() { measure(); boxA = null; box = null; cam = null; enter(); var h = location.hash.slice(1); if (NAME[h]) play(h); ready = true; MS.demo.ready = true; requestAnimationFrame(function (ms) { last = ms; frame(ms) }) }
+  new MutationObserver(function () { if (world) world.theme(light()); shown.forEach(function (i) { i.remove() }); shown = []; near(4) }).observe(root, { attributes: true, attributeFilter: ['data-theme'] })
+  MS.demo = { play: play, step: step, over: over, go: function (id, s) { for (var i = 0; i < ALL.length; i++) if (ALL[i].id === id) { list = ALL.slice(1); mode = null; was = ALL[i - 1]; at = i - 1; t = s || 0; enter(); open = 1; camT = 1; return } }, seek: function (n, s) { list = ALL; was = null; at = n; t = s || 0; enter(); camT = 1 }, tick: function (dt, ms) { spring(dt); tick(dt, ms) }, state: function () { var b = list[at]; return { at: at, n: list.length, k: b.k, id: b.id, s: b.s, i: b.i, t: t, mode: mode, paused: paused } }, pause: setPause, beats: ALL, built: function (v) { built = v } }
+  measure(); if (!gl) return begin()
+  var files = ['vendor/three.min.js', 'scene/cells.js', 'scene/us.js', 'scene/scroll.js', 'scene/world.js', 'scene/lab.js', 'scene/crew.js', 'scene/stories.js']
+  function load(i) { if (i === files.length) return start(); var s = document.createElement('script'); s.src = here + files[i] + v; s.onload = function () { load(i + 1) }; s.onerror = function () { root.classList.add('dmflat'); begin() }; document.head.appendChild(s) }
+  if (document.readyState === 'complete') load(0); else addEventListener('load', function () { load(0) })
+})()
