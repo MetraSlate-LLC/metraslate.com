@@ -20,7 +20,7 @@
   var steps = jr.dataset.journey === 'step', beats = []
   var pins = $('.jpin', jr).map(function (el, i) {
     var ti = el.classList.contains('jprod') && el.querySelector('.jtitle'), p = { el: el, title: ti ? +ti.dataset.out : 0, story: el.dataset.story, from: +el.dataset.from, to: +el.dataset.to, copy: el.querySelector('.jcopy') }, bs = $('.beat', el)
-    p.beats = bs.map(function (b, k) { var o = { e: b, pin: i, a: k ? +b.dataset.in : p.from, b: k < bs.length - 1 ? +b.dataset.out : p.to, first: !k, last: k === bs.length - 1, hint: b.dataset.hint, read: clamp(1.3 + b.textContent.trim().split(/\s+/).length * .25, 2.8, 6.4) }; beats.push(o); return o }); return p
+    p.beats = bs.map(function (b, k) { var o = { e: b, pin: i, a: k ? +b.dataset.in : p.from, b: k < bs.length - 1 ? +b.dataset.out : p.to, first: !k, last: k === bs.length - 1, hint: b.dataset.hint, read: +b.dataset.read || clamp(1.3 + b.textContent.trim().split(/\s+/).length * .25, 2.8, 6.4) }; beats.push(o); return o }); return p
   })
   // ---- the clock. at = the step being shown, t = second of its scene, go = a move to another step that is under way
   var at = 0, t = pins[0].from, been = 0, go = null, next = 0, paused = false, wait = 0, now = 0, world = null, ready = false, on = true, seen = true, W = 0, H = 0, vh = 1, pinBox, hint, bar = {}
@@ -39,7 +39,7 @@
       go.q = Math.min(1, go.q + dt / go.dur); if (!go.cross) t = lerp(go.t0, go.t1, go.q * go.q * (3 - 2 * go.q))
       if (go.q === 1) { at = go.n; t = beats[at].a; been = 0; go = null; if (next) { var d = next; next = 0; step(d) } mark() } return
     }
-    var b = beats[at], hold = paused || !ready || touch.id != null || now < wait || (document.activeElement && document.activeElement !== document.body && jr.contains(document.activeElement) && document.activeElement.matches(':focus-visible'))
+    var b = beats[at], hold = paused || !ready || document.querySelector('dialog[open]') || touch.id != null || now < wait || (document.activeElement && document.activeElement !== document.body && jr.contains(document.activeElement) && document.activeElement.matches(':focus-visible'))
     been += dt; if (t < b.a) { t = Math.min(b.a, t + dt); been = 0; return }
     if (hold && !(at && t < b.b - .4 && !paused && ready)) return // a held scene still reaches its picture, then waits
     t = Math.min(b.b, t + dt * clamp((b.b - b.a) / b.read, .45, 1)); if (hold || t < b.b || been < b.read || at === beats.length - 1) return

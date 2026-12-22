@@ -26,13 +26,15 @@
     try { if (sessionStorage.getItem('ms-warp') === '1' && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('warp-in') } catch (e) {}
   })();
 </script>
-<link href="site.css?v=b24828c1e4" rel="stylesheet"/>
-<link href="scene/journey.css?v=14b4cbb83c" rel="stylesheet"/>
+<link href="site.css?v=5bd772b2a7" rel="stylesheet"/>
+<link href="scene/journey.css?v=c2a91b3ab9" rel="stylesheet"/>
 <script defer="" src="beacon.js?v=df6c41348d"></script>
 <script defer="" src="site.js?v=8550d2adcf"></script>
-<script defer="" src="ml-map.js?v=f5f05c2084"></script>
+<script defer="" src="add-lab.js?v=0a5e6f41c9"></script>
+<script defer="" src="ml-levels.js?v=5161e34c41"></script>
+<script defer="" src="ml-map.js?v=6ede1756c1"></script>
 <script defer="" src="fx.js?v=c4a09fc7b3"></script>
-<script defer="" src="scene/journey.js?v=95e545e636"></script>
+<script defer="" src="scene/journey.js?v=8e1a061f88"></script>
 </head>
 <body>
 <div aria-hidden="true" class="hc-bg"></div>
@@ -60,11 +62,25 @@
 <main class="pg pg-metrologistics rd open" id="main">
 <div class="jr" data-journey="play">
 <section class="jpin jprod" data-from="6.8" data-story="metrologistics" data-to="20.4" id="j-metrologistics" style="--len:2.9"><div class="jstage"><div class="jstill"><img alt="A honeycomb map of the United States with the cities that have accredited calibration labs lit up" class="only-dark" decoding="async" height="600" loading="lazy" src="scene/stills/metrologistics-dark.webp" width="900"/><img alt="A honeycomb map of the United States with the cities that have accredited calibration labs lit up" class="only-light" decoding="async" height="600" loading="lazy" src="scene/stills/metrologistics-light.webp" width="900"/></div><div class="jcopy">
-<div data-hint="Tap a city" class="beat jtitle" data-out="9.4"><span class="jdev">In development</span><span class="logo-asset logo-ml section-logo"><img alt="" class="hexmark only-dark" height="300" src="brand/metrologistics-mark.svg" width="300"/><img alt="" class="hexmark only-light" height="300" src="brand/metrologistics-mark-light.svg" width="300"/><span class="asset-word">METROLOGISTICS<small>BY METRASLATE</small></span></span><h2>Find a lab for anything <em>you need calibrated.</em></h2><p class="sub">List what needs calibrating. See every lab that can do it, ranked by how well they have actually performed.</p><div class="cta-row"><a class="btn btn-primary btn-lg" data-product="Metrologistics" href="#waitlist">Join the waitlist <span aria-hidden="true" class="arr">↗</span></a><a class="btn btn-ghost btn-lg" href="#more">See what it does</a></div></div>
-<div class="beat" data-in="9.9" data-out="16.2"><h2>It will check every point against what each lab is accredited for</h2><p>Labs that can’t do the job drop out, and the ones that can stay lit.</p><p class="jnote">800 labs from the A2LA and NVLAP public directories, read December 10, 2026.</p></div>
-<div class="beat" data-in="16.8"><h2>Then you will pick the lab</h2><p>You ask it for a quote and send the instrument.</p></div>
+<div data-hint="Tap a city" class="beat jtitle" data-out="7.5"><span class="jdev">In development</span><span class="logo-asset logo-ml section-logo"><img alt="" class="hexmark only-dark" height="300" src="brand/metrologistics-mark.svg" width="300"/><img alt="" class="hexmark only-light" height="300" src="brand/metrologistics-mark-light.svg" width="300"/><span class="asset-word">METROLOGISTICS<small>BY METRASLATE</small></span></span><h2>Find a lab for anything <em>you need calibrated.</em></h2><p class="sub">List what needs calibrating. You will see the labs that can do it, ranked by how well they have actually performed.</p><div class="cta-row"><a class="btn btn-primary btn-lg" data-product="Metrologistics" href="#waitlist">Join the waitlist <span aria-hidden="true" class="arr">↗</span></a><a class="btn btn-ghost btn-lg" href="#more">See what it does</a></div></div>
+<div class="beat" data-in="7.8" data-read="11" data-out="9.4"><span class="jdev">In development</span><h2>Every accredited calibration lab is welcome here</h2><p>We need approval from the accreditation bodies before we can add them all ourselves, and we are asking for it now. If your lab is missing, add it.</p><button class="btn btn-primary btn-lg" data-add-lab="" type="button">Add your lab</button></div>
+<div class="beat" data-in="9.9" data-out="13"><h2>It will check every point against what each lab is accredited for</h2><p>Labs that can’t do the job drop out, and the ones that can stay lit.</p></div>
+<div class="beat" data-in="13.4" data-read="9" data-out="16.2"><h2>Labs on Standard by MetraSlate will show what else they can do</h2><p>A sample search: one point at 7,500 psi, outside both labs’ scopes.</p><ul class="jmatch"><li><b>Not on Standard by MetraSlate</b><span>Scope stops at 5,000 psi</span><em>No match</em></li><li class="on"><b>On Standard by MetraSlate</b><span>Its standards reach 10,000 psi</span><em>Not accredited, supported by the lab’s standards</em></li></ul></div>
+<div class="beat" data-in="16.8"><h2>Then you will pick the lab</h2><p>You will ask it for a quote and send the instrument.</p></div>
 </div></div></section>
 </div>
+<section class="section mt" id="levels"><div class="wrap">
+<div class="mt-top"><span class="jdev">In development</span><h2>What Metrologistics by MetraSlate will do for you</h2></div>
+<div class="mt-block" id="match"><h3>If your lab is on Standard by MetraSlate, its standards count too</h3><p class="sub">The software will know which standards the lab has on hand and in calibration, so it can show work its scope doesn’t cover. That work is not accredited, and it will always be marked.</p>
+<div class="mt-bar"><p><small>Sample search</small><b>Pressure gauge, one point at 7,500 psi</b></p><div class="mt-seg"><small id="mt-who">You are</small><div aria-labelledby="mt-who" class="mla-seg" role="group"><button aria-pressed="true" class="on" data-who="free" type="button">Searching free</button><button aria-pressed="false" data-who="paid" type="button">On Asset or Standard</button></div></div><div class="mt-seg"><small id="mt-show">Show</small><div aria-labelledby="mt-show" class="mla-seg" role="group"><button aria-pressed="true" class="on" data-show="all" type="button">All matches</button><button aria-pressed="false" data-show="accredited" type="button">Accredited only</button></div></div></div>
+<ul class="mt-labs"><li class="none"><div class="mt-h"><b>Sample Lab A</b><small>Not on Standard by MetraSlate</small></div><p><span>Scope</span>Up to 5,000 psi</p><em class="mt-tag no">No match</em></li><li class="std"><div class="mt-h"><b>Sample Lab B</b><small>On Standard by MetraSlate, in the program</small></div><p><span>Scope</span>Up to 5,000 psi</p><p><span>Standard on hand</span>Deadweight tester, up to 10,000 psi, in calibration</p><em class="mt-tag warn">Not accredited, supported by the lab’s standards</em><div class="mt-free"><button class="btn btn-primary" data-ask="" type="button">Request a quote</button></div><div class="mt-paid"><button class="btn btn-primary" data-bid="" type="button">Add to your bid</button></div></li><li class="acc"><div class="mt-h"><b>Sample Lab C</b><small>Not on Standard by MetraSlate</small></div><p><span>Scope</span>Up to 10,000 psi</p><em class="mt-tag yes">Accredited, within scope</em><div class="mt-free"><p class="mt-how">Not in the program, so it can’t take requests from a free search.</p></div><div class="mt-paid"><button class="btn btn-primary" data-bid="" type="button">Add to your bid</button></div></li></ul>
+<div aria-live="polite" class="mt-bid"><span class="mt-free mt-mail">Requests from a free search go by email, to labs in the program.</span><span class="mt-paid mt-list"><b>Your bid</b><span class="mt-empty">You can add any lab, and follow every request here.</span></span></div>
+<p class="mt-note">Sample labs and sample data. Nothing is sent.</p></div>
+<div class="mt-block" id="suggested"><h3>If you use Asset by MetraSlate, labs will be suggested for what is coming due</h3><p class="sub">You set your preferences once. You still choose the lab every time.</p>
+<div class="mt-prefs"><small>Your preferences</small><span>Accredited only</span><span>Within 300 miles</span><span>Back in 7 days</span></div>
+<ul class="mt-due"><li><div class="mt-h"><b>Pressure gauge, 300 psi</b><small>Due in 12 days</small></div><label><span class="mt-sug">Suggested lab</span><select aria-label="Lab for Pressure gauge, 300 psi"><option>Sample Lab C</option><option>Sample Lab D</option></select></label><em class="mt-tag yes">Accredited, within scope</em><button class="btn btn-ghost" data-pick="" type="button">Choose this lab</button></li><li><div class="mt-h"><b>Torque wrench, 100 ft·lbf</b><small>Due in 19 days</small></div><label><span class="mt-sug">Suggested lab</span><select aria-label="Lab for Torque wrench, 100 ft·lbf"><option>Sample Lab D</option><option>Sample Lab B</option></select></label><em class="mt-tag yes">Accredited, within scope</em><button class="btn btn-ghost" data-pick="" type="button">Choose this lab</button></li><li><div class="mt-h"><b>Multimeter</b><small>Due in 26 days</small></div><label><span class="mt-sug">Suggested lab</span><select aria-label="Lab for Multimeter"><option>Sample Lab B</option><option>Sample Lab C</option></select></label><em class="mt-tag yes">Accredited, within scope</em><button class="btn btn-ghost" data-pick="" type="button">Choose this lab</button></li></ul>
+<p class="mt-note">Sample labs and sample data.</p></div>
+</div></section>
 <section class="section ml" id="metrologistics">
 <div class="wrap"><div class="ph ph-one"><div class="ph-vis"><figure aria-label="The search in Metrologistics by MetraSlate: location, coverage, every search parameter, a live map of accredited labs and the ranked results." class="mla ph-main">
 <div class="mla-top">
@@ -72,6 +88,7 @@
 <div aria-label="Coverage" class="mla-seg" role="group"><button data-cov="0" type="button">Nationwide</button><button aria-pressed="true" class="on" data-cov="300" type="button">Regional · 300 mi</button><button data-cov="50" type="button">Immediate · 50 mi</button></div>
 <span aria-live="polite" class="mla-count mono">Accredited labs within 300 mi</span>
 </div>
+<div class="mla-fair"><p><b>Every accredited calibration lab is welcome here.</b> We need approval from the accreditation bodies before we can add them all ourselves, and we are asking for it now. If your lab is missing, add it.</p><button class="btn btn-primary" data-add-lab="" type="button">Add your lab</button></div>
 <div class="mla-body">
 <div class="mla-filters">
 <p class="ml-h mono">Search by</p>
@@ -89,7 +106,7 @@
 </div>
 </div>
 </div>
-<figcaption>Map: accredited labs from the A2LA and NVLAP public directories, read December 10, 2026, shown at their city. Tap a lab for its scope. Search and rankings are demo data.</figcaption>
+<figcaption>In development. Labs are shown at their city, as listed on December 10, 2026. Tap a lab for its scope. Search and rankings are demo data.</figcaption>
 </figure></div></div>
 <div class="ph-more">
 <p class="sub">Each item is matched to labs accredited to calibrate it. Labs on Standard by MetraSlate also show what they can take on right now.</p>
