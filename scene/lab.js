@@ -55,7 +55,7 @@
     // the review desk with the seal press
     x = 1.75; y = -1.55; a(box(2.3, 1.05, .09, .06), 'wood', x, y, .82, 6.0, .8);[[-1, -.38], [1, -.38], [-1, .38], [1, .38]].forEach(function (c) { a(box(.1, .1, .82, .02), 'steel', x + c[0], y + c[1], 0, 6.15, 0) }); a(box(.5, .62, .1, .04), 'body', x + .78, y + .05, .91, 6.3); a(box(.16, .16, .85, .04), 'steel', x + .78, y + .3, 1.0, 6.4, 0)
     // the shipping dock: rollers from the door to the front
-    x = 4.66; for (i = 0; i < 2; i++) { a(box(.09, 5.6, .16, .03), 'steel', x + (i ? .72 : -.72), 1.25, .5, 5.6, .8); for (j = 0; j < 4; j++) a(box(.09, .09, .5, .02), 'steel', x + (i ? .72 : -.72), -1.2 + j * 1.65, 0, 5.7, 0) } for (i = 0; i < 24; i++) a(cyl(.065, .065, 1.36, 14), i % 6 === 5 ? 'glow' : 'steel', x - .68, -1.42 + i * .232, .6, 5.75 + i * .025, .5, [0, PI / 2, 0], 1)
+    x = 4.66; for (i = 0; i < 2; i++) { a(box(.09, 5.6, .16, .03), 'steel', x + (i ? .72 : -.72), 1.25, .5, 5.6, .8); for (j = 0; j < 4; j++) a(box(.09, .09, .5, .02), 'steel', x + (i ? .72 : -.72), -1.2 + j * 1.65, 0, 5.7, 0); a(box(.09, 4.2, .16, .03), 'steel', x + (i ? .72 : -.72), 6.15, .5, 6.1, .8); a(box(.09, .09, .5, .02), 'steel', x + (i ? .72 : -.72), 7.9, 0, 6.2, 0) } for (i = 0; i < 42; i++) a(cyl(.065, .065, 1.36, 14), i % 6 === 5 ? 'glow' : 'steel', x - .68, -1.42 + i * .232, .6, 5.75 + i * .025, .5, [0, PI / 2, 0], 1)
     a(box(.8, .7, .62, .03), 'card', 6.3, .9, 0, 6.5); a(box(.62, .6, .5, .03), 'card', 6.25, .92, .62, 6.7); a(box(.7, .8, .8, .03), 'card', 6.4, -.1, 0, 6.6)
     // the customer's own site, a little way off
     x = -4.6; y = -5.3; a(box(2.0, .9, .08, .05), 'wood', x, y, .78, 7.2, .8);[[-.85, -.3], [.85, -.3], [-.85, .3], [.85, .3]].forEach(function (c) { a(box(.08, .08, .78, .02), 'steel', x + c[0], y + c[1], 0, 7.3, 0) }); a(box(1.0, .66, .04, .04), 'steel', x - .25, y - .05, .86, 7.45, .4)
@@ -138,7 +138,7 @@
     c.fillStyle = '#ece7ff'; c.fillRect(36, 560, 648, 120); c.fillStyle = '#17121f'; c.font = '40px ArchExpS,sans-serif'; c.fillText('Total', 60, 634); c.fillStyle = '#6e52e6'; c.beginPath(); c.roundRect(470, 600, 190, 40, 20); c.fill(); this.it.needsUpdate = true
   }
   P.cert = function (a, b, c, d) { var s = [a, b, c, d].map(function (v) { return Math.round(v * 24) / 24 }); if (String(s) !== String(this.certState)) { this.certState = s; this.sheetArt(this.w.light); if (!this.inked) { this.inked = 1; this.invoiceArt() } } }
-  P.number = function (v) { var t = v.toFixed(1), c; if (t === this.shown) return; this.shown = t; c = this.dc.getContext('2d'); c.fillStyle = '#07060c'; c.fillRect(0, 0, 512, 256); c.fillStyle = '#cdbfff'; c.textAlign = 'right'; c.font = '150px ArchExpS,sans-serif'; c.fillText(t, 400, 178); c.font = '600 44px Arch,sans-serif'; c.fillText('psi', 490, 178); this.dt.needsUpdate = true }
+  P.number = function (v) { var t = v.toFixed(1), c; if (t === this.shown) return; this.shown = t; c = this.dc.getContext('2d'); c.fillStyle = '#07060c'; c.fillRect(0, 0, 512, 256); c.fillStyle = '#cdbfff'; c.textAlign = 'right'; c.font = '112px ArchExpS,sans-serif'; c.fillText(t, 396, 166); c.font = '600 44px Arch,sans-serif'; c.fillText('psi', 490, 166); this.dt.needsUpdate = true }
   // ---- touch
   P.tap = function (cx, cy) {
     if (!this.g.visible || this.clock < 7) return false; var T = THREE, r = this.ray || (this.ray = new T.Raycaster), w = this.w, rc = w.el.getBoundingClientRect(), o = this.g.position, best = null, bd = 1e9, me = this
