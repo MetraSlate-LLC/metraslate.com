@@ -73,12 +73,12 @@
     if (b.at && b.at[2] < w) { var m = 26, h = w / a; c = [clamp(c[0], b.at[0] + b.at[2] + m - w / 2, b.at[0] - m + w / 2), clamp(c[1], b.at[1] + b.at[3] + m - h / 2, b.at[1] - m + h / 2)] }
     return { sw: sw, sh: sh, full: fit(c, full), near: fit(c, w) }
   }
-  var view = null, from = null, shown = []
+  var view = null, from = null, shown = [], place = null, held = null
   function enter() {
     var b = list[at]; near(4); if (b.val) shot(ALL[b.i0 + 1]); tidy(); el.dataset.beat = b.k; el.classList.toggle('dm-one', !!mode)
     if (b.k === 'go') { card.firstChild.textContent = NAME[b.who] + (mode ? '' : ', ' + (b.s + 1) + ' of ' + MS.job.length); card.lastChild.textContent = MS.job[b.s].title }
     if (b.k !== 'over' && b.k !== 'end') { work.querySelector('.dm-head span').textContent = NAME[b.who]; work.querySelector('.dm-head h2').textContent = MS.job[b.s].title; work.style.setProperty('--who', 'var(--c-' + b.who + ')'); card.style.setProperty('--who', 'var(--c-' + b.who + ')') }
-    if (b.k === 'step') { say.textContent = b.say; num.textContent = (b.i + 1) + ' of ' + b.n; scr.setAttribute('aria-label', 'Screen from Standard by MetraSlate, sample data: ' + b.say); from = was && was.k === 'step' && !b.whole && !b.paper && !was.paper && was.s === b.s && view ? view.slice() : null }
+    if (b.k === 'step') { say.textContent = b.say; num.textContent = (b.i + 1) + ' of ' + b.n; scr.setAttribute('aria-label', 'Screen from Standard by MetraSlate, sample data: ' + b.say); from = was && was.k === 'step' && !b.whole && !b.paper && !was.paper && was.s === b.s && view ? view.slice() : null; held = from ? null : place }
     if (b.k === 'over') $$('[data-who]').forEach(function (e) { e.classList.toggle('done', !!seen[e.dataset.who]) })
     MS.job.forEach(function (s, n) { var on = b.s === n; if (on) parts.children[n].setAttribute('aria-current', 'step'); else parts.children[n].removeAttribute('aria-current') })
     poseTo(b)
@@ -87,12 +87,12 @@
     var L = look(b), s = shot(b), p0 = b.whole ? .75 : 0, q = seg(t, p0, p0 + (b.paper ? b.len - 1.2 : .7)), a = from || L.full, c = from && !b.whole ? from : b.whole || b.paper ? L.full : L.near
     if (!b.whole && !b.paper && !from) c = L.near; if (b.paper) q = seg(t, .9, b.len - .5)
     view = [lerp(c[0], L.near[0], q), lerp(c[1], L.near[1], q), Math.exp(lerp(Math.log(c[2]), Math.log(L.near[2]), q))]
-    var k = V.w / view[2], x = V.w / 2 - view[0] * k, y = V.h / 2 - view[1] * k; pan.style.width = L.sw + 'px'; pan.style.height = L.sh + 'px'; pan.style.transform = 'translate(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px) scale(' + k.toFixed(5) + ')'
-    // the last picture stays underneath while this one comes in
-    var n = ALL[b.i0 + 1], typed = b.val && shot(n).ok ? n : null, want = [], old = was && was.k === 'step' && was.s === b.s && !!was.paper === !!b.paper && t < .3 ? shot(was) : null
+    var k = V.w / view[2], x = V.w / 2 - view[0] * k, y = V.h / 2 - view[1] * k; pan.style.width = L.sw + 'px'; pan.style.height = L.sh + 'px'; pan.style.transform = 'translate(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px) scale(' + k.toFixed(5) + ')'; place = { x: x, y: y, k: k, w: L.sw, h: L.sh }
+    // the last picture stays underneath, exactly where it was, while this one comes in
+    var n = ALL[b.i0 + 1], typed = b.val && shot(n).ok ? n : null, want = [], old = was && was.k === 'step' && was.s === b.s && t < .3 ? shot(was) : null
     if (old && old !== s) want.push([old.im, 1, '']); want.push([s.im, old && old !== s ? seg(t, 0, .24) : 1, '']); if (typed) { var z = seg(t, b.len - 1.15, b.len - .45), r = b.at, pc = function (v, of) { return (v / of * 100).toFixed(3) + '%' }; if (z > 0) want.push([shot(n).im, 1, 'inset(' + pc(r[1] - 2, 900) + ' ' + pc(1440 - r[0] - (r[2] + 2) * z, 1440) + ' ' + pc(900 - r[1] - r[3] - 2, 900) + ' ' + pc(r[0] - 2, 1440) + ')']) }
     shown.forEach(function (im) { if (!want.some(function (w) { return w[0] === im })) im.remove() })
-    want.forEach(function (w, i) { var im = w[0]; if (im.parentNode !== pan || pan.children[i] !== im) pan.insertBefore(im, pan.children[i] || null); im.style.opacity = w[1]; im.style.clipPath = w[2] }); shown = want.map(function (w) { return w[0] })
+    want.forEach(function (w, i) { var im = w[0]; if (im.parentNode !== pan || pan.children[i] !== im) pan.insertBefore(im, pan.children[i] || null); im.style.opacity = w[1]; im.style.clipPath = w[2]; var h = old && im === old.im && im !== s.im && held, y0 = im.style; y0.left = h ? (h.x - x) / k + 'px' : ''; y0.top = h ? (h.y - y) / k + 'px' : ''; y0.width = h ? h.w * h.k / k + 'px' : ''; y0.height = h ? h.h * h.k / k + 'px' : '' }); shown = want.map(function (w) { return w[0] })
     // the control being used
     var o = b.at ? seg(t, p0 + .45, p0 + .8) * (1 - seg(t, b.len - .12, b.len)) : 0, press = b.val ? 0 : seg(t, b.len - .55, b.len - .35) * (1 - seg(t, b.len - .3, b.len - .12)); ring.style.opacity = dot.style.opacity = o
     if (o) { var m = 5, bx = Math.max(2, x + b.at[0] * k - m), by = y + b.at[1] * k - m, bw = Math.min(V.w - 2 - bx, x + (b.at[0] + b.at[2]) * k + m - bx), bh = b.at[3] * k + 2 * m; ring.style.width = bw + 'px'; ring.style.height = bh + 'px'; ring.style.transform = 'translate(' + bx.toFixed(1) + 'px,' + by.toFixed(1) + 'px) scale(' + (1 - .05 * press).toFixed(3) + ')'; ring.at = [bx, by, bw, bh]
