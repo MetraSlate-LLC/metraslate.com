@@ -107,6 +107,9 @@
     this.u = { uR: { value: MS.R }, uPx: { value: 1 }, uGlow: { value: 1 }, uBg: { value: new T.Vector3 }, uTarget: { value: new T.Vector3 }, uMarkAt: { value: new T.Vector3 }, uAxis: { value: new T.Vector3(0, Math.cos(Math.PI / 6), Math.sin(Math.PI / 6)) }, uTower: { value: 0 }, uTr: { value: 3 }, uMap: { value: 0 }, uHit: { value: new T.Vector4 }, uTime: { value: 0 }, uLight: { value: 0 }, uPal: { value: [] } }
     ;['curl', 'mark', 'wave', 'soft', 'ripple', 'lift', 'fill', 'ind', 'mix', 'sea', 'idle', 'fade', 'spin'].forEach(function (k) { me.u['u' + k[0].toUpperCase() + k.slice(1)] = { value: 0 } })
     this.cells(); this.gaugeParts(); this.air(); this.arcs(); this.extras(); this.theme(!!o.light); this.size(); window.addEventListener('resize', function () { me.size() })
+    // the page's own honeycomb is painted behind this canvas; while the canvas covers the window nobody can see it, so it rests
+    var back = document.querySelector('.hc-bg'), hid = false; this.rest = function () { var r = canvas.getBoundingClientRect(), on = canvas.style.opacity === '1' && r.top <= 60 && r.bottom >= window.innerHeight - 1 && r.width >= window.innerWidth - 20; if (back && on !== hid) { hid = on; back.style.visibility = on ? 'hidden' : '' } }
+    if (back) { window.addEventListener('scroll', this.rest, { passive: true }); window.addEventListener('resize', this.rest); setInterval(this.rest, 1000) }
   }
   var P = World.prototype
   P.cells = function () {
