@@ -1,19 +1,21 @@
-/* The people who work in the lab, one for each job, and the two desks the short story doesn't need: one at the shipping dock and
- * one for billing. Load after lab.js and before stories.js. Only demo.html uses it.
+/* The MetraGnomes who work in the lab, one for each job, the driver's truck, and the two desks the short story doesn't need: one at the
+ * shipping dock and one for billing. Load after lab.js and before stories.js. Only demo.html uses it.
  *
  *   MS.crew                 the jobs, in the order the work reaches them
- *   lab.people[id]          { g: group, x, y } in the room; lab.crowd({ on: id, t: seconds }) moves them a little */
+ *   lab.people[id]          { g: group, x, y } in the room; lab.crowd({ on: id }) says who is working; everyone else looks at the visitor
+ *   lab.haul                what the driver and the truck are doing: { x, face, ride, at: [x, y], look, phone, beam: [x, y, z], sign } */
 (function () {
   'use strict'
   var MS = window.MS, P = MS.Lab.prototype, M = MS.Lab.make, box = M.box, cyl = M.cyl, PI = Math.PI, sin = Math.sin, cos = Math.cos
-  // where each one stands, the way they face, the middle of their screen, and the colour of their shirt in the dark and in the light
+  // where each one stands, the way they face, the middle of their screen, the colour of their hat in the dark and in the light, and how they look
   MS.crew = {
-    customer: { name: 'Customer', x: -5.72, y: -5.9, face: -.55, at: [-4.85, -5.05, 1.25], shirt: ['#e8a44c', '#e39a3a'] },
-    service: { name: 'Customer service', x: -3.62, y: -2.0, face: .5, at: [-4.85, -1.05, 1.66], shirt: ['#8a6cff', '#7a5df0'] },
-    shipping: { name: 'Shipping', x: 6.62, y: -2.1, face: .62, at: [5.95, -1.24, 1.45], shirt: ['#ff7f5c', '#f26a45'] },
-    technician: { name: 'Technician', x: 2.72, y: .95, face: .72, at: [1.62, 1.9, 1.68], shirt: ['#f2f0ff', '#ffffff'] },
-    reviewer: { name: 'Reviewer', x: .62, y: -2.55, face: -.5, at: [1.38, -1.42, 1.46], shirt: ['#3fc1b0', '#25a896'] },
-    billing: { name: 'Billing', x: -2.28, y: -4.15, face: -.5, at: [-1.45, -3.05, 1.46], shirt: ['#5b9dff', '#3f86f0'] }
+    customer: { name: 'Customer', x: -5.72, y: -5.9, face: -.55, at: [-4.85, -5.05, 1.25], shirt: ['#e8a44c', '#e39a3a'], coat: '#5b3f78', beard: '#f1ecfb', round: 1 },
+    service: { name: 'Customer service', x: -3.62, y: -2.0, face: .5, at: [-4.85, -1.05, 1.66], shirt: ['#8a6cff', '#7a5df0'], coat: '#2f3a6e', braid: '#f0c26a' },
+    shipping: { name: 'Shipping', x: 6.62, y: -2.1, face: .62, at: [5.95, -1.24, 1.45], shirt: ['#ff7f5c', '#f26a45'], coat: '#4a3f63', beard: '#8a5636' },
+    driver: { name: 'Driver', x: 2.75, y: -4.95, face: 2.9, at: [4.5, -4.3, 1.2], shirt: ['#6fcf6a', '#46b04a'], coat: '#8a5a36', beard: '#d9d2ea' },
+    technician: { name: 'Technician', x: 2.72, y: .95, face: .72, at: [1.62, 1.9, 1.68], shirt: ['#d9ccff', '#b9a7f5'], coat: '#f7f5ff', beard: '#d9743a' },
+    reviewer: { name: 'Reviewer', x: .62, y: -2.55, face: -.5, at: [1.38, -1.42, 1.46], shirt: ['#3fc1b0', '#25a896'], coat: '#4c4470', beard: '#f1ecfb', round: 1 },
+    billing: { name: 'Billing', x: -2.28, y: -4.15, face: -.5, at: [-1.45, -3.05, 1.46], shirt: ['#5b9dff', '#3f86f0'], coat: '#26365f', braid: '#7a4a33' }
   }
   var room = P.room, movers = P.movers, theme = P.theme, draw = P.draw
   P.room = function () {
@@ -35,37 +37,87 @@
     }
     this.g.children.slice().forEach(function (c) { if (c.isMesh && c.t0 != null && c.geometry.type === 'PlaneGeometry') me.g.remove(c) }); this.m.laptop.children.slice().forEach(function (c) { if (c.geometry.type === 'PlaneGeometry') me.m.laptop.remove(c) })
     scr('technician', 1.28, .8, 1.62, 1.905, 1.68, 3.6); scr('service', 1.04, .65, -4.85, -1.045, 1.66, 6.6); scr('customer', .93, .58, 0, -.024, .33, 0, this.m.laptop); scr('reviewer', .96, .6, 1.38, -1.422, 1.46, 7.2); scr('billing', .96, .6, -1.45, -3.052, 1.46, 7.5); scr('shipping', .96, .6, 5.95, -1.242, 1.45, 7.6)
-    // the people: a turned body, two arms on the desk, a round head
-    this.people = {}; this.skin = new T.MeshStandardMaterial({ color: '#d9d0f5', metalness: 0, roughness: .55, envMap: this.w.env, envMapIntensity: .8, emissive: '#d9d0f5', emissiveIntensity: .12 }); this.gear = new T.MeshStandardMaterial({ color: '#2a243c', metalness: .3, roughness: .4, envMap: this.w.env })
-    var body = new T.LatheGeometry([[0, 0], [.25, 0], [.275, .04], [.25, .5], [.235, .8], [.27, 1.1], [.3, 1.28], [.285, 1.39], [.2, 1.47], [.09, 1.5], [.085, 1.58]].map(function (p) { return new T.Vector2(p[0], p[1]) }), 40); body.rotateX(PI / 2); body.scale(1, .8, 1)
-    var head = new T.SphereGeometry(.2, 32, 24); head.scale(.94, 1, 1.1)
-    function limb(p, r) { return new T.TubeGeometry(new T.CatmullRomCurve3(p.map(function (q) { return new T.Vector3(q[0], q[1], q[2]) })), 18, r, 12, false) }
+    // a gnome: boots, a round belly with a belt, mittens, a big nose, a beard or braids, and a tall felt hat, standing on a crate to reach the desk
+    this.people = {}; this.haul = {}; var felt = {}
+    function mat(c, o) { var k = c + (o || ''); return felt[k] = felt[k] || new T.MeshStandardMaterial({ color: c, metalness: 0, roughness: .78, envMap: me.w.env, envMapIntensity: .7, emissive: c, emissiveIntensity: .1 }) }
+    this.felt = felt; this.skin = mat('#f3c3a4'); this.nose = mat('#ee9f86'); this.gear = new T.MeshStandardMaterial({ color: '#2a243c', metalness: .3, roughness: .4, envMap: this.w.env })
+    // everything of one material that moves together is drawn as one piece
+    function fuse(g) {
+      var by = {}; g.children.slice().forEach(function (o) { if (o.isMesh && !o.material.transparent && !o.material.map && !o.keep) (by[o.material.uuid] = by[o.material.uuid] || []).push(o) })
+      Object.keys(by).forEach(function (k) {
+        var l = by[k]; if (l.length < 2) return; var pos = [], nor = []; l.forEach(function (o) { o.updateMatrix(); var q = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); q.applyMatrix4(o.matrix); pos.push(q.attributes.position.array); nor.push(q.attributes.normal.array); g.remove(o) })
+        function all(a) { var n = 0, r; a.forEach(function (x) { n += x.length }); r = new Float32Array(n); n = 0; a.forEach(function (x) { r.set(x, n); n += x.length }); return r }
+        var G = new T.BufferGeometry; G.setAttribute('position', new T.BufferAttribute(all(pos), 3)); G.setAttribute('normal', new T.BufferAttribute(all(nor), 3)); g.add(new T.Mesh(G, l[0].material))
+      })
+    }
+    function turned(l, n, sx, sy) { var g = new T.LatheGeometry(l.map(function (p) { return new T.Vector2(p[0], p[1]) }), n || 36); g.rotateX(PI / 2); g.scale(sx || 1, sy || 1, 1); return g }
+    function limb(p, r) { return new T.TubeGeometry(new T.CatmullRomCurve3(p.map(function (q) { return new T.Vector3(q[0], q[1], q[2]) })), 16, r, 12, false) }
+    var body = turned([[0, .1], [.26, .1], [.33, .16], [.365, .3], [.35, .46], [.29, .64], [.22, .76], [.12, .82], [0, .83]], 40, 1, .9), belt = turned([[.36, .3], [.375, .3], [.375, .38], [.362, .38]], 40, 1, .9)
+    // the hat leans back and folds over near its tip
+    var hat = turned([[.31, -.015], [.335, .01], [.325, .035], [.27, .075], [.235, .16], [.19, .32], [.135, .5], [.085, .66], [.045, .78], [.02, .85], [0, .865]], 36, 1, .98), pt = hat.attributes.position
+    for (var i = 0; i < pt.count; i++) { var z = Math.max(0, pt.getZ(i) - .06), q = z / .8; pt.setY(i, pt.getY(i) - .16 * q * q); pt.setX(i, pt.getX(i) + .2 * q * q * q); pt.setZ(i, pt.getZ(i) - .1 * q * q * q) } hat.computeVertexNormals()
+    var head = new T.SphereGeometry(.225, 32, 24); head.scale(1, .95, .95)
+    var beard = turned([[0, -.5], [.03, -.47], [.085, -.36], [.15, -.21], [.2, -.05], [.205, .05], [.15, .1], [0, .1]], 30, 1, .62), ball = new T.SphereGeometry(1, 20, 16), eye = new T.MeshBasicMaterial({ color: '#17121f' })
+    var crate = box(.78, .62, .3, .05)
     Object.keys(MS.crew).forEach(function (id) {
-      var c = MS.crew[id], g = new T.Group, up = new T.Group, m = new T.MeshStandardMaterial({ color: c.shirt[0], metalness: .05, roughness: .5, envMap: me.w.env, envMapIntensity: .9, emissive: c.shirt[0], emissiveIntensity: .16 }), h = new T.Group; g.position.set(c.x, c.y, 0); g.rotation.z = c.face; me.g.add(g); g.add(up); up.add(new T.Mesh(body, m)); h.position.z = 1.79; up.add(h); h.add(new T.Mesh(head, me.skin))
-      ;[-1, 1].forEach(function (s) { up.add(new T.Mesh(limb([[s * .26, 0, 1.33], [s * .37, .06, 1.1], [s * .31, .3, 1.02], [s * .17, .5, 1.06]], .066), m)); var hand = new T.Mesh(new T.SphereGeometry(.078, 16, 12), me.skin); hand.position.set(s * .16, .54, 1.065); up.add(hand) })
-      function add(geo, x, y, z, mat, to) { var o = new T.Mesh(geo, mat || me.gear); o.position.set(x, y, z); (to || h).add(o); return o }
-      if (id === 'service') { add(new T.TorusGeometry(.215, .018, 10, 40, PI), 0, 0, .03).rotation.x = PI / 2; [-1, 1].forEach(function (s) { var e = cyl(.062, .062, .05, 20); e.rotateY(PI / 2); add(e, s * .2 - .025, 0, 0) }); add(limb([[.21, 0, -.02], [.21, .14, -.09], [.1, .21, -.11]], .011), 0, 0, 0) }
-      if (id === 'shipping') { var cap = new T.SphereGeometry(.212, 28, 12, 0, 2 * PI, 0, PI / 2); cap.rotateX(PI / 2); add(cap, 0, 0, .05, m); var pk = cyl(.17, .17, .02, 28); pk.scale(1, .9, 1); add(pk, 0, .17, .055, m); up.add(new T.Mesh(limb([[0, -.235, .95], [0, -.235, 1.0]], .02), me.gear)) }
-      if (id === 'technician') { [-1, 1].forEach(function (s) { add(new T.TorusGeometry(.062, .012, 10, 26), s * .075, .185, .03).rotation.x = PI / 2 }); add(limb([[-.02, .2, .03], [.02, .2, .03]], .01), 0, 0, 0); add(box(.02, .012, .5, 0), 0, -.236, .45, null, up) }
-      if (id === 'reviewer') add(box(.3, .02, .38, .02), .0, .52, .98, me.mat('white'), up)
-      if (id === 'billing') { var br = cyl(.205, .19, .06, 28); add(br, 0, 0, .1, me.gear) }
-      me.people[id] = { g: g, up: up, h: h, m: m, c: c, k: Object.keys(me.people).length * 1.7 }
+      var c = MS.crew[id], g = new T.Group, up = new T.Group, h = new T.Group, m = new T.MeshStandardMaterial({ color: c.shirt[0], metalness: 0, roughness: .7, envMap: me.w.env, envMapIntensity: .8, emissive: c.shirt[0], emissiveIntensity: .16 }), coat = mat(c.coat), low = id === 'driver' ? 0 : .3, arms = []
+      g.position.set(c.x, c.y, 0); g.rotation.z = c.face; me.g.add(g); if (low) { var k = new T.Mesh(crate, me.mat('wood')); g.add(k) } up.position.z = low; g.add(up)
+      function add(geo, x, y, z, mt, to, s) { var o = new T.Mesh(geo, mt || me.gear); o.position.set(x, y, z); if (s) o.scale.set(s[0], s[1], s[2]); (to || h).add(o); return o }
+      add(body, 0, 0, 0, coat, up); add(belt, 0, 0, 0, me.gear, up); add(box(.11, .03, .09, .015), 0, .34, .295, me.mat('brass'), up)
+      ;[-1, 1].forEach(function (s) {
+        add(ball, s * .15, .07, .085, me.gear, up, [.12, .19, .085])
+        var arm = new T.Group; arm.position.set(s * .25, .02, .68); up.add(arm); arms.push(arm); arm.add(new T.Mesh(limb([[0, 0, 0], [s * .09, .1, -.08], [s * .06, .26, -.08], [-s * .06, .4, -.02]], .072), coat)); add(ball, -s * .08, .44, 0, m, arm, [.085, .09, .085])
+      })
+      h.position.z = .93; up.add(h); add(head, 0, 0, 0, me.skin); add(hat, 0, 0, .1, m); add(ball, 0, .235, -.01, me.nose, h, [.07, .075, .065]); [-1, 1].forEach(function (s) { add(ball, s * .085, .2, .055, eye, h, [.022, .016, .03]); add(ball, s * .215, -.01, -.01, me.skin, h, [.045, .06, .07]) })
+      if (c.beard) { var bm = mat(c.beard); add(beard, 0, .13, -.08, bm, h, c.round ? [1.15, 1.2, .84] : null).rotation.x = .5; [-1, 1].forEach(function (s) { var u = add(ball, s * .075, .225, -.075, bm, h, [.095, .045, .04]); u.rotation.y = s * .38 }) }
+      if (c.braid) { var hm = mat(c.braid); [-1, 1].forEach(function (s) { add(ball, s * .19, .06, .02, hm, h, [.07, .13, .13]); for (var j = 0; j < 5; j++) add(ball, s * (.215 + .012 * j), .14, -.1 - j * .085, hm, h, [.058 - j * .004, .055, .055]); add(ball, s * .27, .14, -.52, m, h, [.05, .05, .035]); add(ball, s * .272, .14, -.58, hm, h, [.04, .035, .055]) }); add(new T.TorusGeometry(.05, .012, 8, 18, PI), 0, .205, -.085, me.nose).rotation.x = -PI / 2 }
+      if (id === 'service') { add(new T.TorusGeometry(.245, .017, 10, 40, PI), 0, 0, .0).rotation.x = PI / 2; [-1, 1].forEach(function (s) { var e = cyl(.07, .07, .05, 20); e.rotateY(PI / 2); add(e, s * .25 - .025, .01, 0) }); add(limb([[.25, .02, -.03], [.24, .16, -.1], [.12, .24, -.12]], .012), 0, 0, 0); add(ball, .11, .245, -.12, me.gear, h, [.025, .025, .025]) }
+      if (id === 'technician') { [-1, 1].forEach(function (s) { add(new T.TorusGeometry(.075, .016, 10, 26), s * .088, .222, .06, me.mat('brass')).rotation.x = PI / 2 }); add(limb([[-.02, .235, .06], [.02, .235, .06]], .011), 0, 0, 0, me.mat('brass')) }
+      if (id === 'reviewer') { [-1, 1].forEach(function (s) { add(new T.TorusGeometry(.06, .009, 10, 26), s * .075, .235, .04).rotation.x = PI / 2 }); add(box(.3, .02, .38, .02), .0, .5, .55, me.mat('white'), up) }
+      if (id === 'billing') add(box(.24, .02, .17, .02), 0, .47, .63, me.mat('steel'), up)
+      if (id === 'shipping') { var pc = add(limb([[0, 0, 0], [0, 0, .14]], .012), .2, .1, .08, me.mat('brass')); pc.rotation.x = -1.1 }
+      if (id === 'driver') {
+        add(limb([[-.24, .1, .74], [-.05, .32, .56], [.2, .28, .36], [.36, .02, .3]], .022), 0, 0, 0, me.gear, up); add(box(.12, .26, .2, .03), .4, -.02, .16, me.mat('wood'), up)
+        var ph = me.phone = new T.Group; ph.position.set(.09, .5, .06); ph.rotation.set(-.5, 0, 0); arms[0].add(ph); add(box(.2, .025, .36, .02), 0, 0, 0, me.gear, ph); me.phoneFace = add(new T.PlaneGeometry(.17, .32), 0, -.014, .18, new T.MeshBasicMaterial({ color: '#8f7bff' }), ph); me.phoneFace.rotation.x = PI / 2
+      }
+      fuse(up); fuse(h); arms.forEach(fuse); me.people[id] = { g: g, up: up, h: h, m: m, c: c, arms: arms, low: low, z: c.face, k: Object.keys(me.people).length * 1.7 }
     })
-    var B = T.Box3, V = T.Vector3; Object.keys(MS.crew).forEach(function (id) { var c = MS.crew[id]; me.hits.push({ n: 'person:' + id, b: new B(new V(c.x - .42, c.y - .42, 0), new V(c.x + .42, c.y + .42, 2.05)) }) })
+    // the driver's truck: an open seat, a bed at the back for the box
+    var tr = this.truck = new T.Group, paint = this.paint = mat('#7a5df0'); this.g.add(tr); function tm(geo, m, x, y, z, r) { var o = new T.Mesh(geo, m); o.position.set(x, y, z); if (r) o.rotation.set(r[0], r[1], r[2]); tr.add(o); return o }
+    tm(box(2.5, 1.06, .2, .08), me.gear, 0, 0, .24); tm(box(1.35, 1.16, .1, .04), paint, -.55, 0, .44); [-1, 1].forEach(function (s) { tm(box(1.35, .07, .3, .03), paint, -.55, s * .55, .5) }); tm(box(.07, 1.1, .3, .03), paint, -1.2, 0, .5); tm(box(.08, 1.12, .78, .04), paint, .16, 0, .44)
+    tm(box(.62, 1.1, .5, .16), paint, 1.0, 0, .42); tm(box(.5, .9, .14, .05), me.mat('wood'), .45, 0, .44); var gl = tm(box(.04, .96, .42, .02), new T.MeshStandardMaterial({ color: '#b9adff', transparent: true, opacity: .28, roughness: .1, metalness: 0, envMap: me.w.env, depthWrite: false }), .74, 0, .9); gl.rotation.y = -.16; tm(new T.TorusGeometry(.13, .02, 8, 24), me.gear, .66, .2, .98, [0, PI / 2 - .5, 0])
+    ;[-1, 1].forEach(function (s) { tm(ball, new T.MeshBasicMaterial({ color: '#fff3cf' }), 1.3, s * .36, .68).scale.set(.05, .1, .1);[-.72, .92].forEach(function (x) { var w = cyl(.25, .25, .16, 28); w.rotateX(PI / 2); var o = tm(w, me.mat('rubber'), x, s * .53 + .08, .25); o.keep = 1; (me.wheels = me.wheels || []).push(o); var u = cyl(.11, .11, .18, 20); u.rotateX(PI / 2); tm(u, me.mat('steel'), x, s * .53 + .09, .25) }) })
+    fuse(tr)
+    // what the phone sends out while it reads a label
+    this.beam = new T.Mesh(new T.ConeGeometry(1, 1, 4, 1, true), new T.MeshBasicMaterial({ color: '#8f7bff', transparent: true, opacity: .3, side: T.DoubleSide, depthWrite: false, blending: T.NormalBlending })); this.beam.geometry.translate(0, -.5, 0); this.beam.visible = false; this.g.add(this.beam)
+    var B = T.Box3, V = T.Vector3; Object.keys(MS.crew).forEach(function (id) { var c = MS.crew[id]; me.hits.push({ n: 'person:' + id, b: new B(new V(c.x - .45, c.y - .45, 0), new V(c.x + .45, c.y + .45, 2.05)) }) })
   }
   P.theme = function (l) {
     theme.call(this, l); if (!this.people) return; var me = this
-    this.skin.color.set(l ? '#e9e1fb' : '#d9d0f5'); this.skin.emissive.set(l ? '#e9e1fb' : '#d9d0f5'); this.skin.emissiveIntensity = l ? .38 : .12; this.gear.color.set(l ? '#4a4460' : '#2a243c')
-    Object.keys(this.people).forEach(function (id) { var p = me.people[id]; p.m.color.set(p.c.shirt[l ? 1 : 0]); p.m.emissive.set(p.c.shirt[l ? 1 : 0]); p.m.emissiveIntensity = l ? .4 : .16 })
+    Object.keys(this.felt).forEach(function (k) { me.felt[k].emissiveIntensity = l ? .34 : .1 }); this.gear.color.set(l ? '#4a4460' : '#2a243c')
+    Object.keys(this.people).forEach(function (id) { var p = me.people[id]; p.m.color.set(p.c.shirt[l ? 1 : 0]); p.m.emissive.set(p.c.shirt[l ? 1 : 0]); p.m.emissiveIntensity = l ? .36 : .16 })
   }
   P.crowd = function (s) { this.who = s }
   P.draw = function (t) {
-    draw.call(this, t); if (!this.people || !this.g.visible) return; var me = this, w = this.who || {}
+    draw.call(this, t); if (!this.people || !this.g.visible) return; var me = this, w = this.who || {}, H = this.haul
+    // the truck, and the driver in it or beside it
+    var on = MS.clamp((me.clock - 7.0) / .6, 0, 1), tr = this.truck; tr.visible = on > 0; tr.scale.setScalar(Math.max(.001, 1 - (1 - on) * (1 - on) * (1 - on) * (1 - 2.6 * on))); tr.position.set(H.x || 0, H.y || 0, H.go ? .012 * Math.abs(sin(t * 21)) : 0); tr.rotation.z = H.face || 0; this.wheels.forEach(function (o) { o.rotation.y = (H.x || 0) * 4 })
     Object.keys(this.people).forEach(function (id, i) {
-      var p = me.people[id], busy = w.on === id ? 1 : 0, k = me.k('person:' + id); p.b = (p.b || 0) + (busy - (p.b || 0)) * .08
+      var p = me.people[id], c = p.c, busy = w.on === id ? 1 : 0, k = me.k('person:' + id), drive = id === 'driver'; p.b = me.snap ? busy : (p.b || 0) + (busy - (p.b || 0)) * .08
       var on = MS.clamp((me.clock - 6.6 - i * .16) / .6, 0, 1), b = 1 - on; p.g.visible = on > 0; p.g.scale.setScalar(Math.max(.001, 1 - b * b * b * (1 - 2.6 * on)))
-      p.up.scale.z = 1 + .008 * sin(t * 1.5 + p.k); p.up.rotation.x = -.05 * p.b; p.up.position.z = k < .6 ? .22 * sin(PI * k / .6) : 0
-      p.h.rotation.z = (1 - p.b) * .42 * sin(t * .37 + p.k * 2) * sin(t * .13 + p.k) + (k < 1.6 ? 0 : 0); p.h.rotation.x = -.16 * p.b + .03 * sin(t * .9 + p.k)
+      // at work they face the screen; otherwise they look out at whoever is watching, and back at their work now and then
+      var away = .5 + .5 * MS.clamp(5 * sin(t * .22 + p.k * 2.3) - 3.6, -1, 1), out = PI + (w.turn || 0) * PI / 180 - (c.x > 4 ? -.25 : c.x < -4 ? .25 : 0), z = drive ? H.look : busy ? c.face : MS.lerp(out, c.face + (c.face < 0 ? 2 * PI : 0), away)
+      if (id === 'customer' && H.sign > 0) z = MS.lerp(z, -2.0, H.sign)
+      var d = ((z - p.z) % (2 * PI) + 3 * PI) % (2 * PI) - PI; p.z += me.snap || Math.abs(d) < .004 ? d : d * .1; p.g.rotation.z = p.z
+      if (drive) { p.g.position.set(H.at[0], H.at[1], H.at[2] || 0); p.arms[0].rotation.x = H.ride ? .3 : MS.lerp(0, .5, H.phone || 0); me.phone.scale.setScalar(Math.max(.001, H.phone || 0)); }
+      var step = drive && H.walk ? Math.abs(sin(t * 9)) : 0
+      p.up.scale.z = 1 + .012 * sin(t * 1.5 + p.k); p.up.rotation.x = -.06 * p.b * (drive ? 0 : 1); p.up.rotation.y = step ? .07 * sin(t * 9) : 0; p.up.position.z = p.low + (k < .6 ? .3 * sin(PI * k / .6) : 0) + .05 * step
+      if (!drive && busy) p.arms.forEach(function (a, j) { a.rotation.x = .05 * sin(t * 7 + j * 2.1) * p.b }); else if (!drive) p.arms.forEach(function (a) { a.rotation.x *= .9 })
+      if (k < 1.6) p.arms[drive ? 1 : 0].rotation.x = 1.5 * sin(Math.min(1, k * 4) * PI / 2) * (1 - MS.clamp(k - 1.2, 0, .4) / .4) + (k < 1.2 ? .25 * sin(k * 14) : 0); else if (drive) p.arms[1].rotation.x = 0
+      if (id === 'customer' && H.sign > 0) p.arms[1].rotation.x = .25 * H.sign + .1 * sin(t * 8) * H.sign
+      p.h.rotation.z = (1 - p.b) * .3 * sin(t * .37 + p.k * 2) * sin(t * .13 + p.k); p.h.rotation.x = -.12 * p.b + .03 * sin(t * .9 + p.k)
     })
+    var bm = this.beam, B = H.beam; bm.visible = !!B && B[3] > 0; if (bm.visible) { var T = THREE, a = this.bv = this.bv || [new T.Vector3, new T.Vector3, new T.Vector3(0, -1, 0)]; a[0].set(0, 0, .18); this.phone.updateWorldMatrix(true, false); this.phone.localToWorld(a[0]); this.g.worldToLocal(a[0]); a[1].set(B[0], B[1], B[2]).sub(a[0]); var L = a[1].length(); bm.position.copy(a[0]); bm.quaternion.setFromUnitVectors(a[2], a[1].normalize()); bm.scale.set(.3, L, .3); bm.material.opacity = (.2 + .1 * sin(t * 12)) * B[3] }
+    this.snap = 0
   }
 })()

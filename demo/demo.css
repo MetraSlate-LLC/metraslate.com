@@ -1,6 +1,6 @@
 /* The lab demo. The first screen is a stage; without the class dmlive on <html> (no script) the page is an ordinary article. */
-.dm{--c-customer:#e8a44c;--c-service:#8a6cff;--c-shipping:#ff7f5c;--c-technician:#cfc8ea;--c-reviewer:#3fc1b0;--c-billing:#5b9dff;position:relative;color:var(--body)}
-html[data-theme=light] .dm{--c-customer:#d98f2c;--c-technician:#a79fc6;--c-reviewer:#25a896;--c-billing:#3f86f0;--c-shipping:#f26a45}
+.dm{--c-customer:#e8a44c;--c-service:#8a6cff;--c-shipping:#ff7f5c;--c-driver:#6fcf6a;--c-technician:#cfc8ea;--c-reviewer:#3fc1b0;--c-billing:#5b9dff;position:relative;color:var(--body)}
+html[data-theme=light] .dm{--c-customer:#d98f2c;--c-technician:#a79fc6;--c-reviewer:#25a896;--c-billing:#3f86f0;--c-shipping:#f26a45;--c-driver:#46b04a}
 .dm h1,.dm h2{font-family:ArchExpS,Arch,sans-serif;font-weight:400;color:var(--ink);line-height:1.12;letter-spacing:0;margin:0;text-wrap:balance}
 .dm p{margin:0;text-wrap:balance}
 .dm-end{display:none}.dm-over{padding:44px 20px;text-align:center;display:grid;gap:14px;justify-items:center}
@@ -9,10 +9,11 @@ html[data-theme=light] .dm{--c-customer:#d98f2c;--c-technician:#a79fc6;--c-revie
 .dm-jobs{list-style:none;margin:2px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:min(100%,430px)}
 .dm-jobs li{margin:0;padding:0}.dm-jobs li::before{content:none}
 .dm-jobs button{appearance:none;width:100%;min-height:48px;display:flex;align-items:center;justify-content:center;gap:9px;padding:6px 10px;margin:0;border:1px solid var(--line-2);border-radius:12px;background:color-mix(in srgb,var(--panel) 90%,transparent);color:var(--ink);font:600 15.5px/1.15 Arch,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:border-color .2s}
+.dm-jobs li:last-child:nth-child(odd){grid-column:span 2}
 .dm-jobs button:hover,.dm-jobs button:focus-visible{border-color:var(--v)}
 .dm-jobs i,.dm-tag i,.dm-head i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--who)}
 .dm-jobs .done::after{content:"";width:11px;height:6px;border:solid var(--vl);border-width:0 0 2px 2px;transform:rotate(-45deg) translate(1px,-2px)}
-[data-who=customer]{--who:var(--c-customer)}[data-who=service]{--who:var(--c-service)}[data-who=shipping]{--who:var(--c-shipping)}[data-who=technician]{--who:var(--c-technician)}[data-who=reviewer]{--who:var(--c-reviewer)}[data-who=billing]{--who:var(--c-billing)}
+[data-who=customer]{--who:var(--c-customer)}[data-who=service]{--who:var(--c-service)}[data-who=shipping]{--who:var(--c-shipping)}[data-who=driver]{--who:var(--c-driver)}[data-who=technician]{--who:var(--c-technician)}[data-who=reviewer]{--who:var(--c-reviewer)}[data-who=billing]{--who:var(--c-billing)}
 .dm .btn{margin:0}.dm-small{font-size:14px;color:var(--mut)}
 html:not(.dmlive) .dm-jobs,html:not(.dmlive) .dm-start{display:none}
 /* the written version */
@@ -34,6 +35,7 @@ html:not(.dmlive) .dm-jobs,html:not(.dmlive) .dm-start{display:none}
 .dm-pan{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}.dm-pan img{position:absolute;inset:0;width:100%;height:100%;max-width:none;border-radius:0}
 .dm-ring{position:absolute;left:0;top:0;box-sizing:border-box;border:2.5px solid var(--vl);border-radius:9px;opacity:0;box-shadow:0 0 0 3px color-mix(in srgb,var(--v) 38%,transparent),0 0 26px color-mix(in srgb,var(--v) 60%,transparent);cursor:pointer}
 .dm-dot{position:absolute;left:-11px;top:-11px;width:22px;height:22px;border-radius:50%;opacity:0;pointer-events:none;background:color-mix(in srgb,#fff 80%,var(--v));border:2px solid var(--v);box-shadow:0 3px 14px rgba(0,0,0,.45)}
+.dm-dev{display:none;position:absolute;left:10px;top:10px;z-index:2;font:600 13.5px/1 Arch,sans-serif;color:var(--ink);background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--line-2);border-radius:999px;padding:8px 12px}.dm-scr.dev .dm-dev{display:block}
 .dm-say{position:absolute;left:14px;right:14px;top:calc(var(--py) + var(--ph));height:72px;display:grid;align-content:center;justify-items:center;gap:3px;text-align:center}
 .dm-say p{color:var(--ink);font-weight:600;font-size:18px;line-height:1.2}.dm-say span{font-size:14px;line-height:1.2;color:var(--mut)}
 .dm-bar{position:absolute;z-index:4;left:0;right:0;bottom:0;height:60px;display:flex;align-items:center;gap:2px;padding:0 8px;max-width:860px;margin:0 auto}

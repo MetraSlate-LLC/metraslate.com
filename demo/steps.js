@@ -1,5 +1,6 @@
-/* What each person does, screen by screen. The pictures are the software itself, recorded on December 22, 2026 with sample data.
+/* What each person does, screen by screen. The pictures are the software itself, recorded on December 23, 2026 with sample data.
  * at: the control being used, in the screen's own 1440 by 900 pixels. see: where to look when that isn't the control. wide: how much of the screen a phone shows, when the usual 500 cuts a window in half.
+ * all: a big window shows the whole screen. dev: a screen from the employee app design, which is in development and says so on the page.
  * Each line says what is on that screen and nothing else; check it against the picture before changing it. */
 (function () {
   var MS = window.MS = window.MS || {}
@@ -22,21 +23,45 @@
       ['b7', 'Send the quote', [1307, 70, 55, 24]],
       ['b8', 'Confirm', [1029, 134, 41, 21]],
       ['b9', 'The quote is sent', null, [240, 140]]] },
-    { who: 'customer', title: 'The customer approves the quote', steps: [
+    { who: 'customer', title: 'The customer approves it and asks for a pickup', steps: [
       ['c1', 'One quote is waiting for approval', [244, 390, 77, 26]],
       ['c2', 'Open the quote', [0, 530, 1440, 29], [260, 520]],
       ['c3', 'Check the price and approve it', [1370, 386, 52, 21]],
-      ['c4', 'Approved', null, [240, 150]]] },
+      ['c4', 'Approved', null, [240, 150]],
+      ['c5', 'Ask for a pickup', [305, 0, 36, 33], [300, 60]],
+      ['c6', 'Pick the site, the day and the time', [34, 287, 843, 32], [455, 300], 'form'],
+      ['c7', 'Send it to the lab', [696, 327, 97, 21], [600, 320]],
+      ['c8', 'The lab has the request', null, [620, 390]]] },
     { who: 'service', title: 'The quote becomes a work order', steps: [
       ['d1', 'Open the quotes', [224, 491, 48, 21], [300, 620]],
       ['d2', 'Open the approved quote', [54, 546, 1386, 29], [300, 560]],
       ['d3', 'Turn it into a work order', [1231, 67, 131, 24]],
       ['d4', 'Confirm', [1029, 134, 54, 21]],
       ['d5', 'Open the new work order', [709, 75, 95, 14]],
-      ['d6', 'Set the date the lab promises', [367, 241, 111, 35], [300, 260]],
-      ['d7', 'December 30, a day before the customer needs it', [641, 242, 213, 21], null, '12/30/2026'],
-      ['d8', 'Save the date', [641, 276, 69, 21]],
-      ['d9', '8 days left, and on time', null, [250, 250]]] },
+      ['d6', 'The work order is open', null, [260, 80]]] },
+    { who: 'shipping', title: 'Shipping books the pickup', steps: [
+      ['p1', 'A pickup request is waiting', [1289, 11, 23, 23], [1200, 120]],
+      ['p2', 'Open it', [1362, 549, 42, 21], [1180, 560]],
+      ['p3', 'Pin the stop, then set the day and the payment', [81, 346, 493, 71], [300, 375], 'form', { wide: 560 }],
+      ['p4', 'Confirm the details', [594, 393, 332, 24], [640, 380]],
+      ['p5', 'Move it to payment', [81, 159, 139, 24], [260, 160]],
+      ['p6', 'No charge for the pickup, so it is ready', [230, 159, 139, 24], [300, 160]],
+      ['p7', 'Open the records', [0, 272, 54, 41], [200, 260]],
+      ['p8', 'Open the routes', [685, 244, 204, 12], [780, 250]],
+      ['p9', 'Name the run, then pick the driver and the stop', [343, 247, 809, 91], [750, 260], 'form', { wide: 860 }],
+      ['p10', 'Plan the run', [1074, 393, 78, 30], [960, 340]],
+      ['p11', 'The pickup is on Sam’s run', null, [1220, 160], null, { all: 1 }]] },
+    { who: 'driver', title: 'The driver picks up the gauge', steps: [
+      ['q1', 'Open today’s route', [137, 0, 50, 44], [260, 60]],
+      ['q2', 'Head out to the first stop', [221, 391, 113, 30], [320, 310]],
+      ['m1', 'His phone shows the next stop', [560, 526, 320, 42], [720, 420], null, { dev: 1 }],
+      ['m2', 'It takes him to the door', [724, 719, 169, 42], [720, 640], null, { dev: 1 }],
+      ['m3', 'One gauge to pick up', [697, 771, 47, 47], [720, 600], null, { dev: 1 }],
+      ['m4', 'He scans its label', [626, 370, 180, 180], [720, 440], null, { dev: 1 }],
+      ['m5', 'It is the right gauge', null, [720, 520], null, { dev: 1 }],
+      ['m6', 'The customer signs on his phone', [560, 318, 320, 159], [720, 400], 'form', { dev: 1 }],
+      ['m7', 'Sign and send the receipt', [724, 517, 156, 42], [720, 430], null, { dev: 1 }],
+      ['q9', 'Picked up, 1 of 1 stops finished', null, [1060, 60], null, { all: 1 }]] },
     { who: 'shipping', title: 'The gauge arrives and is checked in', steps: [
       ['e1', 'Open the work order', [85, 553, 78, 12], [300, 620]],
       ['e2', 'Open its milestones', [149, 100, 51, 26], [260, 200]],
@@ -46,9 +71,10 @@
       ['e6', 'Record its condition', [494, 477, 218, 28], [720, 460]],
       ['e7', 'It arrived in good condition', [505, 523, 196, 30], [720, 500]],
       ['e8', 'Record how it arrived', [728, 477, 218, 28], [720, 460]],
-      ['e9', 'By carrier', [739, 523, 196, 30], [720, 500]],
+      ['e9', 'The driver brought it in', [739, 591, 196, 30], [720, 500]],
       ['e10', 'Check it in', [873, 565, 70, 26], [720, 460]],
-      ['e11', 'The gauge is in the lab', null, [760, 360]]] },
+      ['e11', 'The gauge is in the lab', null, [760, 360]],
+      ['e12', 'The order shows it is due back December 30', null, [250, 250]]] },
     { who: 'technician', title: 'The technician tests the gauge', steps: [
       ['f1', 'Open the work order', [85, 553, 78, 12], [300, 620]],
       ['f2', 'See what has arrived', [830, 395, 67, 24], [760, 360]],
@@ -84,11 +110,29 @@
       ['h5', 'Issue it', [1248, 70, 55, 24]],
       ['h6', 'Confirm', [1029, 134, 42, 21]],
       ['h7', 'Issued, and due in 30 days', null, [1000, 230]]] },
-    { who: 'shipping', title: 'The gauge ships back', steps: [
+    { who: 'shipping', title: 'Shipping sends it back', steps: [
       ['i1', 'Open the work order', [85, 553, 78, 12], [300, 620]],
       ['i2', 'Ship the finished gauge', [1112, 395, 96, 24]],
       ['i3', 'Confirm', [641, 267, 36, 21], [740, 200]],
-      ['i4', 'Shipped 8 days early', null, [250, 250]]] },
+      ['i4', 'Shipped 7 days early', null, [250, 250]],
+      ['i5', 'Open the records', [0, 272, 54, 41], [200, 260]],
+      ['i6', 'Open the deliveries', [685, 279, 204, 12], [780, 280]],
+      ['i7', 'Fill in the delivery', [66, 248, 960, 88], [560, 330], 'form', { wide: 960 }],
+      ['i8', 'Raise the delivery', [1327, 422, 101, 30], [1200, 400]],
+      ['i9', 'Sam already has a run today', [500, 190, 155, 15], [560, 200]],
+      ['i10', 'Add a stop to it', [1277, 66, 57, 21], [1240, 80]],
+      ['i11', 'Choose the delivery', [604, 234, 286, 21], [750, 240], 'form'],
+      ['i12', 'Confirm', [839, 287, 51, 21], [750, 250]],
+      ['i13', 'Two stops, one pickup and one delivery', null, [790, 280], null, { all: 1 }]] },
+    { who: 'driver', title: 'The driver takes it back', steps: [
+      ['r1', 'Open today’s route', [137, 0, 50, 44], [260, 60]],
+      ['r2', 'Head out with the gauge', [221, 391, 72, 30], [320, 310]],
+      ['n1', 'One gauge to drop off', [697, 771, 47, 47], [720, 600], null, { dev: 1 }],
+      ['n2', 'He scans it off the truck', [626, 370, 180, 180], [720, 440], null, { dev: 1 }],
+      ['n3', 'It is the right gauge', null, [720, 520], null, { dev: 1 }],
+      ['n4', 'The customer signs for it', [560, 318, 320, 159], [720, 400], 'form', { dev: 1 }],
+      ['n5', 'Sign and send the receipt', [724, 517, 156, 42], [720, 430], null, { dev: 1 }],
+      ['r9', 'Delivered, 2 of 2 stops finished', null, [1060, 60], null, { all: 1 }]] },
     { who: 'customer', title: 'The certificate and invoice are in the portal', steps: [
       ['j1', 'Open the certificates', [175, 476, 78, 21]],
       ['j2', 'Open the certificate', [144, 539, 84, 11]],
@@ -97,6 +141,6 @@
       ['j4', 'Open the invoices', [315, 476, 64, 21]],
       ['j5', 'Open the invoice', [30, 539, 76, 11]],
       ['invoice-1', 'The invoice', null, null, null, { paper: [2112, 1632], to: .5 }],
-      ['j7', 'The gauge is due again on March 22, 2027', null, [900, 640]]] }
+      ['j7', 'The gauge is due again on March 23, 2027', null, [900, 640]]] }
   ]
 })()
