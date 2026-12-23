@@ -100,7 +100,7 @@
   }
 
   // ---- the room
-  var world = null, X = 0, Y = 0, cam = null, camA = null, camB = null, camT = 1, camLen = 1.6, box = null, boxA = null, open = 0
+  var world = null, X = 0, Y = 0, cam = null, camA = null, camB = null, camT = 1, camLen = 1.6, box = null, boxA = null, lift = 1, rush = false, open = 0
   var POSE = {
     over: { x: .35, y: -1.0, z: .7, fit: 7.300, tilt: 55, turn: 10, fov: 40 }, tall: { x: -.1, y: -1.1, z: .7, fit: 6.300, tilt: 50, turn: 8, fov: 40 },
     customer: { x: -4.85, y: -5.35, z: 1.32, fit: 1.180, tilt: 70, turn: 24, fov: 36 }, service: { x: -4.4, y: -1.35, z: 1.45, fit: 1.150, tilt: 71, turn: -22, fov: 36 }, shipping: { x: 5.4, y: -.5, z: 1.25, fit: 1.450, tilt: 66, turn: -16, fov: 40 },
@@ -119,14 +119,18 @@
     return wide ? [24, 84, V.x - 48, H * .44] : [0, 58, W, V.y - 58 - 74]
   }
   function lead(b) { var c = b.k === 'end' ? $('.dm-end') : $('.dm-over'); return c.offsetTop }
-  function poseTo(b) { var p = pose(b); if (camB === p && boxA && box) { boxA = box.slice(); camA = Object.assign({}, cam); camT = 0; camLen = .9; return } camA = cam ? Object.assign({}, cam) : Object.assign({}, p); camB = p; camT = cam ? 0 : 1; camLen = b.k === 'go' ? 1.9 : b.k === 'step' ? 1.1 : 1.7; boxA = (box || area(b)).slice() }
+  function poseTo(b) { // a move that is cut short hands over the view as it is, and its speed
+    var late = camT > .85 && camT < .98; rush = camT > .2 && camT < .98; var p = pose(b), from = cam ? Object.assign({}, cam, { fit: cam.fit * lift }) : Object.assign({}, p); lift = 1
+    if (camB === p && boxA && box) { boxA = box.slice(); camA = from; camT = 0; camLen = late ? 1.45 : .9; return }
+    camA = from; camB = p; camT = cam ? 0 : 1; camLen = b.k === 'go' ? 1.9 : b.k === 'step' ? 1.1 : 1.7; boxA = (box || area(b)).slice()
+  }
   function arc(a, b, h, t) { return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t) + 4 * h * t * (1 - t)] }
   var PICKUP = 5, RECEIVE = 6, TEST = 7, REVIEW = 8, BILL = 9, SHIP = 10, DELIVER = 11, END = 12, TRUCK = [4.55, -4.15], STOP = [-.35, -6.9] // the parts of the job by number, and where the truck stands
   var SITE = [-3.95, -5.35, 1.66], BENCH = [.25, 1.85, 1.98], DOCK = [4.66, .2, 1.98], ASK = [-4.85, -5.05, 1.45], FRONT = [-4.85, -1.05, 1.9], turn3 = { q: null, v: [0, 0] }, looked = [0, 0]
   function room(ms, dt) {
     var b = list[at], g = b.k === 'go' ? t : 99, n = b.k === 'over' ? -1 : b.k === 'end' ? END + 1 : b.s, L = world.lab, p = { show: true }, s, e
-    camT = Math.min(1, camT + dt / camLen); e = seg(camT, 0, 1); var ar = area(b); cam = cam || {}; Object.keys(camB).forEach(function (k) { cam[k] = k === 'fit' ? Math.exp(lerp(Math.log(camA.fit), Math.log(camB.fit), e)) : lerp(camA[k], camB[k], e) }); var hop = Math.hypot(camA.x - camB.x, camA.y - camB.y); box = ar.map(function (v, i) { return lerp(boxA[i], v, e) }); world.box(box[0], box[1], box[2], box[3])
-    s = Object.assign({}, MS.REST, cam, { x: X + cam.x, y: Y + cam.y, fade: 7, idle: .35, dust: 1, ox: X, oy: Y }); s.fit *= 1 + Math.min(1.3, hop * .16) * Math.sin(Math.PI * camT) * (camT < 1 ? 1 : 0); s.turn += looked[0] + 1.6 * Math.sin(clock * .24); s.tilt = clamp(s.tilt + looked[1], 0, 86)
+    camT = Math.min(1, camT + dt / camLen); e = rush ? 1 - Math.pow(1 - camT, 2.2) : seg(camT, 0, 1); var ar = area(b); cam = cam || {}; Object.keys(camB).forEach(function (k) { cam[k] = k === 'fit' ? Math.exp(lerp(Math.log(camA.fit), Math.log(camB.fit), e)) : lerp(camA[k], camB[k], e) }); var hop = Math.hypot(camA.x - camB.x, camA.y - camB.y); box = ar.map(function (v, i) { return lerp(boxA[i], v, e) }); world.box(box[0], box[1], box[2], box[3])
+    s = Object.assign({}, MS.REST, cam, { x: X + cam.x, y: Y + cam.y, fade: 7, idle: .35, dust: 1, ox: X, oy: Y }); lift = 1 + Math.min(1.3, hop * .16) * Math.sin(Math.PI * seg(camT, 0, 1)); s.fit *= lift; s.turn += looked[0] + 1.6 * Math.sin(clock * .24); s.tilt = clamp(s.tilt + looked[1], 0, 86)
     // the truck and the driver: out along the front to the customer, back to the dock, and out again
     var out = n === PICKUP || n === DELIVER, home = !out && n !== RECEIVE && n !== END, d = n === RECEIVE || n === END || out ? (b.k === 'go' ? seg(g, .7, 2.6) : 1) : 1, way = out ? d : 1 - d, h = L.haul, id = b.k === 'step' ? b.id : ''; if (home) way = 0
     h.x = lerp(TRUCK[0], STOP[0], way); h.y = lerp(TRUCK[1], STOP[1], way); h.go = b.k === 'go' && d > 0 && d < 1; h.face = Math.PI * (out ? 1 : n === RECEIVE || n === END ? 1 - seg(g, .5, 1.1) : 1); if (home) h.face = Math.PI
