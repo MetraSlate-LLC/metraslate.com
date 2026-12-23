@@ -3,8 +3,8 @@
  *
  *   MS.crew                 the jobs, in the order the work reaches them
  *   lab.people[id]          { g: group, x, y } in the room; lab.crowd({ on: id }) says who is working; everyone else looks at the visitor
- *   lab.greet(seconds)      MetraGnome's entrance: a door comes up, he walks out, tips his hat, and goes back in; -1 puts it all away
- *   MS.host                 how he looks; everything he does stays the same whatever stands here
+ *   lab.greet(seconds)      MetraGnome's entrance: a door comes up, he steps out, touches his beanie, and backs in again; -1 puts it all away
+ *   MS.host                 where his door stands, and when the door is gone; needs scene/cutout.js
  *   lab.haul                what the driver and the truck are doing: { x, face, ride, at: [x, y], look, phone, beam: [x, y, z], sign } */
 (function () {
   'use strict'
@@ -19,7 +19,7 @@
     reviewer: { name: 'Reviewer', x: .62, y: -2.55, face: -.5, at: [1.38, -1.42, 1.46], shirt: ['#3fc1b0', '#25a896'], coat: '#4c4470', beard: '#f1ecfb', round: 1 },
     billing: { name: 'Billing', x: -2.28, y: -4.15, face: -.5, at: [-1.45, -3.05, 1.46], shirt: ['#5b9dff', '#3f86f0'], coat: '#26365f', braid: '#7a4a33' }
   }
-  MS.host = { shirt: ['#7c5cff', '#6a48ee'], hat: '#2e2549', coat: '#241c3a', beard: '#f7f3ff', size: 1.16, at: [-.4, -5.9] }
+  MS.host = { at: [-.4, -5.9], gone: 8.4 }
   var room = P.room, movers = P.movers, theme = P.theme, draw = P.draw
   P.room = function () {
     room.call(this); var a = this.add.bind(this)
@@ -63,15 +63,8 @@
     var beard = turned([[0, -.5], [.03, -.47], [.085, -.36], [.15, -.21], [.2, -.05], [.205, .05], [.15, .1], [0, .1]], 30, 1, .62), ball = new T.SphereGeometry(1, 20, 16), eye = new T.MeshBasicMaterial({ color: '#17121f' })
     var crate = box(.78, .62, .3, .05)
     // the MetraSlate mark, laid on something round: how wide it is there, its size, how high it starts, and which side
-    var HAT = [[.335, .01], [.325, .035], [.27, .075], [.235, .16], [.19, .32], [.135, .5]], BODY = [[.365, .3], [.35, .46], [.29, .64], [.22, .76]], sewn = new T.MeshBasicMaterial({ map: this.signs[0], transparent: true, depthWrite: false })
-    function mark(prof, w, z0, back, lean, flat) {
-      var h = w / 1.2, g = new T.PlaneGeometry(1, 1, 16, 12), p = g.attributes.position; for (var i = 0; i < p.count; i++) {
-        var z = z0 + (p.getY(i) + .5) * h, k = 0; while (k < prof.length - 2 && z > prof[k + 1][1]) k++; var r = MS.lerp(prof[k][0], prof[k + 1][0], (z - prof[k][1]) / (prof[k + 1][1] - prof[k][1])) + .012, a = p.getX(i) * w / r, q = lean ? Math.max(0, z - .06) / .8 : 0
-        p.setXYZ(i, (back ? 1 : -1) * r * sin(a) + .2 * q * q * q, (back ? -1 : 1) * r * (flat || 1) * cos(a) - .16 * q * q, z - .1 * q * q * q)
-      } var o = new T.Mesh(g, sewn); o.renderOrder = 3; return o
-    }
     function gnome(id, c) {
-      var g = new T.Group, up = new T.Group, h = new T.Group, m = new T.MeshStandardMaterial({ color: c.shirt[0], metalness: 0, roughness: .7, envMap: me.w.env, envMapIntensity: .8, emissive: c.shirt[0], emissiveIntensity: .16 }), coat = mat(c.coat), low = id === 'driver' || c.size ? 0 : .3, arms = [], cap = null
+      var g = new T.Group, up = new T.Group, h = new T.Group, m = new T.MeshStandardMaterial({ color: c.shirt[0], metalness: 0, roughness: .7, envMap: me.w.env, envMapIntensity: .8, emissive: c.shirt[0], emissiveIntensity: .16 }), coat = mat(c.coat), low = id === 'driver' ? 0 : .3, arms = []
       g.position.set(c.x, c.y, 0); g.rotation.z = c.face; me.g.add(g); if (low) { var k = new T.Mesh(crate, me.mat('wood')); g.add(k); var stand = k } up.position.z = low; g.add(up)
       function add(geo, x, y, z, mt, to, s) { var o = new T.Mesh(geo, mt || me.gear); o.position.set(x, y, z); if (s) o.scale.set(s[0], s[1], s[2]); (to || h).add(o); return o }
       add(body, 0, 0, 0, coat, up); add(belt, 0, 0, 0, me.gear, up); add(box(.11, .03, .09, .015), 0, .34, .295, me.mat('brass'), up)
@@ -79,12 +72,11 @@
         add(ball, s * .15, .07, .085, me.gear, up, [.12, .19, .085])
         var arm = new T.Group; arm.position.set(s * .25, .02, .68); up.add(arm); arms.push(arm); arm.add(new T.Mesh(limb([[0, 0, 0], [s * .09, .1, -.08], [s * .06, .26, -.08], [-s * .06, .4, -.02]], .072), coat)); add(ball, -s * .08, .44, 0, m, arm, [.085, .09, .085])
       })
-      h.position.z = .93; up.add(h); add(head, 0, 0, 0, me.skin); if (c.beanie) c.beanie(h, m); else if (id === 'host') { cap = new T.Group; cap.position.z = .1; h.add(cap); add(hat, 0, 0, 0, mat(c.hat), cap); cap.add(mark(HAT, .36, .1, 0, 1)); up.add(mark(BODY, .5, .33, 1, 0, .9)); add(turned([[.322, .036], [.302, .1], [.31, .1], [.332, .036]], 36, 1, .98), 0, 0, 0, new T.MeshBasicMaterial({ color: '#cfc2ff' }), cap); add(ball, 0, -.02, .1, mat(c.beard), h, [.19, .17, .09]) } else add(hat, 0, 0, .1, m); add(ball, 0, .235, -.01, me.nose, h, [.07, .075, .065]); [-1, 1].forEach(function (s) { add(ball, s * .085, .2, .055, eye, h, [.022, .016, .03]); add(ball, s * .215, -.01, -.01, me.skin, h, [.045, .06, .07]) })
+      h.position.z = .93; up.add(h); add(head, 0, 0, 0, me.skin); add(hat, 0, 0, .1, m); add(ball, 0, .235, -.01, me.nose, h, [.07, .075, .065]); [-1, 1].forEach(function (s) { add(ball, s * .085, .2, .055, eye, h, [.022, .016, .03]); add(ball, s * .215, -.01, -.01, me.skin, h, [.045, .06, .07]) })
       if (c.beard) { var bm = mat(c.beard); add(beard, 0, .13, -.08, bm, h, c.round ? [1.15, 1.2, .84] : null).rotation.x = .5; [-1, 1].forEach(function (s) { var u = add(ball, s * .075, .225, -.075, bm, h, [.095, .045, .04]); u.rotation.y = s * .38 }) }
       if (c.braid) { var hm = mat(c.braid); [-1, 1].forEach(function (s) { add(ball, s * .19, .06, .02, hm, h, [.07, .13, .13]); for (var j = 0; j < 5; j++) add(ball, s * (.215 + .012 * j), .14, -.1 - j * .085, hm, h, [.058 - j * .004, .055, .055]); add(ball, s * .27, .14, -.52, m, h, [.05, .05, .035]); add(ball, s * .272, .14, -.58, hm, h, [.04, .035, .055]) }); add(new T.TorusGeometry(.05, .012, 8, 18, PI), 0, .205, -.085, me.nose).rotation.x = -PI / 2 }
       if (id === 'service') { add(new T.TorusGeometry(.245, .017, 10, 40, PI), 0, 0, .0).rotation.x = PI / 2; [-1, 1].forEach(function (s) { var e = cyl(.07, .07, .05, 20); e.rotateY(PI / 2); add(e, s * .25 - .025, .01, 0) }); add(limb([[.25, .02, -.03], [.24, .16, -.1], [.12, .24, -.12]], .012), 0, 0, 0); add(ball, .11, .245, -.12, me.gear, h, [.025, .025, .025]) }
       if (id === 'technician') { [-1, 1].forEach(function (s) { add(new T.TorusGeometry(.075, .016, 10, 26), s * .088, .222, .06, me.mat('brass')).rotation.x = PI / 2 }); add(limb([[-.02, .235, .06], [.02, .235, .06]], .011), 0, 0, 0, me.mat('brass')) }
-      if (c.size) { [-1, 1].forEach(function (s) { add(new T.TorusGeometry(.082, .015, 10, 30), s * .096, .232, .05).rotation.x = PI / 2; add(limb([[s * .178, .225, .06], [s * .235, .1, .06], [s * .235, -.02, .05]], .011), 0, 0, 0) }); add(limb([[-.018, .262, .065], [.018, .262, .065]], .012), 0, 0, 0) }
       if (id === 'reviewer') { [-1, 1].forEach(function (s) { add(new T.TorusGeometry(.06, .009, 10, 26), s * .075, .235, .04).rotation.x = PI / 2 }); add(box(.3, .02, .38, .02), .0, .5, .55, me.mat('white'), up) }
       if (id === 'billing') add(box(.24, .02, .17, .02), 0, .47, .63, me.mat('steel'), up)
       if (id === 'shipping') { var pc = add(limb([[0, 0, 0], [0, 0, .14]], .012), .2, .1, .08, me.mat('brass')); pc.rotation.x = -1.1 }
@@ -92,18 +84,19 @@
         add(limb([[-.24, .1, .74], [-.05, .32, .56], [.2, .28, .36], [.36, .02, .3]], .022), 0, 0, 0, me.gear, up); add(box(.12, .26, .2, .03), .4, -.02, .16, me.mat('wood'), up)
         var ph = me.phone = new T.Group; ph.position.set(.09, .5, .06); ph.rotation.set(-.5, 0, 0); arms[0].add(ph); add(box(.2, .025, .36, .02), 0, 0, 0, me.gear, ph); me.phoneFace = add(new T.PlaneGeometry(.17, .32), 0, -.014, .18, new T.MeshBasicMaterial({ color: '#8f7bff' }), ph); me.phoneFace.rotation.x = PI / 2
       }
-      fuse(up); fuse(h); arms.forEach(fuse); return { g: g, up: up, h: h, m: m, c: c, arms: arms, cap: cap, stand: stand, low: low, z: c.face, k: Object.keys(me.people).length * 1.7 }
+      fuse(up); fuse(h); arms.forEach(fuse); return { g: g, up: up, h: h, m: m, c: c, arms: arms, stand: stand, low: low, z: c.face, k: Object.keys(me.people).length * 1.7 }
     }
     Object.keys(MS.crew).forEach(function (id) { me.people[id] = gnome(id, MS.crew[id]) })
     // MetraGnome and his door: a lit way through that stands on the floor by itself
-    var ho = this.host = gnome('host', Object.assign({ x: 0, y: 0, face: PI }, MS.host)); ho.g.visible = false
+    var ho = this.host = MS.Cutout((MS.base || '') + 'scene/art/host.pack' + (MS.v || ''), 2.2, .0095), sh = this.shade = new T.Mesh(new T.PlaneGeometry(1.5, .9), new T.MeshBasicMaterial({ transparent: true, depthWrite: false, opacity: 0 })); ho.g.visible = sh.visible = false; sh.renderOrder = 1; this.g.add(ho.g); this.g.add(sh)
     var dr = this.door = new T.Group, lit = this.lit = new T.MeshBasicMaterial({ color: '#a58fff' }), leaf = this.leaf = new T.Group, wd = this.leafM = mat('#3a2c66'); dr.position.set(MS.host.at[0], MS.host.at[1], 0); dr.visible = false; this.g.add(dr); function dm(geo, m, x, y, z, to) { var o = new T.Mesh(geo, m); o.position.set(x, y, z); (to || dr).add(o); return o }
     ;[-1, 1].forEach(function (s) { dm(box(.12, .2, 2.62, .03), me.gear, s * .86, 0, 0); dm(box(.035, .22, 2.5, .01), lit, s * .79, 0, .02) }); dm(box(1.84, .2, .12, .03), me.gear, 0, 0, 2.54); dm(box(1.6, .22, .035, .01), lit, 0, 0, 2.5); dm(box(1.9, .5, .05, .02), me.gear, 0, -.1, 0)
     function wash(w, h, f) { var c = document.createElement('canvas'), q = c.getContext('2d'); c.width = w; c.height = h; f(q, w, h); var t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t }
     this.way = dm(new T.PlaneGeometry(1.56, 2.46), new T.MeshBasicMaterial({ map: wash(128, 200, function (q, w, h) { var a = q.createRadialGradient(w / 2, h * .62, 4, w / 2, h * .62, h * .72); a.addColorStop(0, '#ffffff'); a.addColorStop(.3, '#d9ccff'); a.addColorStop(1, '#6d4bff'); q.fillStyle = a; q.fillRect(0, 0, w, h) }) }), 0, .06, 1.27); this.way.rotation.x = PI / 2
     this.pool = dm(new T.PlaneGeometry(3.6, 3.2), new T.MeshBasicMaterial({ map: wash(128, 128, function (q, w, h) { q.scale(1, 1.72); var a = q.createRadialGradient(w / 2, 2, 2, w / 2, 2, w / 2); a.addColorStop(0, 'rgba(190,170,255,.95)'); a.addColorStop(.45, 'rgba(150,124,255,.4)'); a.addColorStop(1, 'rgba(124,92,255,0)'); q.fillStyle = a; q.fillRect(0, 0, w, h) }), transparent: true, opacity: 0, depthWrite: false }), 0, -1.72, .07)
+    sh.material.map = wash(128, 64, function (q, w, h) { q.scale(1, .5); var a = q.createRadialGradient(w / 2, h, 4, w / 2, h, w / 2); a.addColorStop(0, 'rgba(8,4,20,.75)'); a.addColorStop(1, 'rgba(8,4,20,0)'); q.fillStyle = a; q.fillRect(0, 0, w, 2 * h) })
     leaf.position.set(-.77, -.05, .04); dr.add(leaf); dm(box(1.54, .07, 2.44, .02), wd, .77, 0, 0, leaf); [.32, 1.42].forEach(function (z) { dm(box(1.14, .1, .84, .03), me.gear, .77, 0, z, leaf); dm(box(1.02, .115, .72, .03), wd, .77, 0, z + .06, leaf) }); dm(ball, me.mat('brass'), 1.4, -.1, 1.2, leaf).scale.set(.06, .06, .06); dm(ball, me.mat('brass'), 1.4, .1, 1.2, leaf).scale.set(.06, .06, .06); fuse(leaf); fuse(dr)
-    this.kit = { gnome: gnome, mat: mat, fuse: fuse, turned: turned, limb: limb, ball: ball, mark: mark, sewn: sewn }
+    this.kit = { mat: mat, fuse: fuse, ball: ball }
     // the driver's truck: an open seat, a bed at the back for the box
     var tr = this.truck = new T.Group, paint = this.paint = mat('#7a5df0'); this.g.add(tr); function tm(geo, m, x, y, z, r) { var o = new T.Mesh(geo, m); o.position.set(x, y, z); if (r) o.rotation.set(r[0], r[1], r[2]); tr.add(o); return o }
     tm(box(2.5, 1.06, .2, .08), me.gear, 0, 0, .24); tm(box(1.35, 1.16, .1, .04), paint, -.55, 0, .44); [-1, 1].forEach(function (s) { tm(box(1.35, .07, .3, .03), paint, -.55, s * .55, .5) }); tm(box(.07, 1.1, .3, .03), paint, -1.2, 0, .5); tm(box(.08, 1.12, .78, .04), paint, .16, 0, .44)
@@ -117,17 +110,16 @@
   P.theme = function (l) {
     theme.call(this, l); if (!this.people) return; var me = this
     Object.keys(this.felt).forEach(function (k) { me.felt[k].emissiveIntensity = l ? .34 : .1 }); this.gear.color.set(l ? '#4a4460' : '#2a243c')
-    this.day = l; this.lit.color.set(l ? '#7c5cff' : '#a58fff'); this.people.host = this.host; Object.keys(this.people).forEach(function (id) { var p = me.people[id]; p.m.color.set(p.c.shirt[l ? 1 : 0]); p.m.emissive.set(p.c.shirt[l ? 1 : 0]); p.m.emissiveIntensity = l ? .36 : .16 }); delete this.people.host
+    this.day = l; this.lit.color.set(l ? '#7c5cff' : '#a58fff'); Object.keys(this.people).forEach(function (id) { var p = me.people[id]; p.m.color.set(p.c.shirt[l ? 1 : 0]); p.m.emissive.set(p.c.shirt[l ? 1 : 0]); p.m.emissiveIntensity = l ? .36 : .16 })
   }
-  // the entrance, by the second: the door rises, opens, he walks out, tips his hat, and later goes back in and the door goes with him
+  // the entrance, by the second: the door rises, opens, he steps out, touches his beanie, and later backs in and the door goes with him.
+  // His clip is 111 pictures: 0 to 50 he walks, from 51 he raises his hand and lowers it again.
   P.greet = function (T) {
-    var d = this.door, p = this.host; if (!d) return; var s = MS.seg, on = T >= 0 && T < 7.6; d.visible = on; p.g.visible = on && T > .95 && T < 6.6; if (!on) return
-    var up = s(T, 0, .6) * (1 - s(T, 7.0, 7.5)), open = s(T, .65, 1.35) * (1 - s(T, 6.5, 6.95)), out = s(T, 1.0, 2.5) - s(T, 5.05, 6.45), turn = s(T, 4.6, 5.15), a = MS.host.at, walk = (T > 1.05 && T < 2.4 || T > 5.1 && T < 6.4) ? 1 : 0, k = MS.host.size || 1
+    var d = this.door, p = this.host, sh = this.shade; if (!d) return; var s = MS.seg, H = MS.host, on = T >= 0 && T < H.gone, a = H.at; d.visible = on; p.g.visible = sh.visible = on && p.ready && T > .95 && T < 7.4; if (!on) return
+    var up = s(T, 0, .6) * (1 - s(T, 7.8, 8.3)), open = s(T, .65, 1.35) * (1 - s(T, 7.3, 7.75)), out = s(T, .95, 2.9) - s(T, 5.5, 7.3)
     d.scale.set(1, 1, Math.max(.001, up)); this.leaf.rotation.z = -1.95 * open; this.pool.material.opacity = (this.day ? .5 : .75) * open * up; this.way.visible = open > .01
-    var hand = s(T, 2.6, 2.95) * (1 - s(T, 4.0, 4.35)), tip = s(T, 2.95, 3.3) * (1 - s(T, 3.75, 4.05)), step = walk * Math.abs(sin(T * 8.4))
-    p.g.position.set(a[0], a[1] + .42 - 1.75 * out, 0); p.g.rotation.z = PI + PI * turn; p.g.scale.setScalar(k); p.up.position.z = .05 * step; p.up.rotation.set(-.13 * tip, walk * .07 * sin(T * 8.4), 0); p.up.scale.z = 1 + .012 * sin(T * 1.6)
-    p.arms[1].rotation.set(1.3 * hand + .12 * tip, 0, -.42 * hand); p.arms[0].rotation.set(-.35 + .3 * walk * sin(T * 8.4), 0, 0); p.h.rotation.x = .06 * hand - .1 * tip; p.h.rotation.z = .05 * sin(T * 1.1)
-    p.cap.position.set(.05 * tip, .03 * tip, .1 + .2 * tip); p.cap.rotation.set(-.2 * tip, .3 * tip, 0)
+    p.show(function (k) { var t = T + k / 28; return t < 5.5 ? (t - 1) * 28 : 50 - (t - 5.5) * 28 }); p.g.position.set(a[0], a[1] - .3 - 1.03 * out, .02); p.g.scale.setScalar(MS.lerp(.84, 1, out)); p.face(this.w.cam); p.m.opacity = s(out, 0, .12); p.m.color.setScalar(MS.lerp(.3, 1, s(out, 0, .5)))
+    sh.position.set(a[0], p.g.position.y, .06); sh.material.opacity = s(out, .3, .6)
   }
   P.crowd = function (s) { this.who = s }
   P.draw = function (t) {

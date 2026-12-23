@@ -100,7 +100,7 @@
   }
 
   // ---- the room
-  var world = null, X = 0, Y = 0, cam = null, camA = null, camB = null, camT = 1, camLen = 1.6, box = null, boxA = null, lift = 1, rush = false, open = 0, host = -1, TIP = 3.5, DARK = 1.5, club = false // MetraGnome's entrance, in seconds; the lab starts coming up behind him at TIP
+  var world = null, X = 0, Y = 0, cam = null, camA = null, camB = null, camT = 1, camLen = 1.6, box = null, boxA = null, lift = 1, rush = false, open = 0, host = -1, late0 = 0, TIP = 4.3, DARK = 1.5, club = false // MetraGnome's entrance, in seconds; the lab starts coming up behind him at TIP
   var POSE = {
     over: { x: .35, y: -1.0, z: .7, fit: 7.300, tilt: 55, turn: 10, fov: 40 }, door: { x: -.4, y: -6.7, z: 1.16, fit: 1.75, tilt: 77, turn: 9, fov: 36 }, tall: { x: -.1, y: -1.1, z: .7, fit: 6.300, tilt: 50, turn: 8, fov: 40 },
     customer: { x: -4.85, y: -5.35, z: 1.32, fit: 1.180, tilt: 70, turn: 24, fov: 36 }, service: { x: -4.4, y: -1.35, z: 1.45, fit: 1.150, tilt: 71, turn: -22, fov: 36 }, shipping: { x: 5.4, y: -.5, z: 1.25, fit: 1.450, tilt: 66, turn: -16, fov: 40 },
@@ -110,9 +110,10 @@
   Object.keys(NAME).forEach(function (id) { POSE['to ' + id] = Object.assign({}, POSE[id], { fit: POSE[id].fit * 1.32 }) }); Object.assign(POSE['to technician'], { x: 1.5, y: 1.4, z: 1.7, fit: 1.9, turn: 14, tilt: 70 }); Object.assign(POSE['to shipping'], { x: 5.8, y: -.6, z: 1.35, fit: 2.1 }); // a phone shows the whole gnome
   POSE['test wide'] = Object.assign({}, POSE.test, { x: -.5, fit: 1.14 })
   function hail(b) { return b.k === 'over' && host >= 0 && host < TIP + .4 }
-  function party(b) { return b.k === 'end' && !calm && t >= DARK && !!world && !!world.lab.club } // the lab has closed, and MetraGnome is at the booth
+  function enters(p, dt) { if (p.ready || host < .6 || host >= TIP) return host + dt; late0 += dt; return p.failed || late0 > 6 ? TIP : host } // the door waits for his pictures, but not for long
+  function party(b) { return b.k === 'end' && !calm && t >= DARK && !!world && !!world.lab.club && world.lab.club.dj.ready } // the lab has closed, and MetraGnome is at the booth
   function pose(b) {
-    if (party(b)) { var q = area(b), w = Math.min(q[2], q[3]); POSE.club.fit = Math.max(3.75 * w / q[2], 1.72 * w / q[3]); return POSE.club }
+    if (party(b)) { var q = area(b), w = Math.min(q[2], q[3]); POSE.club.fit = Math.max(4.2 * w / q[2], 1.8 * w / q[3]); return POSE.club }
     if (hail(b)) return POSE.door
     if (b.id === 'i13' || b.k === 'go' && b.s === RECEIVE) return POSE.dock; if (b.k !== 'over' && b.k !== 'end') return POSE[b.psi ? (wide ? 'test wide' : 'test') : !wide && b.k === 'go' ? 'to ' + b.who : b.who]; if (wide) return el.dataset.film && b.k === 'over' ? Object.assign({}, POSE.over, { fit: 5.4 }) : POSE.over
     var a = area(b), m = Math.min(a[2], a[3]); POSE.tall.fit = Math.max(8.5 * m / a[2], 4.6 * m / a[3]); return POSE.tall // everyone has to fit, whatever the shape of the window
@@ -159,8 +160,8 @@
     if (n < 0 || club) G[3] *= seg(built, .7, 1.4)
     s.gx = X + G[0]; s.gy = Y + G[1]; s.gz = G[2]; s.gs = G[3] < .02 ? 0 : G[3]; s.gtilt = lerp(up, s.tilt, .7); s.gturn = s.turn * .8 + spin; s.psi = psi; if (n >= TEST && n <= BILL) { s.gtilt = 82; s.gturn = 0 }
     // the room builds itself while the first words are read
-    if (host >= 0) { var h0 = hail(b); host = b.k === 'over' && host < 7.6 ? host + dt : -1; if (h0 && !hail(b)) poseTo(b) } L.greet(b.k === 'end' && (calm || !L.club) ? t - .6 : host); if (party(b) !== club) { club = !club; if (club) poseTo(b); if (club) el.dataset.theme = 'dark'; else delete el.dataset.theme; if (light()) world.theme(!club) }
-    if (light() || world.el.style.opacity !== '1') world.el.style.opacity = b.k === 'end' && light() && L.club && !calm ? 1 - seg(t, DARK - .3, DARK - .03) + seg(t, DARK + .1, DARK + .5) : 1
+    if (host >= 0) { var h0 = hail(b); host = b.k === 'over' && host < MS.host.gone ? enters(L.host, dt) : -1; if (h0 && !hail(b)) poseTo(b) } L.greet(b.k === 'end' && (calm || !L.club || !L.club.dj.ready) ? t - .6 : host); if (party(b) !== club) { club = !club; if (club) poseTo(b); if (club) el.dataset.theme = 'dark'; else delete el.dataset.theme; if (light()) world.theme(!club) }
+    if (light() || world.el.style.opacity !== '1') world.el.style.opacity = b.k === 'end' && light() && L.club && L.club.dj.ready && !calm ? 1 - seg(t, DARK - .3, DARK - .03) + seg(t, DARK + .1, DARK + .5) : 1
     if (club) built = Math.max(0, 9 - (t - DARK) * 9); else if (!(host >= 0 && host < TIP)) built = Math.min(9, built + dt * (calm ? 99 : at === 0 && b.k === 'go' && !b.s ? 5 : 2.1)); L.clock = Math.max(.01, built); FL.forEach(function (f) { world.put(f[0], .34 * (f[2] ? seg(built, 6.4, 7.4) : seg(built, .2 + f[1] * .62, .8 + f[1] * .62)), .034) })
     // the request, the quote and the approval go between the two desks
     if (b.k === 'go' && n >= 1 && n <= 3 && g > .5 && g < 1.7) { e = seg(g, .5, 1.7); p.hex = [(n === 2 ? arc(FRONT, ASK, .7, e) : arc(ASK, FRONT, .7, e)).concat(1)] } p.ding = (n === 1 || n === 3) && b.k === 'go' && g > 1.65 ? g - 1.65 : null
@@ -219,7 +220,7 @@
 
   // ---- start
   function start() {
-    MS.base = here; var canvas = document.createElement('canvas'); canvas.className = 'dm-world'; canvas.setAttribute('aria-hidden', 'true'); el.insertBefore(canvas, el.firstChild); MS.Lab.rows = [[60, 58, 60, 62], [150, 148, 151, 152], [240, 238, 241, 242], [300, 298, 301, 302]]
+    MS.base = here; MS.v = v; var canvas = document.createElement('canvas'); canvas.className = 'dm-world'; canvas.setAttribute('aria-hidden', 'true'); el.insertBefore(canvas, el.firstChild); MS.Lab.rows = [[60, 58, 60, 62], [150, 148, 151, 152], [240, 238, 241, 242], [300, 298, 301, 302]]
     Promise.all([document.fonts.load('58px ArchExpS', '0123'), document.fonts.load('600 48px Arch', 'psi')]).then(function () {
       try { world = new MS.World(canvas, { light: light() }) } catch (e) { world = null; root.classList.add('dmflat'); return begin() }
       MS.setStage(world); MS.world = world; X = MS.places.L[0]; Y = MS.places.L[1]; FL = world.lab.floor.slice(); var have = {}; FL.forEach(function (f) { have[f[0]] = 1 }); for (var i = 0; i < 10242; i++) { var x = world.flat[2 * i] - X, y = world.flat[2 * i + 1] - Y; if (!have[i] && (Math.hypot(x + 1.6, y + 3.7) < 2.0 || Math.hypot(x - 6.3, y + 1.7) < 1.7 || Math.hypot(x - 4.2, y + 4.3) < 2.1 || x > -2.9 && x < 3.6 && Math.abs(y - lerp(-6.65, -4.35, clamp((x + 2.4) / 6, 0, 1))) < 1.0)) FL.push([i, 0, 1]) }
@@ -229,11 +230,11 @@
       world.r.compileAsync(world.scene, world.cam).then(warm, warm)
     })
   }
-  function begin() { measure(); boxA = null; box = null; cam = null; var h = location.hash.slice(1); if (world && !NAME[h]) { host = 0; late = true } enter(); if (NAME[h]) play(h); ready = true; MS.demo.ready = true; requestAnimationFrame(function (ms) { last = ms; frame(ms) }) }
+  function begin() { measure(); boxA = null; box = null; cam = null; var h = location.hash.slice(1); if (world) { world.lab.host.load(); if (world.lab.club) setTimeout(world.lab.club.dj.load, 6000); if (!NAME[h]) { host = 0; late = true } } enter(); if (NAME[h]) play(h); ready = true; MS.demo.ready = true; requestAnimationFrame(function (ms) { last = ms; frame(ms) }) }
   new MutationObserver(function () { if (world) world.theme(light() && !club); shown.forEach(function (i) { i.remove() }); shown = []; near(4) }).observe(root, { attributes: true, attributeFilter: ['data-theme'] })
   MS.demo = { play: play, step: step, over: over, go: function (id, s) { for (var i = 0; i < ALL.length; i++) if (ALL[i].id === id) { list = ALL.slice(1); mode = null; was = ALL[i - 1]; at = i - 1; t = s || 0; enter(); open = 1; camT = 1; return } }, seek: function (n, s) { host = -1; if (world) world.lab.snap = 1; list = ALL; was = null; at = n; t = s || 0; enter(); camT = 1 }, tick: function (dt, ms) { spring(dt); tick(dt, ms) }, state: function () { var b = list[at]; return { at: at, n: list.length, k: b.k, id: b.id, s: b.s, i: b.i, t: t, mode: mode, paused: paused } }, pause: setPause, beats: ALL, cut: function (l) { list = l.map(function (x) { return Object.assign({}, ALL[x[0]], x[1]) }); mode = null; was = null; at = 0; t = 0; cam = box = boxA = null; view = null; built = 0; open = 0; setPause(false); enter() }, loaded: function () { return !list.slice(at, at + 3).some(function (b) { return b.k === 'step' && (!shot(b).ok || b.val && !shot(ALL[b.i0 + 1]).ok) }) }, built: function (v) { built = v }, host: function (v) { host = v; poseTo(list[at]); camT = 1 } }
   measure(); if (!gl) return begin()
-  var files = ['vendor/three.min.js', 'scene/cells.js', 'scene/us.js', 'scene/scroll.js', 'scene/world.js', 'scene/lab.js', 'scene/crew.js', 'scene/club.js', 'scene/stories.js']
+  var files = ['vendor/three.min.js', 'scene/cells.js', 'scene/us.js', 'scene/scroll.js', 'scene/world.js', 'scene/lab.js', 'scene/cutout.js', 'scene/crew.js', 'scene/club.js', 'scene/stories.js']
   function load(i) { if (i === files.length) return start(); var s = document.createElement('script'); s.src = here + files[i] + v; s.onload = function () { load(i + 1) }; s.onerror = function () { root.classList.add('dmflat'); begin() }; document.head.appendChild(s) }
   if (document.readyState === 'complete') load(0); else addEventListener('load', function () { load(0) })
 })()
