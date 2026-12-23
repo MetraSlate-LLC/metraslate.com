@@ -100,20 +100,23 @@
   }
 
   // ---- the room
-  var world = null, X = 0, Y = 0, cam = null, camA = null, camB = null, camT = 1, camLen = 1.6, box = null, boxA = null, lift = 1, rush = false, open = 0
+  var world = null, X = 0, Y = 0, cam = null, camA = null, camB = null, camT = 1, camLen = 1.6, box = null, boxA = null, lift = 1, rush = false, open = 0, host = -1, TIP = 3.5 // MetraGnome's entrance, in seconds; the lab starts coming up behind him at TIP
   var POSE = {
-    over: { x: .35, y: -1.0, z: .7, fit: 7.300, tilt: 55, turn: 10, fov: 40 }, tall: { x: -.1, y: -1.1, z: .7, fit: 6.300, tilt: 50, turn: 8, fov: 40 },
+    over: { x: .35, y: -1.0, z: .7, fit: 7.300, tilt: 55, turn: 10, fov: 40 }, door: { x: -.4, y: -6.7, z: 1.16, fit: 1.75, tilt: 77, turn: 9, fov: 36 }, tall: { x: -.1, y: -1.1, z: .7, fit: 6.300, tilt: 50, turn: 8, fov: 40 },
     customer: { x: -4.85, y: -5.35, z: 1.32, fit: 1.180, tilt: 70, turn: 24, fov: 36 }, service: { x: -4.4, y: -1.35, z: 1.45, fit: 1.150, tilt: 71, turn: -22, fov: 36 }, shipping: { x: 5.4, y: -.5, z: 1.25, fit: 1.450, tilt: 66, turn: -16, fov: 40 },
     technician: { x: 1.35, y: 1.6, z: 1.55, fit: 1.150, tilt: 73, turn: -16, fov: 38 }, test: { x: -.62, y: 1.85, z: 1.68, fit: .9, tilt: 80, turn: -2, fov: 32 }, reviewer: { x: 1.5, y: -1.8, z: 1.5, fit: 1.150, tilt: 69, turn: 20, fov: 36 }, billing: { x: -1.6, y: -3.4, z: 1.45, fit: 1.150, tilt: 70, turn: 22, fov: 36 },
     driver: { x: -3.85, y: -5.7, z: 1.1, fit: 1.5, tilt: 68, turn: 6, fov: 36 }, dock: { x: 4.9, y: -2.9, z: 1.0, fit: 2.5, tilt: 62, turn: -14, fov: 38 }
   }
   Object.keys(NAME).forEach(function (id) { POSE['to ' + id] = Object.assign({}, POSE[id], { fit: POSE[id].fit * 1.32 }) }); Object.assign(POSE['to technician'], { x: 1.5, y: 1.4, z: 1.7, fit: 1.9, turn: 14, tilt: 70 }); Object.assign(POSE['to shipping'], { x: 5.8, y: -.6, z: 1.35, fit: 2.1 }); // a phone shows the whole gnome
   POSE['test wide'] = Object.assign({}, POSE.test, { x: -.5, fit: 1.14 })
+  function hail(b) { return b.k === 'over' && host >= 0 && host < TIP + .4 }
   function pose(b) {
+    if (hail(b)) return POSE.door
     if (b.id === 'i13' || b.k === 'go' && b.s === RECEIVE) return POSE.dock; if (b.k !== 'over' && b.k !== 'end') return POSE[b.psi ? (wide ? 'test wide' : 'test') : !wide && b.k === 'go' ? 'to ' + b.who : b.who]; if (wide) return el.dataset.film && b.k === 'over' ? Object.assign({}, POSE.over, { fit: 5.4 }) : POSE.over
     var a = area(b), m = Math.min(a[2], a[3]); POSE.tall.fit = Math.max(8.5 * m / a[2], 4.6 * m / a[3]); return POSE.tall // everyone has to fit, whatever the shape of the window
   }
   function area(b) { // where in the window the subject sits
+    if (hail(b)) return [0, 60, W, H - 130]
     if (b.k === 'over' || b.k === 'end') return el.dataset.film ? [0, 20, W, H * .74] : wide ? [W * .435, 72, W * .565 - 30, H - 72 - 60] : [0, 60, W, Math.max(150, lead(b) - 60)]
     if (b.k === 'go') return wide ? [0, 72, W, H - 72 - 190] : [0, 60, W, H - 60 - 200]
     return wide ? [24, 84, V.x - 48, H * .44] : [0, 58, W, V.y - 58 - 74]
@@ -129,7 +132,8 @@
   var SITE = [-3.95, -5.35, 1.66], BENCH = [.25, 1.85, 1.98], DOCK = [4.66, .2, 1.98], ASK = [-4.85, -5.05, 1.45], FRONT = [-4.85, -1.05, 1.9], turn3 = { q: null, v: [0, 0] }, looked = [0, 0]
   function room(ms, dt) {
     var b = list[at], g = b.k === 'go' ? t : 99, n = b.k === 'over' ? -1 : b.k === 'end' ? END + 1 : b.s, L = world.lab, p = { show: true }, s, e
-    camT = Math.min(1, camT + dt / camLen); e = rush ? 1 - Math.pow(1 - camT, 2.2) : seg(camT, 0, 1); var ar = area(b); cam = cam || {}; Object.keys(camB).forEach(function (k) { cam[k] = k === 'fit' ? Math.exp(lerp(Math.log(camA.fit), Math.log(camB.fit), e)) : lerp(camA[k], camB[k], e) }); var hop = Math.hypot(camA.x - camB.x, camA.y - camB.y); box = ar.map(function (v, i) { return lerp(boxA[i], v, e) }); world.box(box[0], box[1], box[2], box[3])
+    camT = Math.min(1, camT + dt / camLen); e = rush ? 1 - Math.pow(1 - camT, 2.2) : seg(camT, 0, 1); var ar = area(b); cam = cam || {}; Object.keys(camB).forEach(function (k) { cam[k] = lerp(camA[k], camB[k], e) }); var hop = Math.hypot(camA.x - camB.x, camA.y - camB.y); box = ar.map(function (v, i) { return lerp(boxA[i], v, e) }); cam.fit = Math.min(box[2], box[3]) * Math.exp(lerp(Math.log(camA.fit / Math.min(boxA[2], boxA[3])), Math.log(camB.fit / Math.min(ar[2], ar[3])), e)); // the size on the glass eases, whatever shape the window's free part takes on the way
+    world.box(box[0], box[1], box[2], box[3])
     s = Object.assign({}, MS.REST, cam, { x: X + cam.x, y: Y + cam.y, fade: 7, idle: .35, dust: 1, ox: X, oy: Y }); lift = 1 + Math.min(1.3, hop * .16) * Math.sin(Math.PI * seg(camT, 0, 1)); s.fit *= lift; s.turn += looked[0] + 1.6 * Math.sin(clock * .24); s.tilt = clamp(s.tilt + looked[1], 0, 86)
     // the truck and the driver: out along the front to the customer, back to the dock, and out again
     var out = n === PICKUP || n === DELIVER, home = !out && n !== RECEIVE && n !== END, d = n === RECEIVE || n === END || out ? (b.k === 'go' ? seg(g, .7, 2.6) : 1) : 1, way = out ? d : 1 - d, h = L.haul, id = b.k === 'step' ? b.id : ''; if (home) way = 0
@@ -153,7 +157,8 @@
     if (n < 0) G[3] *= seg(built, .7, 1.4)
     s.gx = X + G[0]; s.gy = Y + G[1]; s.gz = G[2]; s.gs = G[3] < .02 ? 0 : G[3]; s.gtilt = lerp(up, s.tilt, .7); s.gturn = s.turn * .8 + spin; s.psi = psi; if (n >= TEST && n <= BILL) { s.gtilt = 82; s.gturn = 0 }
     // the room builds itself while the first words are read
-    built = Math.min(9, built + dt * (calm ? 99 : 2.1)); L.clock = Math.max(.01, built); FL.forEach(function (f) { world.put(f[0], .34 * (f[2] ? seg(built, 6.4, 7.4) : seg(built, .2 + f[1] * .62, .8 + f[1] * .62)), .034) })
+    if (host >= 0) { var h0 = hail(b); host = b.k === 'over' && host < 7.6 ? host + dt : -1; if (h0 && !hail(b)) poseTo(b) } L.greet(b.k === 'end' ? t - .6 : host)
+    if (!(host >= 0 && host < TIP)) built = Math.min(9, built + dt * (calm ? 99 : 2.1)); L.clock = Math.max(.01, built); FL.forEach(function (f) { world.put(f[0], .34 * (f[2] ? seg(built, 6.4, 7.4) : seg(built, .2 + f[1] * .62, .8 + f[1] * .62)), .034) })
     // the request, the quote and the approval go between the two desks
     if (b.k === 'go' && n >= 1 && n <= 3 && g > .5 && g < 1.7) { e = seg(g, .5, 1.7); p.hex = [(n === 2 ? arc(FRONT, ASK, .7, e) : arc(ASK, FRONT, .7, e)).concat(1)] } p.ding = (n === 1 || n === 3) && b.k === 'go' && g > 1.65 ? g - 1.65 : null
     // the box: on the truck, onto the rollers, opened, and later packed and loaded again
@@ -177,16 +182,16 @@
     clock += dt; var b = list[at], wait = b.k === 'step' && !shot(b).ok, nx = list[at + 1]
     if (!wait && (!paused || b.k === 'over' || t < (b.k === 'step' ? b.len - .8 : b.len ? b.len - .35 : 9))) t += dt
     if (!paused && b.len && t >= b.len && !(nx && nx.k === 'step' && !shot(nx).ok)) { finish2(b); b = list[at] }
-    if (b.k === 'over' && !calm && !paused && auto && t > 13 && !Object.keys(seen).length) { play(); b = list[at] }
+    if (b.k === 'over' && !calm && !paused && auto && t > (late ? 13 + TIP : 13) && !Object.keys(seen).length) { play(); b = list[at] }
     var tgt = b.k === 'step' ? 1 : 0; open = calm ? tgt : clamp(open + (tgt ? 1 : -1) * dt / .55, 0, 1)
-    fade(ovr, b.k === 'over' ? seg(t, .1, .6) : Math.max(0, (ovr.o || 0) - dt * 4)); fade(end, b.k === 'end' ? seg(t, .5, 1.1) : Math.max(0, (end.o || 0) - dt * 4)); fade(card, b.k === 'go' ? seg(t, .25, .6) * (calm ? 1 : 1 - seg(t, b.len - .3, b.len)) : 0); var o = seg(open, 0, 1); fade(work, o); if (o > 0) { scr.style.transform = o === 1 ? '' : 'translateY(' + ((1 - o) * 46).toFixed(1) + 'px) scale(' + lerp(.86, 1, o).toFixed(4) + ')' }
+    fade(ovr, b.k === 'over' ? seg(host >= 0 ? host - TIP - 1.05 : t, .1, .6) : Math.max(0, (ovr.o || 0) - dt * 4)); fade(end, b.k === 'end' ? seg(t, .5, 1.1) : Math.max(0, (end.o || 0) - dt * 4)); fade(card, b.k === 'go' ? seg(t, .25, .6) * (calm ? 1 : 1 - seg(t, b.len - .3, b.len)) : 0); var o = seg(open, 0, 1); fade(work, o); if (o > 0) { scr.style.transform = o === 1 ? '' : 'translateY(' + ((1 - o) * 46).toFixed(1) + 'px) scale(' + lerp(.86, 1, o).toFixed(4) + ')' }
     if (b.k === 'step') screens(b)
     parts.childNodes.forEach(function (e, n) { var f = mode ? (b.s === n ? prog(b) : 0) : b.k === 'end' || b.s > n ? 1 : b.s === n ? prog(b) : 0; f = Math.round(f * 100) / 100; if (e.v !== f) { e.v = f; e.f.style.transform = 'scaleX(' + f + ')' } })
     if (world) room(ms, dt)
   }
   function prog(b) { return b.k === 'step' ? (b.i + Math.min(1, t / b.len)) / b.n : 0 }
   function finish2(b) { if (at === list.length - 1) { if (mode) over(); return } go(at + 1) }
-  var auto = true, last = 0, on = true, vis = true
+  var auto = true, late = false, last = 0, on = true, vis = true
   function frame(ms) { if (!on) return; requestAnimationFrame(frame); var dt = Math.min(.08, (ms - last) / 1000); last = ms; if (!vis || MS.demo.manual || document.querySelector('dialog[open]')) return; spring(dt); tick(dt, ms) }
   document.addEventListener('visibilitychange', function () { var w = on; on = !document.hidden; if (on && !w) { last = performance.now(); requestAnimationFrame(frame) } })
   addEventListener('scroll', function () { vis = scrollY < el.offsetTop + el.offsetHeight * .92 }, { passive: true }); addEventListener('resize', measure)
@@ -201,6 +206,7 @@
   function up(e) {
     if (!P || e.pointerId !== P.id) return; var p = P; P = null; if (e.type === 'pointercancel') return; var dx = e.clientX - p.x0; if (p.way === 'swipe') { if (Math.abs(dx) > 40) step(dx < 0 ? 1 : -1); return } if (p.way) return
     var b = list[at]; if (p.scr && b.k === 'step') { var r = scr.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, a = ring.at; if (a && x > a[0] - 12 && x < a[0] + a[2] + 12 && y > a[1] - 14 && y < a[1] + a[3] + 14) { go(at + 1 < list.length ? at + 1 : at); return } if (window.MSFX && MSFX.zoom) MSFX.zoom({ src: src(b), w: b.paper ? b.paper[0] : 1440, h: b.paper ? b.paper[1] : 900, alt: b.say, cap: b.say + (/[.]$/.test(b.say) ? '' : '.') + (b.dev ? ' Employee app, in development.' : '') + ' Sample data.' }); return }
+    if (host >= 0 && host < TIP) { host = TIP; return } // a tap goes straight to the lab
     if (world && world.lab.tap(e.clientX, e.clientY)) { var h = world.lab.last; if (h.indexOf('person:') === 0 && (b.k === 'over' || b.k === 'end')) play(h.slice(7)); auto = false }
   }
   addEventListener('pointerup', up); addEventListener('pointercancel', up); el.addEventListener('dragstart', function (e) { e.preventDefault() })
@@ -219,9 +225,9 @@
       world.r.compileAsync(world.scene, world.cam).then(warm, warm)
     })
   }
-  function begin() { measure(); boxA = null; box = null; cam = null; enter(); var h = location.hash.slice(1); if (NAME[h]) play(h); ready = true; MS.demo.ready = true; requestAnimationFrame(function (ms) { last = ms; frame(ms) }) }
+  function begin() { measure(); boxA = null; box = null; cam = null; var h = location.hash.slice(1); if (world && !NAME[h]) { host = 0; late = true } enter(); if (NAME[h]) play(h); ready = true; MS.demo.ready = true; requestAnimationFrame(function (ms) { last = ms; frame(ms) }) }
   new MutationObserver(function () { if (world) world.theme(light()); shown.forEach(function (i) { i.remove() }); shown = []; near(4) }).observe(root, { attributes: true, attributeFilter: ['data-theme'] })
-  MS.demo = { play: play, step: step, over: over, go: function (id, s) { for (var i = 0; i < ALL.length; i++) if (ALL[i].id === id) { list = ALL.slice(1); mode = null; was = ALL[i - 1]; at = i - 1; t = s || 0; enter(); open = 1; camT = 1; return } }, seek: function (n, s) { if (world) world.lab.snap = 1; list = ALL; was = null; at = n; t = s || 0; enter(); camT = 1 }, tick: function (dt, ms) { spring(dt); tick(dt, ms) }, state: function () { var b = list[at]; return { at: at, n: list.length, k: b.k, id: b.id, s: b.s, i: b.i, t: t, mode: mode, paused: paused } }, pause: setPause, beats: ALL, cut: function (l) { list = l.map(function (x) { return Object.assign({}, ALL[x[0]], x[1]) }); mode = null; was = null; at = 0; t = 0; cam = box = boxA = null; view = null; built = 0; open = 0; setPause(false); enter() }, loaded: function () { return !list.slice(at, at + 3).some(function (b) { return b.k === 'step' && (!shot(b).ok || b.val && !shot(ALL[b.i0 + 1]).ok) }) }, built: function (v) { built = v } }
+  MS.demo = { play: play, step: step, over: over, go: function (id, s) { for (var i = 0; i < ALL.length; i++) if (ALL[i].id === id) { list = ALL.slice(1); mode = null; was = ALL[i - 1]; at = i - 1; t = s || 0; enter(); open = 1; camT = 1; return } }, seek: function (n, s) { host = -1; if (world) world.lab.snap = 1; list = ALL; was = null; at = n; t = s || 0; enter(); camT = 1 }, tick: function (dt, ms) { spring(dt); tick(dt, ms) }, state: function () { var b = list[at]; return { at: at, n: list.length, k: b.k, id: b.id, s: b.s, i: b.i, t: t, mode: mode, paused: paused } }, pause: setPause, beats: ALL, cut: function (l) { list = l.map(function (x) { return Object.assign({}, ALL[x[0]], x[1]) }); mode = null; was = null; at = 0; t = 0; cam = box = boxA = null; view = null; built = 0; open = 0; setPause(false); enter() }, loaded: function () { return !list.slice(at, at + 3).some(function (b) { return b.k === 'step' && (!shot(b).ok || b.val && !shot(ALL[b.i0 + 1]).ok) }) }, built: function (v) { built = v }, host: function (v) { host = v; poseTo(list[at]); camT = 1 } }
   measure(); if (!gl) return begin()
   var files = ['vendor/three.min.js', 'scene/cells.js', 'scene/us.js', 'scene/scroll.js', 'scene/world.js', 'scene/lab.js', 'scene/crew.js', 'scene/stories.js']
   function load(i) { if (i === files.length) return start(); var s = document.createElement('script'); s.src = here + files[i] + v; s.onload = function () { load(i + 1) }; s.onerror = function () { root.classList.add('dmflat'); begin() }; document.head.appendChild(s) }
