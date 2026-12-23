@@ -100,17 +100,19 @@
   }
 
   // ---- the room
-  var world = null, X = 0, Y = 0, cam = null, camA = null, camB = null, camT = 1, camLen = 1.6, box = null, boxA = null, lift = 1, rush = false, open = 0, host = -1, TIP = 3.5 // MetraGnome's entrance, in seconds; the lab starts coming up behind him at TIP
+  var world = null, X = 0, Y = 0, cam = null, camA = null, camB = null, camT = 1, camLen = 1.6, box = null, boxA = null, lift = 1, rush = false, open = 0, host = -1, TIP = 3.5, DARK = 1.5, club = false // MetraGnome's entrance, in seconds; the lab starts coming up behind him at TIP
   var POSE = {
     over: { x: .35, y: -1.0, z: .7, fit: 7.300, tilt: 55, turn: 10, fov: 40 }, door: { x: -.4, y: -6.7, z: 1.16, fit: 1.75, tilt: 77, turn: 9, fov: 36 }, tall: { x: -.1, y: -1.1, z: .7, fit: 6.300, tilt: 50, turn: 8, fov: 40 },
     customer: { x: -4.85, y: -5.35, z: 1.32, fit: 1.180, tilt: 70, turn: 24, fov: 36 }, service: { x: -4.4, y: -1.35, z: 1.45, fit: 1.150, tilt: 71, turn: -22, fov: 36 }, shipping: { x: 5.4, y: -.5, z: 1.25, fit: 1.450, tilt: 66, turn: -16, fov: 40 },
     technician: { x: 1.35, y: 1.6, z: 1.55, fit: 1.150, tilt: 73, turn: -16, fov: 38 }, test: { x: -.62, y: 1.85, z: 1.68, fit: .9, tilt: 80, turn: -2, fov: 32 }, reviewer: { x: 1.5, y: -1.8, z: 1.5, fit: 1.150, tilt: 69, turn: 20, fov: 36 }, billing: { x: -1.6, y: -3.4, z: 1.45, fit: 1.150, tilt: 70, turn: 22, fov: 36 },
-    driver: { x: -3.85, y: -5.7, z: 1.1, fit: 1.5, tilt: 68, turn: 6, fov: 36 }, dock: { x: 4.9, y: -2.9, z: 1.0, fit: 2.5, tilt: 62, turn: -14, fov: 38 }
+    club: { x: .35, y: -1.7, z: 1.3, fit: 3, tilt: 78, turn: 7, fov: 40 }, driver: { x: -3.85, y: -5.7, z: 1.1, fit: 1.5, tilt: 68, turn: 6, fov: 36 }, dock: { x: 4.9, y: -2.9, z: 1.0, fit: 2.5, tilt: 62, turn: -14, fov: 38 }
   }
   Object.keys(NAME).forEach(function (id) { POSE['to ' + id] = Object.assign({}, POSE[id], { fit: POSE[id].fit * 1.32 }) }); Object.assign(POSE['to technician'], { x: 1.5, y: 1.4, z: 1.7, fit: 1.9, turn: 14, tilt: 70 }); Object.assign(POSE['to shipping'], { x: 5.8, y: -.6, z: 1.35, fit: 2.1 }); // a phone shows the whole gnome
   POSE['test wide'] = Object.assign({}, POSE.test, { x: -.5, fit: 1.14 })
   function hail(b) { return b.k === 'over' && host >= 0 && host < TIP + .4 }
+  function party(b) { return b.k === 'end' && !calm && t >= DARK && !!world && !!world.lab.club } // the lab has closed, and MetraGnome is at the booth
   function pose(b) {
+    if (party(b)) { var q = area(b), w = Math.min(q[2], q[3]); POSE.club.fit = Math.max(3.75 * w / q[2], 1.72 * w / q[3]); return POSE.club }
     if (hail(b)) return POSE.door
     if (b.id === 'i13' || b.k === 'go' && b.s === RECEIVE) return POSE.dock; if (b.k !== 'over' && b.k !== 'end') return POSE[b.psi ? (wide ? 'test wide' : 'test') : !wide && b.k === 'go' ? 'to ' + b.who : b.who]; if (wide) return el.dataset.film && b.k === 'over' ? Object.assign({}, POSE.over, { fit: 5.4 }) : POSE.over
     var a = area(b), m = Math.min(a[2], a[3]); POSE.tall.fit = Math.max(8.5 * m / a[2], 4.6 * m / a[3]); return POSE.tall // everyone has to fit, whatever the shape of the window
@@ -154,11 +156,12 @@
     if (n === SHIP) { e = seg(g, .2, 1.5); G = arc(BENCH, [4.66, .2, 1.72], 1.3, e).concat(lerp(.44, .3, e)); if (b.i > 0) G[3] = .3 * (1 - (b.i > 3 ? 1 : seg(b.i === 3 ? t : 0, 0, .3))); if (b.i === 3) G[2] = lerp(1.72, 1.0, seg(t, 0, .35)) }
     if (n === DELIVER) { e = seg(g, 3.1, 3.9); G = arc([bed[0], bed[1], 1.1], SITE, .7, e).concat(.34 * seg(g, 3.05, 3.3)) }
     if (n === TEST && b.k === 'step') { var pv = list[at - 1], was5 = pv && pv.psi || 0; psi = lerp(was5, b.psi || 0, seg(t, .15, b.psi ? 1.25 : 1)); p.ref = lerp(pv && pv.ref || 0, b.ref || 0, seg(t, .1, b.ref ? 1.1 : 1)) } p.ref = p.ref || 0
-    if (n < 0) G[3] *= seg(built, .7, 1.4)
+    if (n < 0 || club) G[3] *= seg(built, .7, 1.4)
     s.gx = X + G[0]; s.gy = Y + G[1]; s.gz = G[2]; s.gs = G[3] < .02 ? 0 : G[3]; s.gtilt = lerp(up, s.tilt, .7); s.gturn = s.turn * .8 + spin; s.psi = psi; if (n >= TEST && n <= BILL) { s.gtilt = 82; s.gturn = 0 }
     // the room builds itself while the first words are read
-    if (host >= 0) { var h0 = hail(b); host = b.k === 'over' && host < 7.6 ? host + dt : -1; if (h0 && !hail(b)) poseTo(b) } L.greet(b.k === 'end' ? t - .6 : host)
-    if (!(host >= 0 && host < TIP)) built = Math.min(9, built + dt * (calm ? 99 : 2.1)); L.clock = Math.max(.01, built); FL.forEach(function (f) { world.put(f[0], .34 * (f[2] ? seg(built, 6.4, 7.4) : seg(built, .2 + f[1] * .62, .8 + f[1] * .62)), .034) })
+    if (host >= 0) { var h0 = hail(b); host = b.k === 'over' && host < 7.6 ? host + dt : -1; if (h0 && !hail(b)) poseTo(b) } L.greet(b.k === 'end' && (calm || !L.club) ? t - .6 : host); if (party(b) !== club) { club = !club; if (club) poseTo(b); if (club) el.dataset.theme = 'dark'; else delete el.dataset.theme; if (light()) world.theme(!club) }
+    if (light() || world.el.style.opacity !== '1') world.el.style.opacity = b.k === 'end' && light() && L.club && !calm ? 1 - seg(t, DARK - .3, DARK - .03) + seg(t, DARK + .1, DARK + .5) : 1
+    if (club) built = Math.max(0, 9 - (t - DARK) * 9); else if (!(host >= 0 && host < TIP)) built = Math.min(9, built + dt * (calm ? 99 : at === 0 && b.k === 'go' && !b.s ? 5 : 2.1)); L.clock = Math.max(.01, built); FL.forEach(function (f) { world.put(f[0], .34 * (f[2] ? seg(built, 6.4, 7.4) : seg(built, .2 + f[1] * .62, .8 + f[1] * .62)), .034) })
     // the request, the quote and the approval go between the two desks
     if (b.k === 'go' && n >= 1 && n <= 3 && g > .5 && g < 1.7) { e = seg(g, .5, 1.7); p.hex = [(n === 2 ? arc(FRONT, ASK, .7, e) : arc(ASK, FRONT, .7, e)).concat(1)] } p.ding = (n === 1 || n === 3) && b.k === 'go' && g > 1.65 ? g - 1.65 : null
     // the box: on the truck, onto the rollers, opened, and later packed and loaded again
@@ -170,7 +173,7 @@
     if (n === REVIEW) p.cert = { x: 2.45, y: -1.95, z: 1.95, s: .95 * (b.k === 'go' ? seg(g, 1.2, 1.9) : 1) + .001, o: b.k === 'go' ? seg(g, 1.2, 1.7) : 1 }
     if (n === BILL) p.inv = { x: -.62, y: -3.35, z: 1.86, s: .85 * (b.i >= 4 ? 1 : 0) + .001, o: b.i >= 4 ? (b.i === 4 ? seg(t, 0, .4) : 1) : 0 }
     if (n >= END) { e = n > END ? 1 : seg(g, .5, 1.9); var a1 = arc([2.3, -1.9, 1.9], [-5.75, -4.95, 2.2], 1.6, e), a2 = arc([-.7, -3.3, 1.9], [-4.15, -4.95, 2.35], 1, e); p.cert = { x: a1[0], y: a1[1], z: a1[2], s: .72, o: n > END ? 0 : 1 }; p.inv = { x: a2[0], y: a2[1], z: a2[2], s: .72, o: n > END ? 0 : 1 } }
-    L.crowd({ on: b.who, turn: s.turn }); L.pose(p); world.s = s; world.labels = []; world.burst(X + 2.2, Y - 1.8, 1.2, n === REVIEW && b.i === 4 ? clamp((t - .35) / 1.2, 0, 1) : 0, .6); world.hand = turn3.q; world.flush(); if (!MS.demo.dry) world.draw(ms)
+    if (L.club) { L.club.play(club ? t - DARK - .7 : -1); if (club) L.floorshow(s) } L.crowd({ on: b.who, turn: s.turn }); L.pose(p); world.s = s; world.labels = []; world.burst(X + 2.2, Y - 1.8, 1.2, n === REVIEW && b.i === 4 ? clamp((t - .35) / 1.2, 0, 1) : 0, .6); world.hand = turn3.q; world.flush(); if (!MS.demo.dry) world.draw(ms)
     // names over their heads, where there is room for them
     var tag = b.k === 'over' && wide ? seg(built, 7.4, 8.6) : 0; Object.keys(tags).forEach(function (id) { var c = MS.crew[id], e = tags[id]; if (e.o !== tag) { e.o = tag; e.style.opacity = tag; e.style.visibility = tag > .02 ? 'visible' : 'hidden' } if (tag > 0) { var q = world.where(X + c.x, Y + c.y, 2.32); e.style.transform = 'translate(' + q.x.toFixed(1) + 'px,' + q.y.toFixed(1) + 'px) translate(-50%,-50%)' } })
   }
@@ -207,6 +210,7 @@
     if (!P || e.pointerId !== P.id) return; var p = P; P = null; if (e.type === 'pointercancel') return; var dx = e.clientX - p.x0; if (p.way === 'swipe') { if (Math.abs(dx) > 40) step(dx < 0 ? 1 : -1); return } if (p.way) return
     var b = list[at]; if (p.scr && b.k === 'step') { var r = scr.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, a = ring.at; if (a && x > a[0] - 12 && x < a[0] + a[2] + 12 && y > a[1] - 14 && y < a[1] + a[3] + 14) { go(at + 1 < list.length ? at + 1 : at); return } if (window.MSFX && MSFX.zoom) MSFX.zoom({ src: src(b), w: b.paper ? b.paper[0] : 1440, h: b.paper ? b.paper[1] : 900, alt: b.say, cap: b.say + (/[.]$/.test(b.say) ? '' : '.') + (b.dev ? ' Employee app, in development.' : '') + ' Sample data.' }); return }
     if (host >= 0 && host < TIP) { host = TIP; return } // a tap goes straight to the lab
+    if (club) { world.lab.club.drop(); return }
     if (world && world.lab.tap(e.clientX, e.clientY)) { var h = world.lab.last; if (h.indexOf('person:') === 0 && (b.k === 'over' || b.k === 'end')) play(h.slice(7)); auto = false }
   }
   addEventListener('pointerup', up); addEventListener('pointercancel', up); el.addEventListener('dragstart', function (e) { e.preventDefault() })
@@ -226,10 +230,10 @@
     })
   }
   function begin() { measure(); boxA = null; box = null; cam = null; var h = location.hash.slice(1); if (world && !NAME[h]) { host = 0; late = true } enter(); if (NAME[h]) play(h); ready = true; MS.demo.ready = true; requestAnimationFrame(function (ms) { last = ms; frame(ms) }) }
-  new MutationObserver(function () { if (world) world.theme(light()); shown.forEach(function (i) { i.remove() }); shown = []; near(4) }).observe(root, { attributes: true, attributeFilter: ['data-theme'] })
+  new MutationObserver(function () { if (world) world.theme(light() && !club); shown.forEach(function (i) { i.remove() }); shown = []; near(4) }).observe(root, { attributes: true, attributeFilter: ['data-theme'] })
   MS.demo = { play: play, step: step, over: over, go: function (id, s) { for (var i = 0; i < ALL.length; i++) if (ALL[i].id === id) { list = ALL.slice(1); mode = null; was = ALL[i - 1]; at = i - 1; t = s || 0; enter(); open = 1; camT = 1; return } }, seek: function (n, s) { host = -1; if (world) world.lab.snap = 1; list = ALL; was = null; at = n; t = s || 0; enter(); camT = 1 }, tick: function (dt, ms) { spring(dt); tick(dt, ms) }, state: function () { var b = list[at]; return { at: at, n: list.length, k: b.k, id: b.id, s: b.s, i: b.i, t: t, mode: mode, paused: paused } }, pause: setPause, beats: ALL, cut: function (l) { list = l.map(function (x) { return Object.assign({}, ALL[x[0]], x[1]) }); mode = null; was = null; at = 0; t = 0; cam = box = boxA = null; view = null; built = 0; open = 0; setPause(false); enter() }, loaded: function () { return !list.slice(at, at + 3).some(function (b) { return b.k === 'step' && (!shot(b).ok || b.val && !shot(ALL[b.i0 + 1]).ok) }) }, built: function (v) { built = v }, host: function (v) { host = v; poseTo(list[at]); camT = 1 } }
   measure(); if (!gl) return begin()
-  var files = ['vendor/three.min.js', 'scene/cells.js', 'scene/us.js', 'scene/scroll.js', 'scene/world.js', 'scene/lab.js', 'scene/crew.js', 'scene/stories.js']
+  var files = ['vendor/three.min.js', 'scene/cells.js', 'scene/us.js', 'scene/scroll.js', 'scene/world.js', 'scene/lab.js', 'scene/crew.js', 'scene/club.js', 'scene/stories.js']
   function load(i) { if (i === files.length) return start(); var s = document.createElement('script'); s.src = here + files[i] + v; s.onload = function () { load(i + 1) }; s.onerror = function () { root.classList.add('dmflat'); begin() }; document.head.appendChild(s) }
   if (document.readyState === 'complete') load(0); else addEventListener('load', function () { load(0) })
 })()
