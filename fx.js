@@ -470,7 +470,7 @@
 })()
 
 // Short pages: a link to anything inside a closed "See more" card opens that card first.
-(function () {
+;(function () {
   function openTo() {
     var h = decodeURIComponent(location.hash.slice(1)); if (!h) return
     var el = document.getElementById(h); if (!el) return
